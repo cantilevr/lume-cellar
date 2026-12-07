@@ -19,7 +19,9 @@ WhatsApp", and `SiteFooter`.
 - **A format,** `OfferRow`: its label and size ("Garrafeira, 750 ml", "Case of 6 x 750 ml"), its
   price, a `QuantityStepper` from 1, and Add. Add shows "Added" and the header's count goes up.
 - **The technical sheet** opens the PDF in a new tab: "Technical sheet (PDF)".
-- **"Ask on WhatsApp"** opens `wa.me` with "Hello {seller}, I'd like to ask about {wine}.".
+- **"Ask on WhatsApp"** opens `wa.me` with "Olá {seller}, gostaria de perguntar sobre o {wine}.", in
+  the seller's language, as the cart's message is; the wine's name is the page's, since a name is
+  rarely translated.
 - A `wineId` that isn't a UUID answers 404 without calling the API.
 - The title is "{producer} {name} {vintage} · {seller}".
 
@@ -52,6 +54,6 @@ WhatsApp", and `SiteFooter`.
 | `cartFull` | Your cart is full: up to 30 wines. | O carrinho está cheio: até 30 vinhos. |
 | `sheet` | Technical sheet (PDF) | Ficha técnica (PDF) |
 | `ask` | Ask on WhatsApp | Perguntar por WhatsApp |
-| `askMessage` | Hello {seller}, I'd like to ask about {wine}. | Olá {seller}, gostaria de perguntar sobre o {wine}. |
+| `askMessage`, in the seller's language | Hello {seller}, I'd like to ask about {wine}. | Olá {seller}, gostaria de perguntar sobre o {wine}. |
 | `wineGone` | This wine is no longer in the catalogue. | Este vinho já não está no catálogo. |
 | `seeCatalogue` | See the catalogue | Ver o catálogo |

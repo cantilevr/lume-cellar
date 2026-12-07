@@ -11,7 +11,7 @@ cart", and `SiteFooter`.
 | Call | When |
 |---|---|
 | `GET /cellar/sellers/{address}`, `getSeller` | Every request |
-| `GET /cellar/sellers/{address}/wines/{wineId}`, `getWine`, for each wine in the cart, together | Every request |
+| `GET /cellar/sellers/{address}/wines/{wineId}`, `getWine`, for each wine in the cart, together | Every request; again in the seller's language when the page's differs, for the message |
 | The cart's Server Actions: `changeQuantity`, `removeLine`, `emptyCart` | The stepper, Remove, Empty |
 
 - **A line,** `CartLine`: the photo, the wine, the format, a `QuantityStepper`, the line's price
@@ -46,4 +46,4 @@ cart", and `SiteFooter`.
 | `emptyBody` | Add wines from the catalogue. | Adicione vinhos do catálogo. |
 | `seeWines` | See the wines | Ver os vinhos |
 | `dropped` | Some wines are no longer available and were removed from your cart. | Alguns vinhos já não estão disponíveis e foram retirados do carrinho. |
-| `messageIntro` | Hello {seller}, I'd like to order: | Olá {seller}, gostaria de encomendar: |
+| `messageIntro`, in the seller's language | Hello {seller}, I'd like to order: | Olá {seller}, gostaria de encomendar: |

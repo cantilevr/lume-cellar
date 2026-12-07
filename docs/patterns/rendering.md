@@ -37,5 +37,11 @@ sequenceDiagram
   | No answer, a 5xx, a 429 | 503, the error page, with "Try again", and the error in Sentry |
 
 - **The API's timeout,** for the server's calls, is 10 seconds: a buyer waiting longer has gone.
-- **Photos** come straight from `files.lumeserve.com`, the URLs the API gives, as plain images with
-  their width and height set, lazily loaded below the first screen.
+- **Photos** go through Next.js's image optimiser, `next/image`, since a seller's photo can be 5 MB
+  and buyers are on phones. It fetches the original from `files.lumeserve.com` (its `remotePatterns`),
+  and answers each size the page asks for, as WebP or AVIF: a card's at most 480px wide, a wine's at
+  most 1080px, each at the screen's density. Images below the first screen load lazily.
+- **Resized images are cached twice:** on the pod's disk, Next.js's own cache, lost on a restart, and
+  at Cloudflare, whose cache rule for `/_next/image` (in `lume-infra`) keeps them for 30 days, as
+  `minimumCacheTTL` says. A photo's key changes whenever it's replaced, so a cached size is never
+  stale.

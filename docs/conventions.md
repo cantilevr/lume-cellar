@@ -42,7 +42,7 @@ Set by Next.js's `headers()`:
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self'` with Next.js's nonce; `style-src 'self'`; `img-src 'self'` and the files address; `connect-src 'self'` and Sentry's ingest; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self'` with Next.js's nonce; `style-src 'self'`; `img-src 'self'`, since photos come through `/_next/image`; `connect-src 'self'` and Sentry's ingest; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin`: a catalogue is public, and its address may be shared |
 | `X-Content-Type-Options` | `nosniff` |
 | `Permissions-Policy` | Camera, microphone, location and payment off |

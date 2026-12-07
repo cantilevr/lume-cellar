@@ -60,4 +60,4 @@ name again as the page's title, and "Contact on WhatsApp"), `WineFilters`, a `Ca
 | `noMatch` | No wines match these filters. | Nenhum vinho corresponde a estes filtros. |
 | `cart` | Cart | Carrinho |
 | `madeWith` | Made with lume | Feito com lume |
-| `contactMessage` | Hello {seller}, I saw your wines on lume. | Olá {seller}, vi os vossos vinhos no lume. |
+| `contactMessage`, in the seller's language | Hello {seller}, I saw your wines on lume. | Olá {seller}, vi os vossos vinhos no lume. |
