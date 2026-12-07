@@ -1,4 +1,31 @@
 # lume-cellar docs
 
 What concerns only lume-cellar. What concerns more than one repo is in `lume-backlog`; what Cellar
-does, and in which order, is in its Cellar document.
+does, and in which order, is in its Cellar document. The API it reads is `lume-api`'s `cellar` module
+(its public endpoints).
+
+| Doc | Holds |
+|---|---|
+| [Conventions](conventions.md) | The tools, the rules lint enforces, CI, deploys and the security headers |
+| Patterns, under `patterns/` | How every page behaves |
+| Pages, under `pages/`, one file each | Its address, what it shows, the calls it makes, its states, and its text in Portuguese and English |
+
+## Patterns
+
+| Pattern | Covers |
+|---|---|
+| [Layout](patterns/layout.md) | How the code is laid out, what a page is made of, the components |
+| [Rendering](patterns/rendering.md) | Rendering on the server, calling the API, caching, failures |
+| [Language](patterns/language.md) | Which language a page is in, the switch, formats |
+| [Search and previews](patterns/search.md) | Indexing, the addresses' canonical forms, link previews, structured data |
+| [Cart](patterns/cart.md) | What the cart holds, where, and the WhatsApp message |
+| [Testing](patterns/testing.md) | What each kind of test owns |
+
+## Pages
+
+| Page | Address |
+|---|---|
+| [A seller's catalogue](pages/catalogue.md) | `/{address}` |
+| [A wine](pages/wine.md) | `/{address}/{wineId}` |
+| [The cart](pages/cart.md) | `/{address}/cart` |
+| [Not found, and the error page](pages/not-found.md) | Any address that isn't a catalogue; a failure |

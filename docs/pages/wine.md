@@ -1,0 +1,57 @@
+# A wine
+
+`/{address}/{wineId}`: one published wine, its formats and prices, and adding them to the cart.
+
+Made of `SiteHeader`, a link back to the catalogue, `Gallery`, the title (producer, name, vintage),
+`FactList`, the tasting notes, an `OfferRow` per format, the technical sheet's link, "Ask on
+WhatsApp", and `SiteFooter`.
+
+## Calls
+
+| Call | When |
+|---|---|
+| `GET /cellar/sellers/{address}`, `getSeller` | Every request |
+| `GET /cellar/sellers/{address}/wines/{wineId}`, `getWine` | Every request |
+| The cart's Server Action, `addToCart` | Add, on a format |
+
+- **The facts:** region, grapes, vintage, alcohol, each only when set; "NV" isn't shown, the vintage
+  is left out.
+- **A format,** `OfferRow`: its label and size ("Garrafeira, 750 ml", "Case of 6 x 750 ml"), its
+  price, a `QuantityStepper` from 1, and Add. Add shows "Added" and the header's count goes up.
+- **The technical sheet** opens the PDF in a new tab: "Technical sheet (PDF)".
+- **"Ask on WhatsApp"** opens `wa.me` with "Hello {seller}, I'd like to ask about {wine}.".
+- A `wineId` that isn't a UUID answers 404 without calling the API.
+- The title is "{producer} {name} {vintage} · {seller}".
+
+## States
+
+| State | Shows |
+|---|---|
+| A wine | Everything it has |
+| No photo | A bottle |
+| No notes, no sheet | Those parts aren't there |
+| Added | "Added" beside Add, in a polite status, and the count |
+| Cart full | Add disabled, "Your cart is full: up to 30 wines." |
+| No longer published | 404, "This wine is no longer in the catalogue.", with "See the catalogue" |
+| No WhatsApp | No Add, no "Ask on WhatsApp" |
+
+## Text
+
+| Key | English | Portuguese |
+|---|---|---|
+| `backToCatalogue` | All wines | Todos os vinhos |
+| `grapes` | Grapes | Castas |
+| `vintage` | Vintage | Colheita |
+| `alcohol` | Alcohol | Álcool |
+| `notes` | Tasting notes | Notas de prova |
+| `formats` | Formats | Formatos |
+| `caseOf` | Case of {units} x {size} | Caixa de {units} x {size} |
+| `quantity` | Quantity | Quantidade |
+| `add` | Add to cart | Adicionar ao carrinho |
+| `added` | Added | Adicionado |
+| `cartFull` | Your cart is full: up to 30 wines. | O carrinho está cheio: até 30 vinhos. |
+| `sheet` | Technical sheet (PDF) | Ficha técnica (PDF) |
+| `ask` | Ask on WhatsApp | Perguntar por WhatsApp |
+| `askMessage` | Hello {seller}, I'd like to ask about {wine}. | Olá {seller}, gostaria de perguntar sobre o {wine}. |
+| `wineGone` | This wine is no longer in the catalogue. | Este vinho já não está no catálogo. |
+| `seeCatalogue` | See the catalogue | Ver o catálogo |
