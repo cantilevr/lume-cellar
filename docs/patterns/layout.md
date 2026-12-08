@@ -21,7 +21,6 @@ src/
     error.tsx                 the error page
     global-error.tsx          the error page, when the root layout itself fails
     not-found.tsx             any other address
-    robots.ts                 everything allowed
   api/                        one file per call to the API, on the server: get-seller.ts, list-wines.ts (with `listWinesByIds`), get-wine.ts
   cart/                       the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   i18n/                       next-intl's setup, the language's choice, the messages
