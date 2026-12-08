@@ -1,0 +1,62 @@
+# Search and previews
+
+A catalogue is public and meant to be found: search engines index it, and a link shared on WhatsApp
+shows a preview.
+
+- **Indexed:** `robots.txt` allows everything, and each page answers without `noindex`, except the
+  cart, the error page and the not-found pages, which say `noindex`, and a catalogue's later pages
+  (below).
+- **One address per page and language:** each language has its own address, `?lang=pt` or
+  `?lang=en`, which is that page's canonical address: `cellar.lumeserve.com/quinta-x?lang=pt` and
+  `.../quinta-x?lang=en`. A seller with two languages has each page name both as `hreflang`
+  alternates, `pt` and `en`, and the plain address, which follows the buyer's cookie and browser, as
+  `x-default`. A seller with one language has no alternates, and its pages' canonical address is the
+  plain one. A filter isn't part of the canonical address, so filtered views aren't indexed as pages
+  of their own.
+- **A catalogue's later pages,** `?after=`, reached by the link without JavaScript (see
+  `pages/catalogue.md`), say `noindex, follow`: search engines follow them to the wines, and don't
+  index a page that changes as wines are published.
+- **An address typed in another case,** `Quinta-X`, is redirected by the proxy, 308, to its lowercase
+  form.
+- **A changed address:** the old one answers 404, as the API does; a seller who changes it shares the
+  new link again (Console warns of it).
+
+## Sitemaps
+
+- **Each seller has a sitemap,** `/{address}/sitemap.xml`, a Route Handler: the catalogue, and every
+  published wine, read on the server by paging `GET /cellar/sellers/{address}/wines` 200 at a
+  time, the API's largest limit, up to 50,000 addresses. With two languages, each entry is the
+  `?lang=` address of the main language, with the other as an `xhtml:link` alternate. It isn't cached,
+  as pages aren't.
+- **The sitemap index,** `/sitemap.xml`, a Route Handler named in `robots.txt`, is how search engines
+  find each seller's sitemap: one entry per seller with a published wine, read on the server by paging
+  `GET /cellar/sellers` 200 at a time until `next` is empty (a page can hold fewer, or none). It's
+  cached for an hour (`revalidate = 3600`), so crawlers don't page the API on every visit. An index
+  holds 50,000 sitemaps; past that it splits.
+
+## Link previews
+
+| Page | `og:title` | `og:description` | `og:image` |
+|---|---|---|---|
+| A catalogue | The seller's name | `ogCatalogue`, "Wines from {seller}", in the page's language | The seller's logo, or none |
+| A wine | The producer, name and vintage | `ogWine`, "{region} · From {price}, {size}", the cheapest format; without a region, `ogWineNoRegion` | Its preview image, below |
+
+- **A wine's preview image** is `opengraph-image.tsx` in its segment: a 1200 × 630 PNG made with
+  Next.js's `ImageResponse`, the wine's photo fitted whole on a muted background, or the seller's logo
+  when there's no photo. A photo can be 5 MB, more than WhatsApp shows, and `/_next/image` answers WebP,
+  which not every app's preview reads; the PNG is always small and always read. Its address is
+  absolute, as `og:image` needs.
+- `og:type` is `website`, and `og:url` the canonical address. WhatsApp reads them from the HTML, which
+  is why pages are rendered on the server.
+
+| Key | English | Portuguese |
+|---|---|---|
+| `ogCatalogue` | Wines from {seller} | Vinhos de {seller} |
+| `ogWine` | {region} · From {price}, {size} | {region} · Desde {price}, {size} |
+| `ogWineNoRegion` | From {price}, {size} | Desde {price}, {size} |
+
+## Structured data
+
+A wine's page carries schema.org `Product` as JSON-LD: its name, brand (the producer), image, and an
+`Offer` per format, with `price` and `priceCurrency` `EUR`. It has no `availability`: lume doesn't
+keep stock, and the seller confirms what's available on WhatsApp.

@@ -1,0 +1,23 @@
+# Not found, and the error page
+
+| Page | When | Status | Shows |
+|---|---|---|---|
+| [The catalogue's not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-not-found) | The address is no seller's, or the seller has Cellar off | 404 | "This catalogue doesn't exist", "Check the link you were sent." |
+| [A wine not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-gone) | The wine isn't published, isn't this seller's, or its id isn't a UUID | 404 | See `wine.md`: `[wineId]/not-found.tsx`, under the seller's header |
+| [Not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-not-found) | `/`, or any other address | 404 | "Page not found" |
+| [The error page](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#error) | The API doesn't answer, answers a 5xx or a 429 | 500, as `error.tsx` can't set another (see `patterns/rendering.md`) | "Something went wrong", "Try again in a moment.", with "Try again", which reloads |
+
+- Where each is caught is in `patterns/layout.md`: a missing seller in `[address]/not-found.tsx`, any
+  other address in `app/not-found.tsx`.
+- Every one is `noindex`, without the language switch, in the language `language.md`'s table picks;
+  none has the seller's header, except the wine's, whose seller exists, in the seller's language.
+- The error page sends the failure to Sentry, with the request's id; the not-found pages send nothing.
+
+| Key | English | Portuguese |
+|---|---|---|
+| `catalogueNotFound` | This catalogue doesn't exist | Este catálogo não existe |
+| `checkLink` | Check the link you were sent. | Confirme o link que recebeu. |
+| `pageNotFound` | Page not found | Página não encontrada |
+| `errorTitle` | Something went wrong | Algo correu mal |
+| `errorBody` | Try again in a moment. | Tente de novo daqui a pouco. |
+| `tryAgain` | Try again | Tentar de novo |
