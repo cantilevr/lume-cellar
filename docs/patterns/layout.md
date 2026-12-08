@@ -4,38 +4,55 @@ How the code is laid out, and what a page is made of.
 
 ```
 src/
+  proxy.ts                    Next.js's middleware: the CSP's nonce, the address's case, choosing a language (see language.md)
   app/
     layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry
     [address]/
-      layout.tsx              loads the seller; the header: logo, name, the cart's count, the language switch when the seller has two languages; the footer
-      page.tsx                the catalogue
-      [wineId]/page.tsx       a wine
-      cart/page.tsx           the cart
-      not-found.tsx           "This catalogue doesn't exist"
+      not-found.tsx           "This catalogue doesn't exist": catches the notFound() of (shop)/layout.tsx below it
+      sitemap.xml/route.ts    the seller's sitemap (see search.md)
+      (shop)/
+        layout.tsx            loads the seller, or notFound(); the header: logo, name, the cart's count, the language switch when the seller has two languages; the footer
+        page.tsx              the catalogue
+        [wineId]/page.tsx     a wine
+        [wineId]/not-found.tsx  "This wine is no longer in the catalogue", inside the seller's header
+        cart/page.tsx         the cart
     error.tsx                 the error page
+    global-error.tsx          the error page, when the root layout itself fails
     not-found.tsx             any other address
     robots.ts                 everything allowed
-  api/                        one file per call to the API, on the server: get-seller.ts, list-wines.ts, get-wine.ts
+  api/                        one file per call to the API, on the server: get-seller.ts, list-wines.ts (with `listWinesByIds`), get-wine.ts
   cart/                       the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   i18n/                       next-intl's setup, the language's choice, the messages
   components/                 the parts pages are made of: SellerHeader, WineCard, WineFilters, OfferRow, CartLine...
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
 ```
 
+- **Where a 404 lands:** App Router catches a `notFound()` in the nearest `not-found.tsx` above the
+  segment that threw it, and a layout's own segment is not above it. So the seller is loaded in
+  `(shop)/layout.tsx`, a route group, and a missing seller lands in `[address]/not-found.tsx`; a missing
+  wine, thrown by its page, lands in `[wineId]/not-found.tsx`, under the seller's header; any other
+  address lands in `app/not-found.tsx`.
+- **`<html lang>`** is the root layout's, which can't read `[address]`. The proxy passes the address
+  and the language asked (see `language.md`) in the request's headers, `x-lume-address` and
+  `x-lume-language`; the root layout reads them, loads the seller through the same call the shop's
+  layout makes, shared by React's `cache`, and sets the page's language. With no seller, or no answer,
+  it's the language asked.
 - A page, and a component in `components/`, are made only of `ui/`'s components, with no HTML
   elements and no `className`, as in Console; `ui/` takes every value from `lume-tokens`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
-  for what needs the browser: the cart's quantity stepper, Copy, the language switch's menu.
+  for what needs the browser: the cart's quantity stepper, `MoreWines`, and `WineCard`, which
+  `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
 - Each page works without JavaScript: links and forms, which JavaScript then makes quicker.
 - Designed for phones first, since buyers arrive from a link on WhatsApp; desktops get the same
   pages, wider. Controls are 44px high on touch and 36px with a mouse, as in Console.
-- The seller leads: their logo and name head every page. "Made with lume" sits in the footer, small,
-  linking to lume's site once it exists.
+- The seller leads: their logo and name head every page. The footer is small: "Made with lume",
+  linking to lume's site once it exists; "Privacy", linking to lume's privacy policy, whose address is
+  set at the Shared catalogue milestone; and the legal notice that alcohol isn't sold to minors.
 
 | In `ui/` | For |
 |---|---|
-| `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume" |
-| `CardGrid`, `ProductCard` | The catalogue's wines: a photo, a title, a line under it, a price |
+| `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors |
+| `CardGrid`, `ProductCard` | A grid of cards, each a photo, a title and lines under it, with no price; `WineCard`, in `components/`, is made of it |
 | `FilterBar` | The filters as selects in a form, with Apply, which JavaScript applies on change |
 | `Gallery` | A wine's photo, fitted whole, on a muted background, or a bottle when there's none |
 | `FactList` | A wine's facts as terms and values |
@@ -43,3 +60,15 @@ src/
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
 | `WhatsAppButton` | A link styled as a button, with WhatsApp's mark, opening `wa.me` |
 | `EmptyState` | An icon, a title, a line and an action |
+
+## Text on every page
+
+| Key | English | Portuguese |
+|---|---|---|
+| `cart` | Cart | Carrinho |
+| `language`, the switch's label | Language | Idioma |
+| `madeWith` | Made with lume | Feito com lume |
+| `privacy` | Privacy | Privacidade |
+| `minors` | Alcoholic drinks are not sold to anyone under 18. | Não é permitida a venda de bebidas alcoólicas a menores de 18 anos. |
+| `decrease`, the stepper's minus | One less | Menos um |
+| `increase`, the stepper's plus | One more | Mais um |

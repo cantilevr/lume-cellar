@@ -29,20 +29,28 @@ sequenceDiagram
 - **The calls of a page start together:** the seller and its wines, in parallel.
 - **Server Actions call the API too,** on the server, as a page does: the cart's, and `moreWines`, the
   catalogue's next wines as the buyer scrolls. The browser never calls the API.
+- **Nothing streams before the page is known:** no `loading.tsx` and no `Suspense` around the API's
+  calls, so the status, a 404 or a 500, is decided before anything is sent.
 - **The API's answers, as pages:**
 
   | Answer | Page |
   |---|---|
   | 404 `cellar.seller.not_found` | 404, the catalogue's not-found page |
   | 404 `cellar.wine.not_found`, on a wine | 404, "This wine is no longer in the catalogue", with a link to the catalogue |
-  | 400 on a cursor or a filter | The catalogue without them: a redirect to its plain address |
-  | No answer, a 5xx, a 429 | 503, the error page, with "Try again", and the error in Sentry |
+  | 422 `request.invalid` on `after`, `paging.cursor.invalid` | The catalogue's first page: a redirect, 307, to the same address without `after`, keeping the filters |
+  | No answer, a 5xx, a 429 | 500, the error page, with "Try again", and the error in Sentry |
+
+  A filter's value the seller's wines don't have isn't refused: it matches nothing, and the page shows
+  "No wines match these filters." The error page is `error.tsx`, a Client Component, which can't set
+  its status: Next.js answers 500. Its words come with it, through
+  `NextIntlClientProvider`. When the root layout itself fails, `global-error.tsx` shows the same.
 
 - **The API's timeout,** for the server's calls, is 10 seconds: a buyer waiting longer has gone.
 - **Photos** go through Next.js's image optimiser, `next/image`, since a seller's photo can be 5 MB
   and buyers are on phones. It fetches the original from `files.lumeserve.com` (its `remotePatterns`),
-  and answers each size the page asks for, as WebP or AVIF: a card's at most 480px wide, a wine's at
-  most 1080px, each at the screen's density. Images below the first screen load lazily.
+  and answers each size the page asks for, as WebP only (`images.formats: ['image/webp']`): a
+  card's at most 480px wide, a wine's at most 1080px, each at the screen's density. One format, since
+  Cloudflare's cache doesn't vary by `Accept`, and a cached AVIF could reach a browser without it. Images below the first screen load lazily.
 - **Resized images are cached twice:** on the pod's disk, Next.js's own cache, lost on a restart, and
   at Cloudflare, whose cache rule for `/_next/image` (in `lume-infra`) keeps them for 30 days, as
   `minimumCacheTTL` says. A photo's key changes whenever it's replaced, so a cached size is never

@@ -14,7 +14,7 @@ rendered, public app differs.
 | `@cantilevr/lume-tokens` | The design tokens, as CSS variables |
 | Tailwind, shadcn | The components in `src/ui/`, as in Console |
 | next-intl | Messages in Portuguese and English (see `patterns/language.md`) |
-| Sentry | Errors from the server and the browser, in its EU region |
+| Sentry | Errors from the server and the browser, in its EU region, with `sendDefaultPii` off, so no buyer's IP address is kept |
 | Vitest, Testing Library, MSW, Playwright | The tests (see `patterns/testing.md`) |
 | ESLint, Prettier, commitlint | As in Console, with Console's rule that pages are made only of components |
 
@@ -38,11 +38,14 @@ check of the ruleset once it exists; a patch on every merge into the integration
 
 ## Security headers
 
-Set by Next.js's `headers()`:
+The Content Security Policy carries a nonce made for each request, so it's set by the proxy,
+`src/proxy.ts` (Next.js 16's name for middleware), which also passes the nonce to Next.js in the
+request's headers; Next.js puts it on its own scripts. The other headers never change, so they're
+set by `next.config`'s `headers()`.
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self'` with Next.js's nonce; `style-src 'self'`; `img-src 'self'`, since photos come through `/_next/image`; `connect-src 'self'` and Sentry's ingest; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self' 'nonce-{nonce}' 'strict-dynamic'`; `style-src 'self' 'nonce-{nonce}'`; `style-src-attr 'unsafe-inline'`, since `next/image` writes `style` attributes; `img-src 'self'`, since photos come through `/_next/image`; `connect-src 'self'` and Sentry's ingest; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin`: a catalogue is public, and its address may be shared |
 | `X-Content-Type-Options` | `nosniff` |
 | `Permissions-Policy` | Camera, microphone, location and payment off |

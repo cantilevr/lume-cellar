@@ -17,7 +17,7 @@ does, and in which order, is in its Cellar document. The API it reads is `lume-a
 | [Layout](patterns/layout.md) | How the code is laid out, what a page is made of, the components |
 | [Rendering](patterns/rendering.md) | Rendering on the server, calling the API, caching, failures |
 | [Language](patterns/language.md) | Which language a page is in, the switch, formats |
-| [Search and previews](patterns/search.md) | Indexing, the addresses' canonical forms, link previews, structured data |
+| [Search and previews](patterns/search.md) | Indexing, the addresses' canonical forms, sitemaps, link previews, structured data |
 | [Cart](patterns/cart.md) | What the cart holds, where, and the WhatsApp message |
 | [Testing](patterns/testing.md) | What each kind of test owns |
 
