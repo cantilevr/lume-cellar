@@ -35,7 +35,7 @@ WhatsApp", and `SiteFooter`.
 | No photo | A bottle |
 | No notes, no sheet | Those parts aren't there |
 | Added | "Added" beside Add, in a polite status, and the count |
-| Cart full | 30 lines: Add disabled, "Your cart is full: up to 30 different wines.", unless the format is already in the cart, which Add still adds to |
+| Cart full | 50 lines: Add disabled, "Your cart is full: up to 50 different wines.", unless the format is already in the cart, which Add still adds to |
 | No longer published | 404, "This wine is no longer in the catalogue.", with "See the catalogue" |
 | No WhatsApp | No Add, no "Ask on WhatsApp" |
 | One language | No language switch; the page in the seller's language, whatever was asked |
@@ -54,7 +54,7 @@ WhatsApp", and `SiteFooter`.
 | `quantity` | Quantity | Quantidade |
 | `add` | Add to cart | Adicionar ao carrinho |
 | `added` | Added | Adicionado |
-| `cartFull` | Your cart is full: up to 30 different wines. | O carrinho está cheio: até 30 vinhos diferentes. |
+| `cartFull` | Your cart is full: up to 50 different wines. | O carrinho está cheio: até 50 vinhos diferentes. |
 | `vatIncluded` | Prices include VAT. | Preços com IVA incluído. |
 | `sheet` | Technical sheet (PDF) | Ficha técnica (PDF) |
 | `ask` | Ask on WhatsApp | Perguntar por WhatsApp |
