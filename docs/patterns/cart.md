@@ -22,17 +22,19 @@ sequenceDiagram
 ```
 
 - **One cart per seller,** in a cookie, `lume_cart`, with `Path=/{address}`, so each seller's cart is
-  its own and only its pages read it. It holds lines, `{wine, offer, quantity}`, by id, nothing else,
-  for 30 days from the last change. `HttpOnly`, `Secure`, `SameSite=Lax`.
+  its own and only its pages read it. It holds lines, a wine, an offer and a quantity, by id, nothing
+  else, for 30 days from the last change. It's written compactly, to fit 50 lines in a browser's 4 KB:
+  each id as its 16 bytes in base64url (22 characters), a line as `wine.offer.quantity`, lines joined
+  by `~`, about 48 bytes a line. A value that can't be read is an empty cart. `HttpOnly`, `Secure`, `SameSite=Lax`.
 - **Server Actions change it:** add, change a quantity, remove, empty. Each is a form, so it works
   without JavaScript, then refreshes the page; with JavaScript, without a reload.
-- **Limits:** a quantity is 1 to 99; a cart holds 30 lines at most, so its message fits a WhatsApp
-  link. A line is a wine in one format, so "30 different wines" in the buyer's words. Adding a format
+- **Limits:** a quantity is 1 to 99; a cart holds 50 lines at most, what fits in the cookie with room
+  to spare. A line is a wine in one format, so "50 different wines" in the buyer's words. Adding a format
   already in the cart adds to its quantity, up to 99.
 - **The header's count is bottles and cases,** the sum of the quantities of the lines still offered:
   6 after adding 6 of a 750 ml.
 - **The cart's wines are read afresh** on every page of the seller with something in the cart, in one
-  call, `GET /cellar/sellers/{address}/wines?ids=`, with the cart's wine ids, at most 30. It answers the
+  call, `GET /cellar/sellers/{address}/wines?ids=`, with the cart's wine ids, at most 50. It answers the
   published ones, in the order asked, so prices are today's, and a wine no longer published, or a
   format no longer offered, is left out everywhere: the count, the lines, the total and the message.
 - **Gone lines leave the cookie at the next change:** a page can't write a cookie while it renders,
