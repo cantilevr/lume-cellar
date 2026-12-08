@@ -36,6 +36,7 @@ WhatsApp", and `SiteFooter`.
 | Cart full | Add disabled, "Your cart is full: up to 30 wines." |
 | No longer published | 404, "This wine is no longer in the catalogue.", with "See the catalogue" |
 | No WhatsApp | No Add, no "Ask on WhatsApp" |
+| One language | No language switch; the page in the seller's language, whatever was asked |
 
 ## Text
 

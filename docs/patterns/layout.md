@@ -7,7 +7,7 @@ src/
   app/
     layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry
     [address]/
-      layout.tsx              loads the seller; the header: logo, name, the cart's count, the language switch; the footer
+      layout.tsx              loads the seller; the header: logo, name, the cart's count, the language switch when the seller has two languages; the footer
       page.tsx                the catalogue
       [wineId]/page.tsx       a wine
       cart/page.tsx           the cart
@@ -34,7 +34,7 @@ src/
 
 | In `ui/` | For |
 |---|---|
-| `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and the language on the right; the footer with "Made with lume" |
+| `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume" |
 | `CardGrid`, `ProductCard` | The catalogue's wines: a photo, a title, a line under it, a price |
 | `FilterBar` | The filters as selects in a form, with Apply, which JavaScript applies on change |
 | `Gallery` | A wine's photo, fitted whole, on a muted background, or a bottle when there's none |

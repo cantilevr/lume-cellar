@@ -3,7 +3,7 @@
 `/{address}`: the seller's published wines, filtered by producer, region and grape. What a buyer
 opens from the link the seller shares.
 
-Made of `SiteHeader` (the seller's logo and name, the cart's count, the language), `SellerIntro` (the
+Made of `SiteHeader` (the seller's logo and name, the cart's count, the language switch when the seller has two), `SellerIntro` (the
 name again as the page's title, and "Contact on WhatsApp"), `WineFilters`, a `CardGrid` of
 `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
 
@@ -44,6 +44,7 @@ name again as the page's title, and "Contact on WhatsApp"), `WineFilters`, a `Ca
 | No wines match | `EmptyState`: "No wines match these filters.", with "Clear filters" |
 | No photo | A bottle on a muted background |
 | No WhatsApp | No "Contact on WhatsApp", no cart |
+| One language | No language switch; the page in the seller's language, whatever was asked |
 | No logo | The seller's initials, as in Console |
 
 ## Text

@@ -7,8 +7,8 @@
 | Not found | `/`, or any other address | 404 | "Page not found" |
 | The error page | The API doesn't answer, answers a 5xx or a 429 | 503 | "Something went wrong", "Try again in a moment.", with "Try again", which reloads |
 
-- Every one is `noindex`, and carries the language switch; none has the seller's header, except the
-  wine's, whose seller exists.
+- Every one is `noindex`, without the language switch, in the language `language.md`'s table picks;
+  none has the seller's header, except the wine's, whose seller exists, in the seller's language.
 - The error page sends the failure to Sentry, with the request's id; the not-found pages send nothing.
 
 | Key | English | Portuguese |

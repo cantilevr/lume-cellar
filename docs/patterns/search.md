@@ -5,9 +5,10 @@ shows a preview.
 
 - **Indexed:** `robots.txt` allows everything, and each page answers without `noindex`, except the
   cart, the error page and the not-found pages, which say `noindex`.
-- **One address per page and language:** the canonical address is the lowercase address, with
-  `?lang=` when it's English: `cellar.lumeserve.com/quinta-x` and `.../quinta-x?lang=en`. Each page
-  names both as `hreflang` alternates, `pt` and `en`, and the plain one as `x-default`. A filter or a
+- **One address per page and language:** the canonical address is the lowercase address, for the
+  seller's main language, with `?lang=` for the other: `cellar.lumeserve.com/quinta-x` and
+  `.../quinta-x?lang=en`. A seller with two languages has each page name both as `hreflang`
+  alternates, `pt` and `en`, and the plain one as `x-default`; a seller with one has neither. A filter or a
   cursor isn't part of the canonical address, so filtered views aren't indexed as pages of their own.
 - **An address typed in another case,** `Quinta-X`, is redirected, 301, to its lowercase form.
 - **A changed address:** the old one answers 404, as the API does; a seller who changes it shares the

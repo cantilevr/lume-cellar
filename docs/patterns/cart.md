@@ -33,7 +33,7 @@ sequenceDiagram
   "Some wines are no longer available and were removed from your cart."
 - **The cart shows prices and a total,** marked as including VAT and confirmed by the seller; the
   message doesn't carry them: the seller answers with theirs.
-- **The message is in the seller's language,** `SellerResponse.language`, whatever the page's: it's
+- **The message is in the seller's language,** the first of `SellerResponse.languages`, whatever the page's: it's
   written to the seller. When the two differ, the cart reads its wines a second time in the seller's
   language, so the wines' names and formats' labels are the seller's own:
 

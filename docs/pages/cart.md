@@ -31,6 +31,7 @@ cart", and `SiteFooter`.
 | Empty | `EmptyState`: "Your cart is empty", "Add wines from the catalogue.", with "See the wines" |
 | Some dropped | A notice above the lines: "Some wines are no longer available and were removed from your cart." |
 | No WhatsApp | The seller has no cart: 404 |
+| One language | No language switch; the page in the seller's language, whatever was asked |
 
 ## Text
 
