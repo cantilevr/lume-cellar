@@ -8,7 +8,7 @@ does, and in which order, is in its Cellar document. The API it reads is `lume-a
 |---|---|
 | [Conventions](conventions.md) | The tools, the rules lint enforces, CI, deploys and the security headers |
 | Patterns, under `patterns/` | How every page behaves |
-| Pages, under `pages/`, one file each | Its address, what it shows, the calls it makes, its states, and its text in Portuguese and English |
+| Pages, under `pages/`, one file each | Its address, what it shows, the calls it makes, its states, its text in Portuguese and English, and, until its milestone lands, a link to its design in `lume-designs` |
 
 ## Patterns
 
@@ -29,3 +29,8 @@ does, and in which order, is in its Cellar document. The API it reads is `lume-a
 | [A wine](pages/wine.md) | `/{address}/{wineId}` |
 | [The cart](pages/cart.md) | `/{address}/cart` |
 | [Not found, and the error page](pages/not-found.md) | Any address that isn't a catalogue; a failure |
+
+The designs of pages not built yet are in one place, built from `lume-designs`:
+https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs. A page doc links to each of its states, as
+`#<state>`. Once the milestone that builds a page lands, its designs and the links to them are
+deleted, and the page itself is the reference.

@@ -29,11 +29,11 @@ cart", and `SiteFooter`.
 
 | State | Shows |
 |---|---|
-| Lines | The lines, the total, Send, Empty |
-| Empty | `EmptyState`: "Your cart is empty", "Add wines from the catalogue.", with "See the wines" |
-| Some dropped | A notice above the lines: "Some wines are no longer available and were removed from your cart.", until the next change to the cart |
-| No WhatsApp | The seller has no cart: 404 |
-| One language | No language switch; the page in the seller's language, whatever was asked |
+| [Lines](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#cart) | The lines, the total, Send, Empty |
+| [Empty](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#cart-empty) | `EmptyState`: "Your cart is empty", "Add wines from the catalogue.", with "See the wines" |
+| [Some dropped](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#cart-dropped) | A notice above the lines: "Some wines are no longer available and were removed from your cart.", until the next change to the cart |
+| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#cart-no-whatsapp) | The seller has no cart: 404 |
+| [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#cart-one-language) | No language switch; the page in the seller's language, whatever was asked |
 
 ## Text
 

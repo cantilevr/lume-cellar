@@ -31,14 +31,14 @@ WhatsApp", and `SiteFooter`.
 
 | State | Shows |
 |---|---|
-| A wine | Everything it has |
-| No photo | A bottle |
-| No notes, no sheet | Those parts aren't there |
-| Added | "Added" beside Add, in a polite status, and the count |
-| Cart full | 50 lines: Add disabled, "Your cart is full: up to 50 different wines.", unless the format is already in the cart, which Add still adds to |
-| No longer published | 404, "This wine is no longer in the catalogue.", with "See the catalogue" |
-| No WhatsApp | No Add, no "Ask on WhatsApp" |
-| One language | No language switch; the page in the seller's language, whatever was asked |
+| [A wine](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine) | Everything it has |
+| [No photo](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-no-photo) | A bottle |
+| [No notes, no sheet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-no-notes) | Those parts aren't there |
+| [Added](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-added) | "Added" beside Add, in a polite status, and the count |
+| [Cart full](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-full) | 50 lines: Add disabled, "Your cart is full: up to 50 different wines.", unless the format is already in the cart, which Add still adds to |
+| [No longer published](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-gone) | 404, "This wine is no longer in the catalogue.", with "See the catalogue" |
+| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-no-whatsapp) | No Add, no "Ask on WhatsApp" |
+| [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-one-language) | No language switch; the page in the seller's language, whatever was asked |
 
 ## Text
 

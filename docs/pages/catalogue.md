@@ -49,15 +49,15 @@ name again as the page's title, and "Contact on WhatsApp"), `WineFilters`, a `Ca
 
 | State | Shows |
 |---|---|
-| Wines | The grid |
-| Loading more | A spinner under the grid, after 300 ms |
-| Couldn't load more | Under the grid: "Couldn't load more wines.", with "Try again"; the wines loaded stay |
-| No published wines | `EmptyState`: "No wines here yet", "{seller} hasn't published any wines yet." |
-| No wines match | `EmptyState`: "No wines match these filters.", with "Clear filters" |
-| No photo | A bottle on a muted background |
-| No WhatsApp | No "Contact on WhatsApp", no cart |
-| One language | No language switch; the page in the seller's language, whatever was asked |
-| No logo | The seller's initials, as in Console |
+| [Wines](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue) | The grid |
+| [Loading more](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-loading-more) | A spinner under the grid, after 300 ms |
+| [Couldn't load more](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-load-more-failed) | Under the grid: "Couldn't load more wines.", with "Try again"; the wines loaded stay |
+| [No published wines](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-none) | `EmptyState`: "No wines here yet", "{seller} hasn't published any wines yet." |
+| [No wines match](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-no-match) | `EmptyState`: "No wines match these filters.", with "Clear filters" |
+| [No photo](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-no-photo) | A bottle on a muted background |
+| [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-no-whatsapp) | No "Contact on WhatsApp", no cart |
+| [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-one-language) | No language switch; the page in the seller's language, whatever was asked |
+| [No logo](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-no-logo) | The seller's initials, as in Console |
 
 ## Text
 

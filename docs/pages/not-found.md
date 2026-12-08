@@ -2,10 +2,10 @@
 
 | Page | When | Status | Shows |
 |---|---|---|---|
-| The catalogue's not found | The address is no seller's, or the seller has Cellar off | 404 | "This catalogue doesn't exist", "Check the link you were sent." |
-| A wine not found | The wine isn't published, isn't this seller's, or its id isn't a UUID | 404 | See `wine.md`: `[wineId]/not-found.tsx`, under the seller's header |
-| Not found | `/`, or any other address | 404 | "Page not found" |
-| The error page | The API doesn't answer, answers a 5xx or a 429 | 500, as `error.tsx` can't set another (see `patterns/rendering.md`) | "Something went wrong", "Try again in a moment.", with "Try again", which reloads |
+| [The catalogue's not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-not-found) | The address is no seller's, or the seller has Cellar off | 404 | "This catalogue doesn't exist", "Check the link you were sent." |
+| [A wine not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-gone) | The wine isn't published, isn't this seller's, or its id isn't a UUID | 404 | See `wine.md`: `[wineId]/not-found.tsx`, under the seller's header |
+| [Not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-not-found) | `/`, or any other address | 404 | "Page not found" |
+| [The error page](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#error) | The API doesn't answer, answers a 5xx or a 429 | 500, as `error.tsx` can't set another (see `patterns/rendering.md`) | "Something went wrong", "Try again in a moment.", with "Try again", which reloads |
 
 - Where each is caught is in `patterns/layout.md`: a missing seller in `[address]/not-found.tsx`, any
   other address in `app/not-found.tsx`.
