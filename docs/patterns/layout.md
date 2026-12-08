@@ -7,6 +7,8 @@ src/
   proxy.ts                    Next.js's middleware: the CSP's nonce, the address's case, choosing a language (see language.md)
   app/
     layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry
+    sitemap.xml/route.ts      the sitemap index, one entry per seller (see search.md)
+    robots.ts                 allows everything, names the sitemap index
     [address]/
       not-found.tsx           "This catalogue doesn't exist": catches the notFound() of (shop)/layout.tsx below it
       sitemap.xml/route.ts    the seller's sitemap (see search.md)

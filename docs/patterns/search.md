@@ -28,10 +28,11 @@ shows a preview.
   time, the API's largest limit, up to 50,000 addresses. With two languages, each entry is the
   `?lang=` address of the main language, with the other as an `xhtml:link` alternate. It isn't cached,
   as pages aren't.
-- **How a search engine finds a seller's sitemap** needs a sitemap index, `/sitemap.xml`, named in
-  `robots.txt`, with one entry per seller with a shared link. Listing them needs a public call lume-api
-  doesn't have yet; until it does, `robots.txt` names no sitemap, and search engines find the wines by
-  following the catalogue's links.
+- **The sitemap index,** `/sitemap.xml`, a Route Handler named in `robots.txt`, is how search engines
+  find each seller's sitemap: one entry per seller with a published wine, read on the server by paging
+  `GET /cellar/sellers` 200 at a time until `next` is empty (a page can hold fewer, or none). It's
+  cached for an hour (`revalidate = 3600`), so crawlers don't page the API on every visit. An index
+  holds 50,000 sitemaps; past that it splits.
 
 ## Link previews
 
