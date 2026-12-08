@@ -9,7 +9,7 @@ rendered, public app differs.
 |---|---|
 | Node 24, pnpm | As `package.json` names them |
 | TypeScript, strict | Everything |
-| Next.js, its App Router | Pages rendered on the server, Server Actions for the cart (see `patterns/rendering.md`) |
+| Next.js, its App Router | Pages rendered on the server, Server Actions for the cart and a catalogue's next wines (see `patterns/rendering.md`) |
 | `@cantilevr/lume-api-client` | The API's public endpoints, typed from its `public` spec, called from the server only |
 | `@cantilevr/lume-tokens` | The design tokens, as CSS variables |
 | Tailwind, shadcn | The components in `src/ui/`, as in Console |

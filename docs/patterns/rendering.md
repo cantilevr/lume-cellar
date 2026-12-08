@@ -27,6 +27,8 @@ sequenceDiagram
   configured with `LUME_API_URL` and the request's language (see `language.md`). The seller's call is
   made once per request and shared by the layout and the page, with React's `cache`.
 - **The calls of a page start together:** the seller and its wines, in parallel.
+- **Server Actions call the API too,** on the server, as a page does: the cart's, and `moreWines`, the
+  catalogue's next wines as the buyer scrolls. The browser never calls the API.
 - **The API's answers, as pages:**
 
   | Answer | Page |
