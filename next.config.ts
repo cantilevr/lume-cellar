@@ -6,6 +6,7 @@ const withNextIntl = createNextIntlPlugin("./src/app/i18n.ts");
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  images: { remotePatterns: [new URL("https://files.lumeserve.com/**")] },
   headers: async () => [
     {
       source: "/:path*",

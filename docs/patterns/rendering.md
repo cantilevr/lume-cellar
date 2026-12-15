@@ -11,7 +11,7 @@ sequenceDiagram
   participant API as lume-api, in the cluster
   B->>CF: GET cellar.lumeserve.com/quinta-x?grape=Touriga Nacional
   CF->>N: through the tunnel
-  N->>API: GET /cellar/sellers/quinta-x, Accept-Language pt
+  N->>API: GET /cellar/sellers/quinta-x
   N->>API: GET /cellar/sellers/quinta-x/wines?grape=..., Accept-Language pt
   alt 404 cellar.seller.not_found
     N-->>B: 404, "This catalogue doesn't exist"
@@ -24,9 +24,10 @@ sequenceDiagram
   keeps none. Next.js's static files, under `/_next/static/`, are cached for a year, since their names
   change with their content.
 - **Calls go through a feature's `api/`,** one file per endpoint, made with
-  `@cantilevr/lume-api-client` as `platform/api/` configures it, with `LUME_API_URL` and the request's
-  language (see `language.md`). The seller's call is
-  made once per request and shared by the layout and the page, with React's `cache`.
+  `@cantilevr/lume-api-client` as `platform/api/` configures it, with `LUME_API_URL`, each in the
+  page's language (see `language.md`). The seller's call is the exception: its answer holds nothing in
+  a language, and decides the page's, so it's asked in none. It's made once per request and shared by
+  `app/i18n.ts`, the layout and the page, with React's `cache`.
 - **The calls of a page start together:** the seller and its wines, in parallel.
 - **Server Actions call the API too,** on the server, as a page does: the cart's, and `moreWines`, the
   catalogue's next wines as the buyer scrolls. The browser never calls the API.
