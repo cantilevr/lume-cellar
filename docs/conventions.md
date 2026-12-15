@@ -103,12 +103,21 @@ Console's are.
   pushes it to `ghcr.io/cantilevr/lume-cellar` tagged with the version and the commit SHA, and only
   then tags the merge commit `v<version>` with a GitHub release, so a failed build leaves no tag.
   Nothing runs on `main`, and nothing is written back to the repo.
+- Once released, the version is recorded where production reads it, as `lume-api`'s is (doc-6, Until
+  staging exists): `release.yml`'s `record` job, as `lume-bot` with a token for `lume-infra` alone
+  (`LUME_BOT_CLIENT_ID`, `LUME_BOT_PRIVATE_KEY`), runs `scripts/record-version.sh`, which sets
+  `image.tag` in `environments/production/lume-cellar/values.yaml` on `lume-infra`'s branch of the
+  same name, made from `main` if it has none, in one commit, `LUME-<n>: record lume-cellar
+  <version>`, the task taken from the pull request's title, or on a rebuild from its head commit's
+  subject. A push that loses a race fetches again and retries; a version already recorded commits
+  nothing. A failed build records nothing.
 - After an integration branch rebases onto `main` (doc-6, Tasks with no milestone), its head has no
   release. A rebuild is as Console's (its `docs/conventions.md`, Deploys): `release.yml` run by hand,
   given the branch, releases its head as a merge would, with the notes "Rebuild of <branch> at
-  <short sha> (patch)". It refuses `main`, `refs/…`, a task branch, a Renovate branch, a branch that
-  doesn't exist, and a head already tagged `v…`: `scripts/rebuild-target.sh` decides, before the
-  commit is checked out, which commit it releases or why it refuses. A failed run is recovered with
+  <short sha> (patch)", and records it the same way. It refuses `main`, `refs/…`, a task branch, a
+  Renovate branch, a branch that doesn't exist, and a head already tagged `v…`:
+  `scripts/rebuild-target.sh` decides, before the commit is checked out, which commit it releases or
+  why it refuses. A failed run is recovered with
   "Re-run failed jobs". GitHub runs a workflow by hand only once it's on the default branch, so the
   first rebuild waits for `main`'s first fast-forward.
 
