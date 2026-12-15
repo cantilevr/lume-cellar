@@ -23,8 +23,9 @@ sequenceDiagram
   in Console shows on the next load. Pages send `Cache-Control: private, no-store`, so Cloudflare
   keeps none. Next.js's static files, under `/_next/static/`, are cached for a year, since their names
   change with their content.
-- **Calls go through `src/api/`,** one file per endpoint, made with `@cantilevr/lume-api-client`
-  configured with `LUME_API_URL` and the request's language (see `language.md`). The seller's call is
+- **Calls go through a feature's `api/`,** one file per endpoint, made with
+  `@cantilevr/lume-api-client` as `platform/api/` configures it, with `LUME_API_URL` and the request's
+  language (see `language.md`). The seller's call is
   made once per request and shared by the layout and the page, with React's `cache`.
 - **The calls of a page start together:** the seller and its wines, in parallel.
 - **Server Actions call the API too,** on the server, as a page does: the cart's, and `moreWines`, the
