@@ -9,6 +9,7 @@ beforeEach(() => {
 
 afterEach(() => {
   stdout.mockRestore();
+  vi.unstubAllEnvs();
 });
 
 describe("onRequestError", () => {
@@ -56,6 +57,5 @@ describe("register", () => {
         error: "SENTRY_DSN isn't a DSN, so Sentry is off",
       }),
     ]);
-    vi.unstubAllEnvs();
   });
 });

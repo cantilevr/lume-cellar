@@ -151,10 +151,10 @@ environment is read on the server when it starts, never built in.
 - **The browser's Sentry** gets the DSN, the environment and the release from the root layout, which
   reads them on the server and hands them to `SentryInit`, a Client Component, as props, so no
   `NEXT_PUBLIC_` variable is needed. The CSP's `connect-src` names the DSN's origin. Both are read
-  once by each of the server's bundles, as they load. `SentryInit` loads the SDK only when there's a DSN, after the page, so a
-  buyer's first load carries none of it, with errors alone: no tracing, no replay, and no sessions,
-  which would ask Sentry to keep the buyer's IP. Its `request_id` is the id of the request that loaded
-  the document; after a navigation inside the app, it stays that one.
+  once by each of the server's bundles, as they load. `SentryInit` loads the SDK only when there's a
+  DSN, after the page, so a buyer's first load carries none of it, with errors alone: no tracing, no
+  replay, and no sessions, which would ask Sentry to keep the buyer's IP. Its `request_id` is the id
+  of the request that loaded the document; after a navigation inside the app, it stays that one.
 - **No IP, no cookie, no header:** both SDKs are given `dataCollection: { userInfo: false, cookies:
   false, httpHeaders: false }` (Sentry 11's replacement for `sendDefaultPii`, whose defaults collect
   all three), so no event carries the buyer's IP, cookie or header, and the browser doesn't ask Sentry

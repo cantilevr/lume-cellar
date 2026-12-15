@@ -64,8 +64,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   `conventions.md`, Rules lint enforces); `ui/` takes every value from `lume-tokens`. The root
   layout's `<html>` and `<body>` come from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
-  for what needs the browser: the error page, `SentryInit`, the cart's quantity stepper, `MoreWines`, and `WineCard`, which
-  `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
+  for what needs the browser: the error page, `SentryInit`, the cart's quantity stepper, `MoreWines`,
+  and `WineCard`, which `MoreWines` renders too, with the messages it needs passed by
+  `NextIntlClientProvider`.
 - Each page works without JavaScript: links and forms, which JavaScript then makes quicker. The
   error page is the exception: Next.js answers a failure with a bare document, and the browser draws
   it (see `pages/not-found.md`).
