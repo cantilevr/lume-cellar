@@ -18,10 +18,11 @@ describe("contentSecurityPolicy", () => {
     );
   });
 
-  it("allows eval only in development", () => {
-    expect(contentSecurityPolicy("abc", { development: true })).toContain(
-      "script-src 'self' 'nonce-abc' 'strict-dynamic' 'unsafe-eval';",
-    );
+  it("allows eval, and inline styles without the nonce, only in development", () => {
+    const policy = contentSecurityPolicy("abc", { development: true });
+
+    expect(policy).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic' 'unsafe-eval';");
+    expect(policy).toContain("style-src 'self' 'unsafe-inline';");
   });
 });
 

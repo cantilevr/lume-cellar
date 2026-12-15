@@ -170,7 +170,7 @@ path.
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self' 'nonce-{nonce}' 'strict-dynamic'`, and `'unsafe-eval'` under `next dev` alone, which React's development build needs; `style-src 'self' 'nonce-{nonce}'`; `style-src-attr 'unsafe-inline'`, since `next/image` writes `style` attributes; `img-src 'self'`, since photos come through `/_next/image`; `connect-src 'self'` and Sentry's ingest, once Sentry starts; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self' 'nonce-{nonce}' 'strict-dynamic'`, and `'unsafe-eval'` under `next dev` alone, which React's development build needs; `style-src 'self' 'nonce-{nonce}'`, and under `next dev` `'self' 'unsafe-inline'` instead, since Next.js's dev overlay writes `<style>` without the nonce and a browser ignores `'unsafe-inline'` beside one; `style-src-attr 'unsafe-inline'`, since `next/image` writes `style` attributes; `img-src 'self'`, since photos come through `/_next/image`; `connect-src 'self'` and Sentry's ingest, once Sentry starts; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin`: a catalogue is public, and its address may be shared |
 | `X-Content-Type-Options` | `nosniff` |
 | `Permissions-Policy` | Camera, microphone, location and payment off: `camera=(), microphone=(), geolocation=(), payment=()` |

@@ -5,10 +5,11 @@ function newNonce() {
 function contentSecurityPolicy(nonce: string, { development }: { development: boolean }) {
   const scripts = ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'"];
   if (development) scripts.push("'unsafe-eval'");
+  const styles = development ? "'unsafe-inline'" : `'nonce-${nonce}'`;
   return [
     "default-src 'self'",
     `script-src ${scripts.join(" ")}`,
-    `style-src 'self' 'nonce-${nonce}'`,
+    `style-src 'self' ${styles}`,
     "style-src-attr 'unsafe-inline'",
     "img-src 'self'",
     "connect-src 'self'",
