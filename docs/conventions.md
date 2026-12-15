@@ -1,6 +1,6 @@
 # Conventions
 
-The tools, what lint enforces, CI and deploys. They follow `lume-console`'s, except where a server-
+The tools, what lint enforces, CI, Renovate and deploys. They follow `lume-console`'s, except where a server-
 rendered, public app differs.
 
 ## Tools
