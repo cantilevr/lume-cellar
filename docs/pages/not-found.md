@@ -9,8 +9,10 @@
 
 - Where each is caught is in `patterns/layout.md`: a missing seller in `[address]/not-found.tsx`, any
   other address in `app/not-found.tsx`.
-- Each not-found page's `<title>` is its heading, set by its `generateMetadata`, and its `noindex`
-  is Next.js's own, which it adds to every 404.
+- Each not-found page's `<title>` is its heading, and its `noindex` is Next.js's own, which it adds
+  to every 404. `app/not-found.tsx` sets the title with `generateMetadata`; Next.js ignores the
+  metadata of a not-found page below the root, so the catalogue's and the wine's render it through
+  `ui/`'s `PageHead`, without its `noindex`.
 - Every one is `noindex`, without the language switch, in the language `language.md`'s table picks;
   none has the seller's header, except the wine's, whose seller exists, in the seller's language.
 - A failure on the server reaches Sentry, with the request's id, from `instrumentation.ts`; the

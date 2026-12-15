@@ -2,6 +2,7 @@ import { configure } from "@cantilevr/lume-api-client";
 import { http, HttpResponse, type JsonBodyType } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll } from "vitest";
+import { apiSettings } from "@/platform/api/client";
 
 const apiUrl = "http://api.lume.test";
 
@@ -11,7 +12,7 @@ const api = setupServer();
 function useApi() {
   const unanswered: string[] = [];
   beforeAll(() => {
-    configure({ baseUrl: apiUrl, retries: 0 });
+    configure({ ...apiSettings, baseUrl: apiUrl, retries: 0 });
     api.listen({ onUnhandledFrame: "error" });
     api.events.on("request:unhandled", ({ request }) => {
       unanswered.push(`${request.method} ${new URL(request.url).pathname}`);
