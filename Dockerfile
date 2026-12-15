@@ -19,7 +19,7 @@ ARG VERSION
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
-    SENTRY_RELEASE=$VERSION
+    SENTRY_RELEASE=lume-cellar@$VERSION
 EXPOSE 3000
 # Kubernetes sets HOSTNAME to the pod's name, over the image's, and server.js binds to it.
 CMD ["sh", "-c", "HOSTNAME=0.0.0.0 exec node server.js"]

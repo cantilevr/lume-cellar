@@ -92,8 +92,8 @@ Console's are.
   `packages_token`, so it's in no layer. The image holds only the `standalone` output, run as uid
   1000, which owns it, so Next.js can write its image cache in `.next/cache`. It listens on port
   3000 on every interface: its command sets `HOSTNAME=0.0.0.0`, since Kubernetes sets `HOSTNAME` to
-  the pod's name, over the image's, and Next.js's server binds to it. It carries its version as
-  `SENTRY_RELEASE`, from the `VERSION` build argument.
+  the pod's name, over the image's, and Next.js's server binds to it. It carries its Sentry
+  release, `lume-cellar@<version>`, as `SENTRY_RELEASE`, from the `VERSION` build argument.
 - It calls the API inside the cluster, at its service's address (`LUME_API_URL`), never through
   Cloudflare, so a page's calls stay on the cluster's network.
 - One replica: the pages are rendered per request and hold nothing between requests.
@@ -127,8 +127,9 @@ environment is read on the server when it starts, never built in.
 | `SENTRY_DSN` | lume-cellar's Sentry project's DSN; without one, Sentry doesn't start |
 | `SENTRY_ENVIRONMENT` | `production` |
 
-- **Sentry's release** is the image's version, built in as `SENTRY_RELEASE`, since it's known when the
-  image is built.
+- **Sentry's release** is the image's version, prefixed `lume-cellar@` (`lume-cellar@0.1.0`), built in
+  as `SENTRY_RELEASE`, since it's known when the image is built. Sentry's releases are shared by the
+  organisation's projects, and lume-site's versions are numbered as lume-cellar's.
 - **The browser's Sentry** gets the DSN, the environment and the release from the root layout, which
   reads them on the server and hands them to `SentryInit`, a Client Component, as props, so no
   `NEXT_PUBLIC_` variable is needed. The CSP's `connect-src` names the DSN's origin.
