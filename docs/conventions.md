@@ -87,13 +87,34 @@ Console's are.
 - An image, Next.js's `standalone` output on Node, built by CI and pushed to GitHub's registry;
   `lume-infra` runs it on the cluster with its own Helm chart, `charts/lume-cellar`, behind the
   Cloudflare Tunnel, as it does the API.
+- The `Dockerfile` installs and builds inside Docker, on `node:24-slim`, with pnpm from Corepack as
+  `package.json` names it. `PACKAGES_READ_TOKEN` reaches `pnpm install` as a BuildKit secret,
+  `packages_token`, so it's in no layer. The image holds only the `standalone` output, run as uid
+  1000, which owns it, so Next.js can write its image cache in `.next/cache`. It listens on port
+  3000 on every interface: its command sets `HOSTNAME=0.0.0.0`, since Kubernetes sets `HOSTNAME` to
+  the pod's name, over the image's, and Next.js's server binds to it. It carries its Sentry
+  release, `lume-cellar@<version>`, as `SENTRY_RELEASE`, from the `VERSION` build argument.
 - It calls the API inside the cluster, at its service's address (`LUME_API_URL`), never through
   Cloudflare, so a page's calls stay on the cluster's network.
 - One replica: the pages are rendered per request and hold nothing between requests.
-- Each merge into the integration branch is a version, as Console's (doc-6, Versions): `version.yml`
-  comments it, `release.yml` tags it and pushes the arm64 image to GHCR tagged with the version and
-  the commit; run by hand, given the branch, it releases the head after a rebase onto `main`. Nothing
-  runs on `main`.
+- Each merge into the integration branch is a version, as Console's (doc-6, Versions): a patch on
+  every merge, 0.1.0 first, computed by `scripts/version.sh`. `version.yml` comments the version a
+  pull request releases; `release.yml`, once it merges, builds the arm64 image on an arm64 runner,
+  pushes it to `ghcr.io/cantilevr/lume-cellar` tagged with the version and the commit SHA, and only
+  then tags the merge commit `v<version>` with a GitHub release, so a failed build leaves no tag.
+  Nothing runs on `main`, and nothing is written back to the repo.
+- After an integration branch rebases onto `main` (doc-6, Tasks with no milestone), its head has no
+  release. A rebuild is as Console's (its `docs/conventions.md`, Deploys): `release.yml` run by hand,
+  given the branch, releases its head as a merge would, with the notes "Rebuild of <branch> at
+  <short sha> (patch)". It refuses `main`, `refs/…`, a task branch, a Renovate branch, a branch that
+  doesn't exist, and a head already tagged `v…`: `scripts/rebuild-target.sh` decides, before the
+  commit is checked out, which commit it releases or why it refuses. A failed run is recovered with
+  "Re-run failed jobs". GitHub runs a workflow by hand only once it's on the default branch, so the
+  first rebuild waits for `main`'s first fast-forward.
+
+  ```sh
+  gh workflow run release.yml -f branch=<integration branch>
+  ```
 
 ## Running
 
@@ -107,8 +128,9 @@ environment is read on the server when it starts, never built in.
 | `SENTRY_DSN` | lume-cellar's Sentry project's DSN; without one, Sentry doesn't start |
 | `SENTRY_ENVIRONMENT` | `production` |
 
-- **Sentry's release** is the image's version, built in as `SENTRY_RELEASE`, since it's known when the
-  image is built.
+- **Sentry's release** is the image's version, prefixed `lume-cellar@` (`lume-cellar@0.1.0`), built in
+  as `SENTRY_RELEASE`, since it's known when the image is built. Sentry's releases are shared by the
+  organisation's projects, and lume-site's versions are numbered as lume-cellar's.
 - **The browser's Sentry** gets the DSN, the environment and the release from the root layout, which
   reads them on the server and hands them to `SentryInit`, a Client Component, as props, so no
   `NEXT_PUBLIC_` variable is needed. The CSP's `connect-src` names the DSN's origin.

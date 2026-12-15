@@ -17,3 +17,10 @@ Cellar document); this repo holds its code and its own docs, under `docs/`.
 | `pnpm lint`, `pnpm typecheck`, `pnpm format:check` | The checks |
 | `pnpm test` | Vitest |
 | `pnpm e2e` | Playwright, against the production build (run `pnpm build` first) |
+
+The image CI releases (`docs/conventions.md`, Deploys) builds locally too, given a `read:packages`
+token in `PACKAGES_READ_TOKEN`:
+
+```sh
+docker build --secret id=packages_token,env=PACKAGES_READ_TOKEN --build-arg VERSION=<version> -t lume-cellar .
+```
