@@ -6,7 +6,7 @@ does, and in which order, is in its Cellar document. The API it reads is `lume-a
 
 | Doc | Holds |
 |---|---|
-| [Conventions](conventions.md) | The tools, the rules lint enforces, CI, deploys and the security headers |
+| [Conventions](conventions.md) | The tools, the rules lint enforces, CI, Renovate, deploys and the security headers |
 | Patterns, under `patterns/` | How every page behaves |
 | Pages, under `pages/`, one file each | Its address, what it shows, the calls it makes, its states, its text in Portuguese and English, and, until its milestone lands, a link to its design in `lume-designs` |
 
