@@ -38,13 +38,13 @@ what lume-cellar's layout changes (see `patterns/layout.md`):
 
 - **The API client** is imported only by a feature's `api/` and by `platform/`
   (`no-restricted-imports`, and `no-restricted-syntax` for `import()`).
-- **Pages and feature components** (`app/`'s `.tsx` files and a feature's `components/`) use no HTML
-  elements (`no-restricted-syntax` on `JSXOpeningElement[name.name=/^[a-z]/]`) and pass no
-  `className` or `style` (`react/forbid-component-props`). The root layout's `<html>` and `<body>` come
-  from `ui/`'s `Document`.
-- **Named exports only,** except where Next.js or a tool needs a default: `app/`'s pages, layouts,
-  `not-found`, `error`, `global-error`, `template`, `default`, `robots` and `sitemap`; next-intl's
-  `platform/i18n/request.ts`; the config files (`import-x/no-default-export`).
+- **Pages and feature components** (every `.tsx` file in `app/` and in a feature) use no HTML
+  elements, `<div>`, `<motion.div>` or `<svg:path>` (`no-restricted-syntax`), and pass no `className`
+  or `style` (`react/forbid-component-props`; one passed through a spread is left to review). The
+  root layout's `<html>` and `<body>` come from `ui/`'s `Document`.
+- **Named exports only,** except where Next.js or a tool needs a default: `app/`'s `page`, `layout`,
+  `not-found`, `error`, `global-error` and `opengraph-image`, and `app/robots.ts`; next-intl's
+  `platform/i18n/request.ts`; the `*.config.ts` files (`import-x/no-default-export`).
 - **Imports:** one sorted block; `@/` across folders, `./` within one, except in `ui/`
   (`simple-import-sort`, `no-restricted-imports` on `..`, `lume/no-alias-within-folder`).
 - **TypeScript:** `type`, never `interface`, except to augment a library's types, as

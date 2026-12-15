@@ -41,7 +41,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `index.ts` | What `app/` and other features import from it; nothing else is imported from outside |
 | `model/` | lume-cellar's own types for what the feature shows, and pure functions on them: `shop`'s `Seller`, `catalogue`'s `Wine`. The contract between `api/` and `components/`; it imports only models |
 | `api/` | One file per call to the API, on the server, mapping its answer into the feature's model: `shop`'s `get-seller.ts`, `catalogue`'s `list-wines.ts`, `wine`'s `get-wine.ts`, `cart`'s `list-wines-by-ids.ts` |
-| `components/` | Its components, made only of `ui/`'s, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`... |
+| `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`... |
 | `messages/` | Its words, `pt.json` and `en.json`, under the feature's name (see language.md) |
 
 - **Where a 404 lands:** App Router catches a `notFound()` in the nearest `not-found.tsx` above the
@@ -54,9 +54,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   `x-lume-language`; the root layout reads them, loads the seller through the same call the shop's
   layout makes, shared by React's `cache`, and sets the page's language. With no seller, or no answer,
   it's the language asked.
-- A page, and a feature's component, are made only of `ui/`'s components and other features'
-  exported ones, with no HTML elements and no `className` or `style`, as in Console; `ui/` takes
-  every value from `lume-tokens`. The root layout's `<html>` and `<body>` come from `ui/`'s `Document`.
+- A page, and a feature's component, are made of components, `ui/`'s, their feature's own and other
+  features' exported ones, with no HTML elements and no `className` or `style`, as in Console (see
+  `conventions.md`, Rules lint enforces); `ui/` takes every value from `lume-tokens`. The root layout's `<html>` and `<body>` come from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
   for what needs the browser: the cart's quantity stepper, `MoreWines`, and `WineCard`, which
   `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
@@ -79,6 +79,8 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
 | `WhatsAppButton` | A link styled as a button, with WhatsApp's mark, opening `wa.me` |
 | `EmptyState` | An icon, a title, a line and an action |
+| `PageMessage` | A page that's only a message, its title centred: the not-found and error pages |
+| `Document` | `<html>` and `<body>`, with the tokens' and Tailwind's CSS, for the root layout |
 
 ## Text on every page
 

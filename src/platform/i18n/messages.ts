@@ -6,7 +6,7 @@ type Messages = typeof pt;
 
 const messages: Record<Language, Messages> = {
   pt: pt satisfies typeof en,
-  en: en satisfies Messages,
+  en,
 };
 
 export { type Messages, messages };

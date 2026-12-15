@@ -4,6 +4,7 @@ const htmlLangs: Record<Language, string> = { pt: "pt-PT", en: "en-GB" };
 
 function languageAsked(acceptLanguage: string | null): Language {
   const asked = (acceptLanguage ?? "")
+    .toLowerCase()
     .split(",")
     .map(parseRange)
     .filter((range) => range.quality > 0)
@@ -15,7 +16,7 @@ function parseRange(range: string) {
   const [tag = "", ...params] = range.trim().split(";");
   const q = params.map((param) => param.trim()).find((param) => param.startsWith("q="));
   const quality = q ? Number(q.slice(2)) : 1;
-  return { tag: tag.trim().toLowerCase(), quality: Number.isNaN(quality) ? 0 : quality };
+  return { tag: tag.trim(), quality: Number.isNaN(quality) ? 0 : quality };
 }
 
 function languageOf(tag: string): Language | undefined {

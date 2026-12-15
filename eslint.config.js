@@ -9,11 +9,11 @@ import react from "eslint-plugin-react";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tseslint from "typescript-eslint";
 
-const views = ["src/app/**/*.tsx", "src/features/*/components/**"];
+const views = ["src/app/**/*.tsx", "src/features/**/*.tsx"];
 const clientUsers = ["src/features/*/api/**", "src/platform/**"];
 const nextDefaultExports = [
-  "src/app/**/{page,layout,not-found,error,global-error,template,default}.tsx",
-  "src/app/**/{robots,sitemap}.ts",
+  "src/app/**/{page,layout,not-found,error,global-error,opengraph-image}.tsx",
+  "src/app/robots.ts",
   "src/platform/i18n/request.ts",
 ];
 
@@ -25,10 +25,14 @@ const noClientImportExpression = {
   selector: "ImportExpression[source.value=/^@cantilevr\\/lume-api-client/]",
   message: "Only a feature's api/ and platform/ import the client.",
 };
-const noHtmlElements = {
-  selector: "JSXOpeningElement[name.name=/^[a-z]/]",
+const noHtmlElements = [
+  "JSXOpeningElement[name.name=/^[a-z]/]",
+  "JSXOpeningElement > JSXMemberExpression.name[object.name=/^[a-z]/]",
+  "JSXOpeningElement > JSXNamespacedName.name",
+].map((selector) => ({
+  selector,
   message: "Pages and feature components are made of components, not HTML elements.",
-};
+}));
 
 const noParentImports = {
   group: ["..", "../*"],
@@ -67,8 +71,17 @@ const sameFeature = (...parts) => ({
     },
   },
 });
-const anotherFeaturesIndex = {
+const aFeaturesIndex = {
   to: { element: { type: "feature", fileInternalPath: "index.ts" } },
+};
+const anotherFeaturesIndex = {
+  to: {
+    element: {
+      type: "feature",
+      fileInternalPath: "index.ts",
+      captured: { feature: "!{{ from.element.captured.feature }}" },
+    },
+  },
 };
 
 export default tseslint.config(
@@ -109,7 +122,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["*.config.{js,mjs,ts}", ...nextDefaultExports],
+    files: ["*.config.ts", ...nextDefaultExports],
     rules: { "import-x/no-default-export": "off" },
   },
   {
@@ -151,10 +164,7 @@ export default tseslint.config(
             { allow: { to: { module: { origin: ["external", "core"] } } } },
             {
               from: { element: { type: "app" } },
-              allow: [
-                { to: { element: { types: ["app", "platform", "ui"] } } },
-                anotherFeaturesIndex,
-              ],
+              allow: [{ to: { element: { types: ["app", "platform", "ui"] } } }, aFeaturesIndex],
             },
             {
               from: { element: { type: "feature" } },
@@ -216,7 +226,7 @@ export default tseslint.config(
   {
     files: views,
     rules: {
-      "no-restricted-syntax": ["error", noEnum, noClientImportExpression, noHtmlElements],
+      "no-restricted-syntax": ["error", noEnum, noClientImportExpression, ...noHtmlElements],
       "react/forbid-component-props": ["error", { forbid: ["className", "style"] }],
     },
   },

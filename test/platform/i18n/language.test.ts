@@ -11,6 +11,7 @@ describe("languageAsked", () => {
     ["fr, de", "pt"],
     ["en;q=0, pt;q=0.1", "pt"],
     ["en;q=0", "pt"],
+    ["EN;Q=0.1, pt;q=0.5", "pt"],
     ["", "pt"],
   ])("picks %j as %s", (header, language) => {
     expect(languageAsked(header)).toBe(language);
