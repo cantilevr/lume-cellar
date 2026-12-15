@@ -38,4 +38,4 @@ function refuse(path: string, status: number, code: string) {
   );
 }
 
-export { answer, api, refuse, useApi };
+export { answer, api, apiUrl, refuse, useApi };

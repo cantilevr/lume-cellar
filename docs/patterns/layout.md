@@ -55,7 +55,8 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   wine, thrown by its page, lands in `[wineId]/not-found.tsx`, under the seller's header; any other
   address lands in `app/not-found.tsx`.
 - **`<html lang>`** is the root layout's, which can't read `[address]`. The proxy passes the address,
-  the path's first segment, and the language asked (see `language.md`) in the request's headers,
+  the path's first segment when it's shaped as an address (the API's own pattern, from the client),
+  and the language asked (see `language.md`) in the request's headers,
   `x-lume-address` and `x-lume-language`; `app/i18n.ts`, next-intl's request config, reads them,
   loads the seller through the same call the shop's layout makes, shared by React's `cache`, and picks
   the page's language, which the root layout sets. With no seller, or no answer, it's the language

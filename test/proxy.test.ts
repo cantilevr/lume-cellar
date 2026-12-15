@@ -92,3 +92,13 @@ describe("proxy's address", () => {
     expect(response.headers.get("x-middleware-request-x-lume-address")).toBeNull();
   });
 });
+
+describe("proxy's address, for paths that can't be a seller's", () => {
+  for (const path of ["/_fail", "/favicon.ico", "/..%2Fadmin"]) {
+    it(`passes none for ${path}`, () => {
+      const response = proxy(new NextRequest(`http://localhost${path}`));
+
+      expect(response.headers.get("x-middleware-request-x-lume-address")).toBeNull();
+    });
+  }
+});
