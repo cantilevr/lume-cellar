@@ -5,7 +5,7 @@ const addressHeader = "x-lume-address";
 
 /**
  * The address a path would be a seller's at: its first segment, when it's shaped as the API's
- * addresses are. None for `/`, `/_fail` or `/favicon.ico`, which then cost no call to the API.
+ * addresses are. None for `/`, `/_fail` or `/favicon.ico`, whose language then costs no call.
  */
 function addressOf(pathname: string) {
   const segment = pathname.split("/")[1] ?? "";
