@@ -1,6 +1,6 @@
 # Conventions
 
-The tools, what lint enforces, CI and deploys. They follow `lume-console`'s, except where a server-
+The tools, what lint enforces, CI, Renovate and deploys. They follow `lume-console`'s, except where a server-
 rendered, public app differs.
 
 ## Tools
@@ -57,6 +57,26 @@ what lume-cellar's layout changes (see `patterns/layout.md`):
 
 As Console's: `check`, `e2e`, `commitlint` and `version` on every pull request, each a required
 check of the ruleset once it exists; a patch on every merge into the integration branch (doc-6).
+
+- `check.yml`'s `check` job runs the format check, lint, the type check, Vitest and the build;
+  its `e2e` job builds the app and runs Playwright against it, on an arm64 runner
+  (`ubuntu-24.04-arm`), as Console's, for the API's arm64 image. Until the end-to-end tests run
+  against the API, Playwright runs against the built app alone. Both jobs install the `@cantilevr`
+  packages from GitHub Packages with `PACKAGES_READ_TOKEN`, a repository secret holding a
+  `read:packages` token.
+- `commitlint.yml` checks every commit and the pull request's title.
+
+## Renovate
+
+As Console's (its `docs/conventions.md`, Renovate): `renovate.json` groups minor and patch updates
+into one pull request a week, and gives each new `@cantilevr` package version a pull request of its
+own as soon as it's published; `pnpm-workspace.yaml` exempts them from pnpm's release-age wait, so
+that pull request can install it. Renovate reads them from GitHub Packages with
+`PACKAGES_READ_TOKEN`, an org secret in Mend's developer portal holding a `read:packages` token,
+named in `renovate.json`'s `hostRules`. A regex manager updates the commitlint version pinned in
+`.githooks/` and the workflows. A pull request that changes `renovate.json` also runs
+`renovate-config-validator`. shadcn's components, copied into `src/ui/`, are updated by hand, as
+Console's are.
 
 ## Deploys
 
