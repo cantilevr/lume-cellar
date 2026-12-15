@@ -14,7 +14,7 @@ const clientUsers = ["src/features/*/api/**", "src/platform/**"];
 const nextDefaultExports = [
   "src/app/**/{page,layout,not-found,error,global-error,opengraph-image}.tsx",
   "src/app/robots.ts",
-  "src/platform/i18n/request.ts",
+  "src/app/i18n.ts",
 ];
 
 const noEnum = {

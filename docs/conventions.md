@@ -44,11 +44,11 @@ what lume-cellar's layout changes (see `patterns/layout.md`):
   root layout's `<html>` and `<body>` come from `ui/`'s `Document`.
 - **Named exports only,** except where Next.js or a tool needs a default: `app/`'s `page`, `layout`,
   `not-found`, `error`, `global-error` and `opengraph-image`, and `app/robots.ts`; next-intl's
-  `platform/i18n/request.ts`; the `*.config.ts` files (`import-x/no-default-export`).
+  `app/i18n.ts`; the `*.config.ts` files (`import-x/no-default-export`).
 - **Imports:** one sorted block; `@/` across folders, `./` within one, except in `ui/`
   (`simple-import-sort`, `no-restricted-imports` on `..`, `lume/no-alias-within-folder`).
 - **TypeScript:** `type`, never `interface`, except to augment a library's types, as
-  `platform/i18n/app-config.ts` does next-intl's `AppConfig`; no `enum`; no `any`; no `!`; exhaustive
+  `app/i18n.ts` does next-intl's `AppConfig`; no `enum`; no `any`; no `!`; exhaustive
   `switch`es; nothing a library marks deprecated (typescript-eslint).
 - **Components** are `function` declarations (`react/function-component-definition`); `async` and
   `await`, never `.then` (`promise/prefer-await-to-then`).

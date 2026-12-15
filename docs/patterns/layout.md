@@ -8,6 +8,7 @@ src/
   instrumentation.ts          Sentry on the server; a failure's log line
   app/                        the routes, each thin: it reads the address and renders a feature's component
     layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry's settings for SentryInit
+    i18n.ts                   next-intl's request config: the page's language, and every feature's messages gathered (see language.md)
     %5Fhealth/route.ts        /_health, for the probes (see conventions.md, Running)
     sitemap.xml/route.ts      the sitemap index, one entry per seller (see search.md)
     robots.ts                 allows everything, names the sitemap index
@@ -30,7 +31,7 @@ src/
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and the request's language
-    i18n/                     next-intl's setup, the language's choice, platform's own messages
+    i18n/                     the language's choice, platform's own messages
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
 ```
 
@@ -42,7 +43,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `model/` | lume-cellar's own types for what the feature shows, and pure functions on them: `shop`'s `Seller`, `catalogue`'s `Wine`. The contract between `api/` and `components/`; it imports only models |
 | `api/` | One file per call to the API, on the server, mapping its answer into the feature's model: `shop`'s `get-seller.ts`, `catalogue`'s `list-wines.ts`, `wine`'s `get-wine.ts`, `cart`'s `list-wines-by-ids.ts` |
 | `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`... |
-| `messages/` | Its words, `pt.json` and `en.json`, under the feature's name (see language.md) |
+| `messages/` | Its words, `pt.json` and `en.json`, exported by its `index.ts` for `app/i18n.ts`, under the feature's name (see language.md) |
 
 - **Where a 404 lands:** App Router catches a `notFound()` in the nearest `not-found.tsx` above the
   segment that threw it, and a layout's own segment is not above it. So the seller is loaded in

@@ -37,7 +37,8 @@ not-found and error pages, are in the language asked.
   its own address for search engines (see `search.md`).
 - **next-intl** holds lume-cellar's own words: `platform/i18n/messages/pt.json` and `en.json` for
   what no feature owns, such as "Page not found", and each feature's `messages/pt.json` and `en.json`,
-  under the feature's name, `t("catalogue.filters")`. `platform/i18n/messages.ts` gathers them, and
+  under the feature's name, `t("catalogue.filters")`. `app/i18n.ts`, next-intl's request
+  config, gathers them through each feature's `index.ts`, as Console's does, and
   the type check refuses a key one language has and the other hasn't.
 - **Money** is in euros, through `Intl.NumberFormat`: "18,50 €" in Portuguese, "€18.50" in English.
   Prices include VAT, and say so once per page that shows them: a wine's and the cart.
