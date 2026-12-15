@@ -2,15 +2,7 @@ import { headers } from "next/headers";
 import type {} from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 import { type Language, languageAsked } from "@/platform/i18n/language";
-import en from "@/platform/i18n/messages/en.json";
-import pt from "@/platform/i18n/messages/pt.json";
-
-type Messages = typeof pt;
-
-const messages: Record<Language, Messages> = {
-  pt: pt satisfies typeof en,
-  en,
-};
+import { type Messages, messages } from "@/platform/i18n/messages";
 
 export default getRequestConfig(async () => {
   const language = languageAsked((await headers()).get("accept-language"));

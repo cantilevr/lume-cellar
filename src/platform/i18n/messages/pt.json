@@ -1,3 +1,6 @@
 {
-  "pageNotFound": "Página não encontrada"
+  "pageNotFound": "Página não encontrada",
+  "errorTitle": "Algo correu mal",
+  "errorBody": "Tente de novo daqui a pouco.",
+  "tryAgain": "Tentar de novo"
 }

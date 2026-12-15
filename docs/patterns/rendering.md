@@ -44,7 +44,9 @@ sequenceDiagram
   A filter's value the seller's wines don't have isn't refused: it matches nothing, and the page shows
   "No wines match these filters." The error page is `error.tsx`, a Client Component, which can't set
   its status: Next.js answers 500. Its words come with it, through
-  `NextIntlClientProvider`. When the root layout itself fails, `global-error.tsx` shows the same.
+  `NextIntlClientProvider`, in the root layout. When the root layout itself fails, `global-error.tsx`
+  shows the same. Next.js answers a failure with a bare 500 document, and the browser draws the
+  error page, so it needs JavaScript (see `pages/not-found.md`).
 
 - **The API's timeout,** for the server's calls, is 10 seconds: a buyer waiting longer has gone.
 - **Photos** go through Next.js's image optimiser, `next/image`, since a seller's photo can be 5 MB

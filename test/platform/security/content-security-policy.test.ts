@@ -24,6 +24,15 @@ describe("contentSecurityPolicy", () => {
     expect(policy).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic' 'unsafe-eval';");
     expect(policy).toContain("style-src 'self' 'unsafe-inline';");
   });
+
+  it("lets the browser reach Sentry's ingest, once Sentry starts", () => {
+    const policy = contentSecurityPolicy("abc", {
+      development: false,
+      sentryOrigin: "https://o1.ingest.de.sentry.io",
+    });
+
+    expect(policy).toContain("connect-src 'self' https://o1.ingest.de.sentry.io;");
+  });
 });
 
 describe("newNonce", () => {
