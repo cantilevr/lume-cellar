@@ -18,16 +18,22 @@ rendered, public app differs.
 | Vitest, Testing Library, MSW, Playwright | The tests (see `patterns/testing.md`) |
 | ESLint, Prettier, commitlint | As in Console (see Rules lint enforces), with Next.js's own plugin, `@next/eslint-plugin-next` |
 
+`AGENTS.md` is written and kept current by `next dev` (Next.js's `agentRules` and
+`experimental.agentUpgrade`, both on by default): it points agents at the docs bundled with the
+installed Next.js, and at its upgrade reminders. It's committed, and `CLAUDE.md` imports it. Upgrades
+themselves still come from Renovate.
+
 ## Rules lint enforces
 
 Console's code style and rules (its `docs/conventions.md`, Code style), in `eslint.config.js`, with
 what lume-cellar's layout changes (see `patterns/layout.md`):
 
 - **Boundaries** (`eslint-plugin-boundaries`); a file outside `app/`, `features/`, `platform/` and
-  `ui/` is refused:
+  `ui/` is refused, except `src/proxy.ts`, which Next.js needs there:
 
   | From | May import |
   |---|---|
+  | `proxy.ts` | `platform/` |
   | `app/` | `app/`, `platform/`, `ui/`, a feature's `index.ts` |
   | A feature's `model/` | its own `model/`, another feature's `index.ts` |
   | A feature's `api/` | its own `api/` and `model/`, `platform/`, another feature's `index.ts` |
@@ -159,17 +165,20 @@ environment is read on the server when it starts, never built in.
 
 ## Security headers
 
-The Content Security Policy carries a nonce made for each request, so it's set by the proxy,
-`src/proxy.ts` (Next.js 16's name for middleware), which also passes the nonce to Next.js in the
-request's headers; Next.js puts it on its own scripts. The other headers never change, so they're
-set by `next.config`'s `headers()`.
+The Content Security Policy carries a nonce made for each request, 16 random bytes in base64, so
+it's set by the proxy, `src/proxy.ts` (Next.js 16's name for middleware), which also passes the
+policy to Next.js in the request's headers; Next.js reads the nonce from it and puts it on its own
+scripts. The proxy builds it with `platform/security/`'s `contentSecurityPolicy`, and runs on every
+path but Next.js's static files and images (`/_next/static`, `/_next/image`), which a policy doesn't
+govern. The other headers never change, so they're set by `next.config`'s `headers()`, on every
+path.
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self' 'nonce-{nonce}' 'strict-dynamic'`; `style-src 'self' 'nonce-{nonce}'`; `style-src-attr 'unsafe-inline'`, since `next/image` writes `style` attributes; `img-src 'self'`, since photos come through `/_next/image`; `connect-src 'self'` and Sentry's ingest; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self' 'nonce-{nonce}' 'strict-dynamic'`, and `'unsafe-eval'` under `next dev` alone, which React's development build needs; `style-src 'self' 'nonce-{nonce}'`, and under `next dev` `'self' 'unsafe-inline'` instead, since Next.js's dev overlay writes `<style>` without the nonce and a browser ignores `'unsafe-inline'` beside one; `style-src-attr 'unsafe-inline'`, since `next/image` writes `style` attributes; `img-src 'self'`, since photos come through `/_next/image`; `connect-src 'self'` and Sentry's ingest, once Sentry starts; `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin`: a catalogue is public, and its address may be shared |
 | `X-Content-Type-Options` | `nosniff` |
-| `Permissions-Policy` | Camera, microphone, location and payment off |
+| `Permissions-Policy` | Camera, microphone, location and payment off: `camera=(), microphone=(), geolocation=(), payment=()` |
 
 The browser never calls the API: every call is made by the server, so the API needs no CORS for
 lume-cellar.

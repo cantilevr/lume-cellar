@@ -154,6 +154,7 @@ export default tseslint.config(
         { type: "platform", pattern: "src/platform", partialMatch: false },
         { type: "ui", pattern: "src/ui", partialMatch: false },
       ],
+      "boundaries/files": [{ pattern: "src/proxy.ts", category: "entry" }],
     },
     rules: {
       "boundaries/dependencies": [
@@ -162,6 +163,10 @@ export default tseslint.config(
           default: "disallow",
           policies: [
             { allow: { to: { module: { origin: ["external", "core"] } } } },
+            {
+              from: { file: { categories: "entry" } },
+              allow: { to: { element: { type: "platform" } } },
+            },
             {
               from: { element: { type: "app" } },
               allow: [{ to: { element: { types: ["app", "platform", "ui"] } } }, aFeaturesIndex],

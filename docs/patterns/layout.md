@@ -32,6 +32,7 @@ src/
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and the request's language
     i18n/                     the language's choice, platform's own messages
+    security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
 ```
 

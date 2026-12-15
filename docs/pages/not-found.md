@@ -9,6 +9,8 @@
 
 - Where each is caught is in `patterns/layout.md`: a missing seller in `[address]/not-found.tsx`, any
   other address in `app/not-found.tsx`.
+- Each not-found page's `<title>` is its heading, set by its `generateMetadata`, and its `noindex`
+  is Next.js's own, which it adds to every 404.
 - Every one is `noindex`, without the language switch, in the language `language.md`'s table picks;
   none has the seller's header, except the wine's, whose seller exists, in the seller's language.
 - The error page sends the failure to Sentry, with the request's id; the not-found pages send nothing.
