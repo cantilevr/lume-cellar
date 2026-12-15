@@ -18,6 +18,10 @@ rendered, public app differs.
 | Vitest, Testing Library, MSW, Playwright | The tests (see `patterns/testing.md`) |
 | ESLint, Prettier, commitlint | As in Console (see Rules lint enforces), with Next.js's own plugin, `@next/eslint-plugin-next` |
 
+`next.config` turns off `agentRules` and `experimental.agentUpgrade`, so `next dev` writes no
+`AGENTS.md` and prints no upgrade reminders: what an agent needs to know of Next.js is in
+`CLAUDE.md`, and upgrades come from Renovate.
+
 ## Rules lint enforces
 
 Console's code style and rules (its `docs/conventions.md`, Code style), in `eslint.config.js`, with

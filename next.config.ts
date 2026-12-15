@@ -6,6 +6,8 @@ const withNextIntl = createNextIntlPlugin("./src/app/i18n.ts");
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   headers: async () => [
     {
       source: "/:path*",
