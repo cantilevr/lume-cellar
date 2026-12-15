@@ -14,6 +14,7 @@ for (const { locale, lang, title } of [
 
         expect(response?.status()).toBe(404);
         await expect(page.getByRole("heading", { name: title })).toBeVisible();
+        await expect(page).toHaveTitle(title);
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
       });

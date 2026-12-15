@@ -24,11 +24,11 @@ Console's code style and rules (its `docs/conventions.md`, Code style), in `esli
 what lume-cellar's layout changes (see `patterns/layout.md`):
 
 - **Boundaries** (`eslint-plugin-boundaries`); a file outside `app/`, `features/`, `platform/` and
-  `ui/` is refused, except `src/proxy.ts` and `src/instrumentation.ts`, which Next.js needs there:
+  `ui/` is refused, except `src/proxy.ts`, which Next.js needs there:
 
   | From | May import |
   |---|---|
-  | `proxy.ts`, `instrumentation.ts` | `platform/` |
+  | `proxy.ts` | `platform/` |
   | `app/` | `app/`, `platform/`, `ui/`, a feature's `index.ts` |
   | A feature's `model/` | its own `model/`, another feature's `index.ts` |
   | A feature's `api/` | its own `api/` and `model/`, `platform/`, another feature's `index.ts` |

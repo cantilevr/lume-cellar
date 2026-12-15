@@ -154,7 +154,7 @@ export default tseslint.config(
         { type: "platform", pattern: "src/platform", partialMatch: false },
         { type: "ui", pattern: "src/ui", partialMatch: false },
       ],
-      "boundaries/files": [{ pattern: "src/{proxy,instrumentation}.ts", category: "entry" }],
+      "boundaries/files": [{ pattern: "src/proxy.ts", category: "entry" }],
     },
     rules: {
       "boundaries/dependencies": [
