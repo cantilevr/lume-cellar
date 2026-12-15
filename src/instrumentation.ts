@@ -2,7 +2,8 @@ import * as Sentry from "@sentry/nextjs";
 import type { Instrumentation } from "next";
 import { log } from "@/platform/observability/log";
 import { requestIdHeader } from "@/platform/observability/request";
-import { sentryOptions, sentrySettings } from "@/platform/observability/sentry";
+import { sentryOptions } from "@/platform/observability/sentry";
+import { sentrySettings } from "@/platform/observability/sentry-settings";
 
 export function register() {
   const settings = sentrySettings();

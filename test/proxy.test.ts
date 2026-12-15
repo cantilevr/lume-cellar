@@ -1,6 +1,7 @@
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
-import { proxy } from "@/proxy";
+import { config, proxy } from "@/proxy";
 
 let stdout: MockInstance<typeof console.log>;
 
@@ -48,6 +49,13 @@ describe("proxy's log line", () => {
     const [first, second] = lines();
     expect(first?.id).toEqual(expect.any(String));
     expect(first?.id).not.toBe(second?.id);
+  });
+
+  it("is written for no static file or image, which never reach the proxy", () => {
+    for (const url of ["/_next/static/chunks/main.js", "/_next/image?url=%2Fa.webp&w=480&q=75"]) {
+      expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
+    }
+    expect(unstable_doesMiddlewareMatch({ config, url: "/quinta-x" })).toBe(true);
   });
 
   it("is written for no health check", () => {

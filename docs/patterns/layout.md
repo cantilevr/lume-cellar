@@ -7,7 +7,7 @@ src/
   proxy.ts                    Next.js's middleware: the CSP's nonce, the request's id and log line, the address's case, choosing a language (see language.md)
   instrumentation.ts          Sentry on the server; a failure's log line, and its event in Sentry
   app/                        the routes, each thin: it reads the address and renders a feature's component
-    layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry's settings for SentryInit
+    layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry's settings for SentryInit, the error page's words through NextIntlClientProvider
     i18n.ts                   next-intl's request config: the page's language, and every feature's messages gathered (see language.md)
     %5Fhealth/route.ts        /_health, for the probes (see conventions.md, Running)
     %5Ffail/page.tsx          /_fail, a failure on purpose for the end-to-end tests, a 404 unless LUME_TEST_FAILURES is 1 (see testing.md)
@@ -34,7 +34,7 @@ src/
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and the request's language
     i18n/                     the language's choice, platform's own messages
-    observability/            the log lines, the request's id, Sentry's settings, SentryInit for the browser
+    observability/            the log lines, the request's id, Sentry's settings, SentryInit and the browser's Sentry, loaded by it
     security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
 ```
@@ -66,7 +66,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 - What runs on the server is a Server Component by default; a component is a Client Component only
   for what needs the browser: the error page, `SentryInit`, the cart's quantity stepper, `MoreWines`, and `WineCard`, which
   `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
-- Each page works without JavaScript: links and forms, which JavaScript then makes quicker.
+- Each page works without JavaScript: links and forms, which JavaScript then makes quicker. The
+  error page is the exception: Next.js answers a failure with a bare document, and the browser draws
+  it (see `pages/not-found.md`).
 - Designed for phones first, since buyers arrive from a link on WhatsApp; desktops get the same
   pages, wider. Controls are 44px high on touch and 36px with a mouse, as in Console: `ui/`'s
   controls take `--control-height`, which lume-tokens sets to 44px under `(pointer: coarse)`, with no

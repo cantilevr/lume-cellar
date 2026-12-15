@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { logRequest, requestIdHeader, requestIdOf } from "@/platform/observability/request";
-import { sentryOrigin } from "@/platform/observability/sentry";
+import { sentryOrigin } from "@/platform/observability/sentry-settings";
 import { contentSecurityPolicy, newNonce } from "@/platform/security/content-security-policy";
 
 export function proxy(request: NextRequest) {

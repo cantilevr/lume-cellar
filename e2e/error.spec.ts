@@ -34,15 +34,18 @@ for (const { locale, lang, title, body, tryAgain } of [
   });
 }
 
-test('"Try again" asks the server for the page again', async ({ page }) => {
+test('"Try again" asks the server for the page again, without reloading it', async ({ page }) => {
   await page.goto("/_fail");
   const button = page.getByRole("button");
   await expect(button).toBeVisible();
 
+  let reloaded = false;
+  page.on("load", () => (reloaded = true));
   const again = page.waitForRequest((request) => new URL(request.url()).pathname === "/_fail");
   await button.click();
 
-  await again;
+  expect((await again).headers()["rsc"]).toBe("1");
+  expect(reloaded).toBe(false);
   await expect(button).toBeVisible();
 });
 

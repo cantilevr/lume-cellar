@@ -141,7 +141,7 @@ environment is read on the server when it starts, never built in.
 |---|---|
 | `LUME_API_URL` | The API's service inside the cluster |
 | `SITE_URL` | The address pages are served at, `https://cellar.lumeserve.com`, for canonical addresses, sitemaps and `og:image` |
-| `SENTRY_DSN` | lume-cellar's Sentry project's DSN; without one, Sentry doesn't start |
+| `SENTRY_DSN` | lume-cellar's Sentry project's DSN; without one, Sentry doesn't start, and with one that isn't an address, Sentry doesn't start and an error line says so |
 | `SENTRY_ENVIRONMENT` | `production` |
 | `LUME_TEST_FAILURES` | `1` in the end-to-end tests alone, which turns on `/_fail` (see `patterns/testing.md`); unset everywhere else |
 
@@ -150,22 +150,27 @@ environment is read on the server when it starts, never built in.
   organisation's projects, and lume-site's versions are numbered as lume-cellar's.
 - **The browser's Sentry** gets the DSN, the environment and the release from the root layout, which
   reads them on the server and hands them to `SentryInit`, a Client Component, as props, so no
-  `NEXT_PUBLIC_` variable is needed. The CSP's `connect-src` names the DSN's origin.
+  `NEXT_PUBLIC_` variable is needed. The CSP's `connect-src` names the DSN's origin. Both are read once,
+  when the server starts. `SentryInit` loads the SDK only when there's a DSN, after the page, so a
+  buyer's first load carries none of it, with errors alone: no tracing, no replay, and no sessions,
+  which would ask Sentry to keep the buyer's IP. Its `request_id` is the id of the request that loaded
+  the document; after a navigation inside the app, it stays that one.
 - **No IP, no cookie, no header:** `sendDefaultPii` is off in both, and `beforeSend`, in both, drops
   the event's user, and its request's headers and cookies, since the server's SDK sends the buyer's IP
   even with `sendDefaultPii` off. The project keeps no IP address either (`lume-infra`).
 - **Who sends a failure:** a failure on the server is sent by `instrumentation.ts`'s `onRequestError`,
   with `captureException` and the tag `request_id`, not `@sentry/nextjs`'s `captureRequestError`,
   which sends every header of the request. The error page sends only an error thrown in the
-  browser, one without a `digest`, so each failure is sent once.
+  browser, one without a `digest`, so each failure is sent once. A Client Component that fails both
+  while rendered on the server and again in the browser is two failures, and sends two events.
 - **The health path,** `/_health` (the folder `src/app/%5Fhealth/`, as Next.js writes a leading
   underscore), answers 200 with no body and calls nothing; an underscore can't be in a seller's
   address, so it's never a catalogue. The chart's probes read it.
 - **One log line per page request,** JSON, on standard output, which Alloy sends to Grafana: written
-  by the proxy, `{ time, level, id, method, path, language }`, the path without its query, and no
-  cookie, IP or header. The id is Cloudflare's `CF-Ray`, or a new one without it, passed to the page
-  as `x-request-id` and to Sentry as a tag. A failure adds a line, `{ time, level: "error", id, method, path, error }`,
-  with the same id and the error's message, from `instrumentation.ts`'s `onRequestError`; Next.js
+  by the proxy, `{ time, level, id, method, path, language }`, the path without its query, the
+  language asked (see `patterns/language.md`), and no cookie, IP or header. The id is Cloudflare's `CF-Ray`, or a new one without it, passed to the page
+  as `x-request-id` and to Sentry as a tag. A failure adds a line,
+  `{ time, level: "error", id, method, path, error }`, with the same id and the error's message, from `instrumentation.ts`'s `onRequestError`; Next.js
   also writes its own, not JSON, on standard error. The health path and Next.js's own files
   (`/_next/static`, `/_next/image`) log nothing. The status isn't logged: Next.js's proxy runs before
   the page, and a failure has its own line.

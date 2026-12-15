@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getMessages } from "next-intl/server";
 import { htmlLangOf } from "@/platform/i18n/language";
 import { requestIdHeader } from "@/platform/observability/request";
-import { sentrySettings } from "@/platform/observability/sentry";
 import { SentryInit } from "@/platform/observability/sentry-init";
+import { sentrySettings } from "@/platform/observability/sentry-settings";
 import { Document } from "@/ui/document";
 
 type Props = {
@@ -13,10 +13,13 @@ type Props = {
 
 export default async function RootLayout({ children }: Props) {
   const requestId = (await headers()).get(requestIdHeader) ?? "";
+  const { errorTitle, errorBody, tryAgain } = await getMessages();
   return (
     <Document lang={htmlLangOf(await getLocale())}>
       <SentryInit settings={sentrySettings()} requestId={requestId} />
-      <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      <NextIntlClientProvider messages={{ errorTitle, errorBody, tryAgain }}>
+        {children}
+      </NextIntlClientProvider>
     </Document>
   );
 }

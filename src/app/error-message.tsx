@@ -16,7 +16,9 @@ type Props = {
 /** The error page, for error.tsx and global-error.tsx. */
 function ErrorMessage({ error, retry }: Props) {
   const t = useTranslations();
-  useEffect(() => reportBrowserError(error), [error]);
+  useEffect(() => {
+    void reportBrowserError(error);
+  }, [error]);
   return (
     <>
       <PageHead title={t("errorTitle")} />

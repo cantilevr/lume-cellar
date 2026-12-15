@@ -14,8 +14,8 @@
 - Every one is `noindex`, without the language switch, in the language `language.md`'s table picks;
   none has the seller's header, except the wine's, whose seller exists, in the seller's language.
 - A failure on the server reaches Sentry, with the request's id, from `instrumentation.ts`; the
-  error page sends only an error thrown in the browser, with the same id, so each failure is sent
-  once (see `conventions.md`, Running). The not-found pages send nothing.
+  error page sends only an error thrown in the browser, with the id of the request that loaded the
+  page, so each failure is sent once (see `conventions.md`, Running). The not-found pages send nothing.
 - The error page's `<title>` is its heading, and its `noindex` is `ui/`'s `PageHead`, since a Client
   Component can't export metadata. It needs JavaScript: on a failure, Next.js answers 500 with a
   bare document, and the browser draws the page. When the root layout itself fails,
