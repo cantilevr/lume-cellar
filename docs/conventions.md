@@ -109,17 +109,17 @@ Console's are.
   `image.tag` in `environments/production/lume-cellar/values.yaml` on `lume-infra`'s branch of the
   same name, made from `main` if it has none, in one commit, `LUME-<n>: record lume-cellar
   <version>`, the task taken from the pull request's title, or on a rebuild from its head commit's
-  subject. A push that loses a race fetches again and retries; a version already recorded commits
-  nothing. A failed build records nothing.
+  subject. A push that loses a race fetches again and retries; a version already recorded, or older
+  than the one recorded (a failed run re-run after a later merge), commits nothing. A failed build
+  records nothing.
 - After an integration branch rebases onto `main` (doc-6, Tasks with no milestone), its head has no
   release. A rebuild is as Console's (its `docs/conventions.md`, Deploys): `release.yml` run by hand,
   given the branch, releases its head as a merge would, with the notes "Rebuild of <branch> at
   <short sha> (patch)", and records it the same way. It refuses `main`, `refs/…`, a task branch, a
   Renovate branch, a branch that doesn't exist, and a head already tagged `v…`:
   `scripts/rebuild-target.sh` decides, before the commit is checked out, which commit it releases or
-  why it refuses. A failed run is recovered with
-  "Re-run failed jobs". GitHub runs a workflow by hand only once it's on the default branch, so the
-  first rebuild waits for `main`'s first fast-forward.
+  why it refuses. A failed run is recovered with "Re-run failed jobs". GitHub runs a workflow by hand
+  only once it's on the default branch, so the first rebuild waits for `main`'s first fast-forward.
 
   ```sh
   gh workflow run release.yml -f branch=<integration branch>

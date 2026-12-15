@@ -25,6 +25,12 @@ for attempt in 1 2 3 4 5; do
     git checkout --quiet -B "$branch" FETCH_HEAD
   fi
   [[ -f $values ]] || { echo "$branch has no $values" >&2; exit 1; }
+  # A failed run re-run after a later merge must not take production back to its older version.
+  recorded=$(yq '.image.tag' "$values")
+  if [[ $recorded != "$version" && $(printf '%s\n' "$recorded" "$version" | sort -V | tail -n 1) == "$recorded" ]]; then
+    echo "$branch already records lume-cellar $recorded, later than $version"
+    exit 0
+  fi
   sed -i -E "/^image:/,/^[^ ]/ s/^(  tag: ).*/\1$version/" "$values"
   [[ $(yq '.image.tag' "$values") == "$version" ]] || { echo "$values has no image.tag to set" >&2; exit 1; }
   if git diff --quiet; then
