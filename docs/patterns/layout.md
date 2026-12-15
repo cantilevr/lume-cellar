@@ -4,9 +4,11 @@ How the code is laid out, and what a page is made of.
 
 ```
 src/
-  proxy.ts                    Next.js's middleware: the CSP's nonce, the address's case, choosing a language (see language.md)
+  proxy.ts                    Next.js's middleware: the CSP's nonce, the request's id and log line, the address's case, choosing a language (see language.md)
+  instrumentation.ts          Sentry on the server; a failure's log line
   app/
-    layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry
+    layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry's settings for SentryInit
+    %5Fhealth/route.ts        /_health, for the probes (see conventions.md, Running)
     sitemap.xml/route.ts      the sitemap index, one entry per seller (see search.md)
     robots.ts                 allows everything, names the sitemap index
     [address]/
@@ -47,8 +49,9 @@ src/
 - Designed for phones first, since buyers arrive from a link on WhatsApp; desktops get the same
   pages, wider. Controls are 44px high on touch and 36px with a mouse, as in Console.
 - The seller leads: their logo and name head every page. The footer is small: "Made with lume",
-  linking to lume's site once it exists; "Privacy", linking to lume's privacy policy, whose address is
-  set at the Shared catalogue milestone; and the legal notice that alcohol isn't sold to minors.
+  linking to lume's site, `https://lumeserve.com/pt/` or `/en/`; "Privacy", linking to lume's privacy
+  policy, `https://lumeserve.com/pt/privacy` or `/en/privacy`, each in the page's language; and the
+  legal notice that alcohol isn't sold to minors.
 
 | In `ui/` | For |
 |---|---|

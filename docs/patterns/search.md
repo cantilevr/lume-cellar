@@ -38,14 +38,19 @@ shows a preview.
 
 | Page | `og:title` | `og:description` | `og:image` |
 |---|---|---|---|
-| A catalogue | The seller's name | `ogCatalogue`, "Wines from {seller}", in the page's language | The seller's logo, or none |
+| A catalogue | The seller's name | `ogCatalogue`, "Wines from {seller}", in the page's language | Its preview image, below, or none without a logo |
 | A wine | The producer, name and vintage | `ogWine`, "{region} · From {price}, {size}", the cheapest format; without a region, `ogWineNoRegion` | Its preview image, below |
 
 - **A wine's preview image** is `opengraph-image.tsx` in its segment: a 1200 × 630 PNG made with
   Next.js's `ImageResponse`, the wine's photo fitted whole on a muted background, or the seller's logo
   when there's no photo. A photo can be 5 MB, more than WhatsApp shows, and `/_next/image` answers WebP,
   which not every app's preview reads; the PNG is always small and always read. Its address is
-  absolute, as `og:image` needs.
+  absolute, from `SITE_URL`, as `og:image` needs.
+- **A catalogue's preview image** is the same, `opengraph-image.tsx` in `(shop)`: the seller's logo,
+  fitted whole, 1200 × 630; a seller with no logo has no `og:image`.
+- **A photo or logo in WebP** is read from `files.lumeserve.com` and turned into PNG with `sharp`,
+  which Next.js's `standalone` output carries, before `ImageResponse` draws it, since `ImageResponse`
+  reads only PNG and JPEG. A photo that can't be read draws the muted background alone.
 - `og:type` is `website`, and `og:url` the canonical address. WhatsApp reads them from the HTML, which
   is why pages are rendered on the server.
 
