@@ -91,8 +91,9 @@ Console's are.
   `package.json` names it. `PACKAGES_READ_TOKEN` reaches `pnpm install` as a BuildKit secret,
   `packages_token`, so it's in no layer. The image holds only the `standalone` output, run as uid
   1000, which owns it, so Next.js can write its image cache in `.next/cache`. It listens on port
-  3000 on every interface, and carries its version as `SENTRY_RELEASE`, from the `VERSION` build
-  argument.
+  3000 on every interface: its command sets `HOSTNAME=0.0.0.0`, since Kubernetes sets `HOSTNAME` to
+  the pod's name, over the image's, and Next.js's server binds to it. It carries its version as
+  `SENTRY_RELEASE`, from the `VERSION` build argument.
 - It calls the API inside the cluster, at its service's address (`LUME_API_URL`), never through
   Cloudflare, so a page's calls stay on the cluster's network.
 - One replica: the pages are rendered per request and hold nothing between requests.
@@ -102,10 +103,13 @@ Console's are.
   pushes it to `ghcr.io/cantilevr/lume-cellar` tagged with the version and the commit SHA, and only
   then tags the merge commit `v<version>` with a GitHub release, so a failed build leaves no tag.
   Nothing runs on `main`, and nothing is written back to the repo.
-- A rebuild is as Console's (its `docs/conventions.md`, Deploys): `release.yml` run by hand, given
-  an integration branch, releases its head as a merge would, with the notes "Rebuild of <branch> at
+- After an integration branch rebases onto `main` (doc-6, Tasks with no milestone), its head has no
+  release. A rebuild is as Console's (its `docs/conventions.md`, Deploys): `release.yml` run by hand,
+  given the branch, releases its head as a merge would, with the notes "Rebuild of <branch> at
   <short sha> (patch)". It refuses `main`, `refs/…`, a task branch, a Renovate branch, a branch that
   doesn't exist, and a head already tagged `v…`. A failed run is recovered with "Re-run failed jobs".
+  GitHub runs a workflow by hand only once it's on the default branch, so the first rebuild waits for
+  `main`'s first fast-forward.
 
   ```sh
   gh workflow run release.yml -f branch=<integration branch>
