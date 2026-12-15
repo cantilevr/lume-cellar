@@ -6,7 +6,7 @@ How the code is laid out, and what a page is made of.
 src/
   proxy.ts                    Next.js's middleware: the CSP's nonce, the request's id and log line, the address's case, choosing a language (see language.md)
   instrumentation.ts          Sentry on the server; a failure's log line
-  app/
+  app/                        the routes, each thin: it reads the address and renders a feature's component
     layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry's settings for SentryInit
     %5Fhealth/route.ts        /_health, for the probes (see conventions.md, Running)
     sitemap.xml/route.ts      the sitemap index, one entry per seller (see search.md)
@@ -15,7 +15,7 @@ src/
       not-found.tsx           "This catalogue doesn't exist": catches the notFound() of (shop)/layout.tsx below it
       sitemap.xml/route.ts    the seller's sitemap (see search.md)
       (shop)/
-        layout.tsx            loads the seller, or notFound(); the header: logo, name, the cart's count, the language switch when the seller has two languages; the footer
+        layout.tsx            loads the seller, or notFound(); the header and the footer, from shop
         page.tsx              the catalogue
         [wineId]/page.tsx     a wine
         [wineId]/not-found.tsx  "This wine is no longer in the catalogue", inside the seller's header
@@ -23,12 +23,26 @@ src/
     error.tsx                 the error page
     global-error.tsx          the error page, when the root layout itself fails
     not-found.tsx             any other address
-  api/                        one file per call to the API, on the server: get-seller.ts, list-wines.ts (with `listWinesByIds`), get-wine.ts
-  cart/                       the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
-  i18n/                       next-intl's setup, the language's choice, the messages
-  components/                 the parts pages are made of: SellerHeader, WineCard, WineFilters, OfferRow, CartLine...
+  features/                   what a buyer does, one folder each
+    shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer
+    catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps
+    wine/                     a wine's page and its not-found
+    cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
+  platform/                   what every feature uses
+    api/                      the API client, configured with LUME_API_URL and the request's language
+    i18n/                     next-intl's setup, the language's choice, platform's own messages
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
 ```
+
+A feature holds what it needs, each part in a folder of its own when it has one:
+
+| In a feature | Holds |
+|---|---|
+| `index.ts` | What `app/` and other features import from it; nothing else is imported from outside |
+| `model/` | lume-cellar's own types for what the feature shows, and pure functions on them: `shop`'s `Seller`, `catalogue`'s `Wine`. The contract between `api/` and `components/`; it imports only models |
+| `api/` | One file per call to the API, on the server, mapping its answer into the feature's model: `shop`'s `get-seller.ts`, `catalogue`'s `list-wines.ts`, `wine`'s `get-wine.ts`, `cart`'s `list-wines-by-ids.ts` |
+| `components/` | Its components, made only of `ui/`'s, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`... |
+| `messages/` | Its words, `pt.json` and `en.json`, under the feature's name (see language.md) |
 
 - **Where a 404 lands:** App Router catches a `notFound()` in the nearest `not-found.tsx` above the
   segment that threw it, and a layout's own segment is not above it. So the seller is loaded in
@@ -40,8 +54,9 @@ src/
   `x-lume-language`; the root layout reads them, loads the seller through the same call the shop's
   layout makes, shared by React's `cache`, and sets the page's language. With no seller, or no answer,
   it's the language asked.
-- A page, and a component in `components/`, are made only of `ui/`'s components, with no HTML
-  elements and no `className`, as in Console; `ui/` takes every value from `lume-tokens`.
+- A page, and a feature's component, are made only of `ui/`'s components and other features'
+  exported ones, with no HTML elements and no `className` or `style`, as in Console; `ui/` takes
+  every value from `lume-tokens`. The root layout's `<html>` and `<body>` come from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
   for what needs the browser: the cart's quantity stepper, `MoreWines`, and `WineCard`, which
   `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
@@ -56,7 +71,7 @@ src/
 | In `ui/` | For |
 |---|---|
 | `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors |
-| `CardGrid`, `ProductCard` | A grid of cards, each a photo, a title and lines under it, with no price; `WineCard`, in `components/`, is made of it |
+| `CardGrid`, `ProductCard` | A grid of cards, each a photo, a title and lines under it, with no price; `WineCard`, in `catalogue`'s components, is made of it |
 | `FilterBar` | The filters as selects in a form, with Apply, which JavaScript applies on change |
 | `Gallery` | A wine's photo, fitted whole, on a muted background, or a bottle when there's none |
 | `FactList` | A wine's facts as terms and values |

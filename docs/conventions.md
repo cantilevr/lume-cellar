@@ -16,7 +16,42 @@ rendered, public app differs.
 | next-intl | Messages in Portuguese and English (see `patterns/language.md`) |
 | Sentry | Errors from the server and the browser, in its EU region, with `sendDefaultPii` off, so no buyer's IP address, cookie or header is sent (see Running) |
 | Vitest, Testing Library, MSW, Playwright | The tests (see `patterns/testing.md`) |
-| ESLint, Prettier, commitlint | As in Console, with Console's rule that pages are made only of components |
+| ESLint, Prettier, commitlint | As in Console (see Rules lint enforces), with Next.js's own plugin, `@next/eslint-plugin-next` |
+
+## Rules lint enforces
+
+Console's code style and rules (its `docs/conventions.md`, Code style), in `eslint.config.js`, with
+what lume-cellar's layout changes (see `patterns/layout.md`):
+
+- **Boundaries** (`eslint-plugin-boundaries`); a file outside `app/`, `features/`, `platform/` and
+  `ui/` is refused:
+
+  | From | May import |
+  |---|---|
+  | `app/` | `app/`, `platform/`, `ui/`, a feature's `index.ts` |
+  | A feature's `model/` | its own `model/`, another feature's `index.ts` |
+  | A feature's `api/` | its own `api/` and `model/`, `platform/`, another feature's `index.ts` |
+  | A feature's `components/` | its own `components/` and `model/`, `platform/`, `ui/`, another feature's `index.ts` |
+  | The rest of a feature | all of its own files, `platform/`, `ui/`, another feature's `index.ts` |
+  | `platform/` | `platform/`, `ui/` |
+  | `ui/` | `ui/` |
+
+- **The API client** is imported only by a feature's `api/` and by `platform/`
+  (`no-restricted-imports`, and `no-restricted-syntax` for `import()`).
+- **Pages and feature components** (`app/`'s `.tsx` files and a feature's `components/`) use no HTML
+  elements (`no-restricted-syntax` on `JSXOpeningElement[name.name=/^[a-z]/]`) and pass no
+  `className` or `style` (`react/forbid-component-props`). The root layout's `<html>` and `<body>` come
+  from `ui/`'s `Document`.
+- **Named exports only,** except where Next.js or a tool needs a default: `app/`'s pages, layouts,
+  `not-found`, `error`, `global-error`, `template`, `default`, `robots` and `sitemap`; next-intl's
+  `platform/i18n/request.ts`; the config files (`import-x/no-default-export`).
+- **Imports:** one sorted block; `@/` across folders, `./` within one, except in `ui/`
+  (`simple-import-sort`, `no-restricted-imports` on `..`, `lume/no-alias-within-folder`).
+- **TypeScript:** `type`, never `interface`, except to augment a library's types, as
+  `platform/i18n/app-config.ts` does next-intl's `AppConfig`; no `enum`; no `any`; no `!`; exhaustive
+  `switch`es; nothing a library marks deprecated (typescript-eslint).
+- **Components** are `function` declarations (`react/function-component-definition`); `async` and
+  `await`, never `.then` (`promise/prefer-await-to-then`).
 
 ## CI and versions
 

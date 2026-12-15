@@ -4,5 +4,16 @@ Cellar's public catalogues: the link a wine seller shares with buyers, at
 `cellar.lumeserve.com/<seller>`, in React and Next.js. What Cellar does is in `lume-backlog` (the
 Cellar document); this repo holds its code and its own docs, under `docs/`.
 
-The app itself is built in the Cellar release's Shared catalogue milestone; until then the repo holds
-its design.
+- Node 24 and pnpm, as `package.json` names them.
+- `@cantilevr/lume-tokens` comes from GitHub Packages: `.npmrc` names the registry, and a token with
+  `read:packages` goes in your own `~/.npmrc` as `//npm.pkg.github.com/:_authToken=<token>`.
+- `git config core.hooksPath .githooks` once, so commitlint checks every commit message.
+- `pnpm install`, then `pnpm exec playwright install chromium` for the end-to-end tests.
+
+| Command | Does |
+|---|---|
+| `pnpm dev` | The app, at `localhost:3000` |
+| `pnpm build`, `pnpm start` | The production build, Next.js's `standalone` output, and its server |
+| `pnpm lint`, `pnpm typecheck`, `pnpm format:check` | The checks |
+| `pnpm test` | Vitest |
+| `pnpm e2e` | Playwright, against the production build (run `pnpm build` first) |
