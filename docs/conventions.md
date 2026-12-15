@@ -107,7 +107,8 @@ Console's are.
   release. A rebuild is as Console's (its `docs/conventions.md`, Deploys): `release.yml` run by hand,
   given the branch, releases its head as a merge would, with the notes "Rebuild of <branch> at
   <short sha> (patch)". It refuses `main`, `refs/…`, a task branch, a Renovate branch, a branch that
-  doesn't exist, and a head already tagged `v…`. A failed run is recovered with "Re-run failed jobs".
+  doesn't exist, and a head already tagged `v…`: `scripts/rebuild-target.sh` decides, before the
+  commit is checked out, which commit it releases or why it refuses. A failed run is recovered with "Re-run failed jobs".
   GitHub runs a workflow by hand only once it's on the default branch, so the first rebuild waits for
   `main`'s first fast-forward.
 

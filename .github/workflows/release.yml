@@ -19,46 +19,28 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged && github.base_ref != 'main')
     runs-on: ubuntu-24.04-arm
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
       - id: target
         name: Target
         env:
           EVENT: ${{ github.event_name }}
-          GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ inputs.branch }}
           MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
           PR: ${{ github.event.pull_request.number }}
           TITLE: ${{ github.event.pull_request.title }}
         run: |
-          if [ "$EVENT" != workflow_dispatch ]; then
+          if [ "$EVENT" = workflow_dispatch ]; then
+            scripts/rebuild-target.sh "$BRANCH" >> "$GITHUB_OUTPUT"
+          else
             {
               echo "sha=$MERGE_SHA"
               echo "notes<<EOF"
               echo "#$PR $TITLE"
               echo "EOF"
             } >> "$GITHUB_OUTPUT"
-            exit 0
           fi
-          if [[ ! $BRANCH =~ ^[^/]+/[^/]+$ || $BRANCH == refs/* || $BRANCH == lume-* || $BRANCH == renovate/* || $BRANCH == main ]]; then
-            echo "::error::$BRANCH is not an integration branch: give one named <a>/<b>, never main, a task branch or a Renovate branch"
-            exit 1
-          fi
-          heads=$(git ls-remote --exit-code --heads \
-            "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "refs/heads/$BRANCH") || {
-            echo "::error::no branch $BRANCH in $GITHUB_REPOSITORY"
-            exit 1
-          }
-          sha=$(printf '%s\n' "$heads" | awk -v ref="refs/heads/$BRANCH" '$2 == ref { print $1 }')
-          [ -n "$sha" ] || { echo "::error::no branch $BRANCH in $GITHUB_REPOSITORY"; exit 1; }
-          released=$(git ls-remote --tags "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" |
-            awk -v sha="$sha" '$1 == sha && $2 ~ /^refs\/tags\/v/ { sub(/^refs\/tags\//, "", $2); sub(/\^\{\}$/, "", $2); if (!found++) print $2 }')
-          if [ -n "$released" ]; then
-            echo "::error::$BRANCH's head $sha is already released as $released"
-            exit 1
-          fi
-          {
-            echo "sha=$sha"
-            echo "notes=Rebuild of $BRANCH at ${sha:0:7} (patch)"
-          } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
           ref: ${{ steps.target.outputs.sha }}
