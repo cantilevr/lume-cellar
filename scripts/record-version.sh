@@ -27,7 +27,7 @@ for attempt in 1 2 3 4 5; do
   [[ -f $values ]] || { echo "$branch has no $values" >&2; exit 1; }
   # A failed run re-run after a later merge must not take production back to its older version.
   recorded=$(yq '.image.tag' "$values")
-  if [[ $recorded != "$version" && $(printf '%s\n' "$recorded" "$version" | sort -V | tail -n 1) == "$recorded" ]]; then
+  if [[ $recorded =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $recorded != "$version" && $(printf '%s\n' "$recorded" "$version" | sort -V | tail -n 1) == "$recorded" ]]; then
     echo "$branch already records lume-cellar $recorded, later than $version"
     exit 0
   fi
