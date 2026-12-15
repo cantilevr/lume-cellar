@@ -30,6 +30,13 @@ does, and in which order, is in its Cellar document. The API it reads is `lume-a
 | [The cart](pages/cart.md) | `/{address}/cart` |
 | [Not found, and the error page](pages/not-found.md) | Any address that isn't a catalogue; a failure |
 
+## Milestones
+
+The Shared catalogue milestone builds everything here but the cart, which the Cart milestone adds:
+`patterns/cart.md` and `pages/cart.md` whole; on a wine's page, the stepper, Add, "Added" and "Cart
+full"; in the header, the cart's count; `listWinesByIds` and the API's `?ids=`; the `lume_cart` cookie.
+Until then a wine's page shows its formats with their prices and no Add, and the header has no cart.
+
 The designs of pages not built yet are in one place, built from `lume-designs`:
 https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs. A page doc links to each of its states, as
 `#<state>`. Once the milestone that builds a page lands, its designs and the links to them are
