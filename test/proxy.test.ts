@@ -76,3 +76,29 @@ describe("proxy's request id", () => {
     expect(response.headers.get("x-middleware-request-x-request-id")).toBe("8f1c2a-LIS");
   });
 });
+
+describe("proxy's address", () => {
+  it("passes the path's first segment to the page as x-lume-address", () => {
+    const response = proxy(new NextRequest("http://localhost/quinta-x/0190a4c2?lang=en"));
+
+    expect(response.headers.get("x-middleware-request-x-lume-address")).toBe("quinta-x");
+  });
+
+  it("passes none for /, over one the request carried", () => {
+    const response = proxy(
+      new NextRequest("http://localhost/", { headers: { "x-lume-address": "forged" } }),
+    );
+
+    expect(response.headers.get("x-middleware-request-x-lume-address")).toBeNull();
+  });
+});
+
+describe("proxy's address, for paths that can't be a seller's", () => {
+  for (const path of ["/_fail", "/favicon.ico", "/..%2Fadmin"]) {
+    it(`passes none for ${path}`, () => {
+      const response = proxy(new NextRequest(`http://localhost${path}`));
+
+      expect(response.headers.get("x-middleware-request-x-lume-address")).toBeNull();
+    });
+  }
+});

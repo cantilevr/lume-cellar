@@ -32,8 +32,8 @@ src/
     wine/                     a wine's page and its not-found
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
-    api/                      the API client, configured with LUME_API_URL and the request's language
-    i18n/                     the language's choice, platform's own messages
+    api/                      the API client, configured with LUME_API_URL, and the options every call takes
+    i18n/                     the language's choice, the address's header, platform's own messages
     observability/            the log lines, the request's id, Sentry's settings, SentryInit and the browser's Sentry, loaded by it
     security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
@@ -54,11 +54,13 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   `(shop)/layout.tsx`, a route group, and a missing seller lands in `[address]/not-found.tsx`; a missing
   wine, thrown by its page, lands in `[wineId]/not-found.tsx`, under the seller's header; any other
   address lands in `app/not-found.tsx`.
-- **`<html lang>`** is the root layout's, which can't read `[address]`. The proxy passes the address
-  and the language asked (see `language.md`) in the request's headers, `x-lume-address` and
-  `x-lume-language`; the root layout reads them, loads the seller through the same call the shop's
-  layout makes, shared by React's `cache`, and sets the page's language. With no seller, or no answer,
-  it's the language asked.
+- **`<html lang>`** is the root layout's, which can't read `[address]`. The proxy passes the address,
+  the path's first segment when it's shaped as an address (the API's own pattern, from the client),
+  and the language asked (see `language.md`) in the request's headers,
+  `x-lume-address` and `x-lume-language`; `app/i18n.ts`, next-intl's request config, reads them,
+  loads the seller through the same call the shop's layout makes, shared by React's `cache`, and picks
+  the page's language, which the root layout sets. With no seller, or no answer, it's the language
+  asked.
 - A page, and a feature's component, are made of components, `ui/`'s, their feature's own and other
   features' exported ones, with no HTML elements and no `className` or `style`, as in Console (see
   `conventions.md`, Rules lint enforces); `ui/` takes every value from `lume-tokens`. The root
@@ -82,6 +84,8 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | In `ui/` | For |
 |---|---|
 | `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors |
+| `ShopPage` | A seller's page: the header, the page's own content in the column, and the footer at the bottom |
+| `SellerMark` | The seller's logo, through `next/image`, or their initials without one, as Console's `initialsOf` makes them; drawn on the server, so it shows without JavaScript, which shadcn's `Avatar` needs |
 | `CardGrid`, `ProductCard` | A grid of cards, each a photo, a title and lines under it, with no price; `WineCard`, in `catalogue`'s components, is made of it |
 | `FilterBar` | The filters as selects in a form, with Apply, which JavaScript applies on change |
 | `Gallery` | A wine's photo, fitted whole, on a muted background, or a bottle when there's none |
