@@ -8,6 +8,8 @@ import { sentrySettings } from "@/platform/observability/sentry-settings";
 export function register() {
   const settings = sentrySettings();
   if (settings) Sentry.init(sentryOptions(settings));
+  else if (process.env.SENTRY_DSN)
+    log("error", { error: "SENTRY_DSN isn't a DSN, so Sentry is off" });
 }
 
 export const onRequestError: Instrumentation.onRequestError = (error, request, context) => {

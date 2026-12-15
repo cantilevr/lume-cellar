@@ -89,7 +89,7 @@ test("a failure on the server isn't sent again by the browser", async ({ page, r
   expect(events.filter((event) => event.tags?.request_id === onceRay)).toHaveLength(1);
 });
 
-test("nothing sent to Sentry, from the server or the browser, carries an IP address", async ({
+test("nothing sent to Sentry, from the server or the browser, carries or asks for an IP address", async ({
   page,
   request,
 }) => {
@@ -102,5 +102,7 @@ test("nothing sent to Sentry, from the server or the browser, carries an IP addr
   const items = (await (await request.get("http://localhost:3101/items")).json()) as unknown[];
 
   expect(items.length).toBeGreaterThan(0);
-  expect(JSON.stringify(items)).not.toContain("ip_address");
+  const sent = JSON.stringify(items);
+  expect(sent).not.toContain("ip_address");
+  expect(sent).not.toContain('"infer_ip":"auto"');
 });

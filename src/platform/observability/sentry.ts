@@ -1,4 +1,4 @@
-import type { ErrorEvent } from "@sentry/nextjs";
+import type { init } from "@sentry/nextjs";
 
 type SentrySettings = {
   dsn: string;
@@ -6,18 +6,12 @@ type SentrySettings = {
   release: string | undefined;
 };
 
-/** sendDefaultPii off still lets the server's SDK send the buyer's IP, so it's dropped here too. */
-function withoutPersonalData(event: ErrorEvent) {
-  delete event.user;
-  if (event.request) {
-    delete event.request.headers;
-    delete event.request.cookies;
-  }
-  return event;
-}
-
+/** No buyer's IP address, cookie or header, from the server or the browser. */
 function sentryOptions(settings: SentrySettings) {
-  return { ...settings, sendDefaultPii: false, beforeSend: withoutPersonalData };
+  return {
+    ...settings,
+    dataCollection: { userInfo: false, cookies: false, httpHeaders: false },
+  } satisfies Parameters<typeof init>[0];
 }
 
 export { sentryOptions, type SentrySettings };

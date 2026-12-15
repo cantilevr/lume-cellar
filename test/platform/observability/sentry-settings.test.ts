@@ -7,7 +7,6 @@ async function freshSettings() {
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  vi.restoreAllMocks();
 });
 
 describe("Sentry's settings", () => {
@@ -35,14 +34,18 @@ describe("Sentry's settings", () => {
     expect(sentryOrigin()).toBeUndefined();
   });
 
-  it("leave Sentry off, and log an error, when the DSN isn't an address", async () => {
-    const stdout = vi.spyOn(console, "log").mockImplementation(() => undefined);
-    vi.stubEnv("SENTRY_DSN", "not an address");
+  for (const dsn of [
+    "not an address",
+    "https://o1.ingest.de.sentry.io",
+    "https://key@o1.ingest.de.sentry.io/",
+  ]) {
+    it(`leave Sentry off when the DSN isn't one: ${dsn}`, async () => {
+      vi.stubEnv("SENTRY_DSN", dsn);
 
-    const { sentryOrigin, sentrySettings } = await freshSettings();
+      const { sentryOrigin, sentrySettings } = await freshSettings();
 
-    expect(sentrySettings()).toBeUndefined();
-    expect(sentryOrigin()).toBeUndefined();
-    expect(JSON.parse(String(stdout.mock.calls[0]?.[0]))).toMatchObject({ level: "error" });
-  });
+      expect(sentrySettings()).toBeUndefined();
+      expect(sentryOrigin()).toBeUndefined();
+    });
+  }
 });

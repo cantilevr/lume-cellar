@@ -1,14 +1,15 @@
-import { log } from "./log";
 import type { SentrySettings } from "./sentry";
 
-/** Read once, when the server starts. A DSN that isn't an address leaves Sentry off, and says so. */
+/** A DSN as Sentry reads it: an address with the project's key and, last in its path, its id. */
+function isDsn(dsn: string) {
+  if (!URL.canParse(dsn)) return false;
+  const { username, pathname } = new URL(dsn);
+  return username !== "" && /\/\w+$/.test(pathname);
+}
+
 function readSettings(): SentrySettings | undefined {
   const dsn = process.env.SENTRY_DSN;
-  if (!dsn) return undefined;
-  if (!URL.canParse(dsn)) {
-    log("error", { error: "SENTRY_DSN isn't an address, so Sentry doesn't start" });
-    return undefined;
-  }
+  if (!dsn || !isDsn(dsn)) return undefined;
   return {
     dsn,
     environment: process.env.SENTRY_ENVIRONMENT,
@@ -19,6 +20,7 @@ function readSettings(): SentrySettings | undefined {
 const settings = readSettings();
 const origin = settings && new URL(settings.dsn).origin;
 
+/** Read once, when the server starts; undefined without a DSN, or with one that isn't a DSN. */
 function sentrySettings() {
   return settings;
 }

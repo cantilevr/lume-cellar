@@ -41,3 +41,21 @@ describe("onRequestError", () => {
     ]);
   });
 });
+
+describe("register", () => {
+  it("says, in an error line, that a DSN that isn't one leaves Sentry off", async () => {
+    vi.stubEnv("SENTRY_DSN", "not an address");
+    vi.resetModules();
+    const { register } = await import("@/instrumentation");
+
+    register();
+
+    expect(stdout.mock.calls.map(([line]) => JSON.parse(String(line)))).toEqual([
+      expect.objectContaining({
+        level: "error",
+        error: "SENTRY_DSN isn't a DSN, so Sentry is off",
+      }),
+    ]);
+    vi.unstubAllEnvs();
+  });
+});
