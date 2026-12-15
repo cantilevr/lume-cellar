@@ -18,6 +18,11 @@ jobs:
   release:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged && github.base_ref != 'main')
     runs-on: ubuntu-24.04-arm
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      sha: ${{ steps.target.outputs.sha }}
+      branch: ${{ steps.title.outputs.branch }}
+      title: ${{ steps.title.outputs.title }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,6 +49,21 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ steps.target.outputs.sha }}
+      - id: title
+        name: Branch and title
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_BRANCH: ${{ inputs.branch }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            echo "branch=$INPUT_BRANCH"
+            echo "title=$(git log -1 --format=%s)"
+          else
+            echo "branch=$BASE_REF"
+            echo "title=$PR_TITLE"
+          fi >> "$GITHUB_OUTPUT"
       - id: next
         name: Next version
         env:
@@ -81,3 +101,39 @@ jobs:
           VERSION: ${{ steps.next.outputs.version }}
           NOTES: ${{ steps.target.outputs.notes }}
         run: gh release create "v$VERSION" --target "$SHA" --title "v$VERSION" --notes "$NOTES"
+  record:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          sparse-checkout: scripts
+      - id: token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.LUME_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.LUME_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: lume-infra
+          permission-contents: write
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/lume-infra
+          path: lume-infra
+          token: ${{ steps.token.outputs.token }}
+      - name: Identify as lume-bot
+        working-directory: lume-infra
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          SLUG: ${{ steps.token.outputs.app-slug }}
+        run: |
+          id=$(gh api "/users/${SLUG}[bot]" --jq .id)
+          git config user.name "${SLUG}[bot]"
+          git config user.email "${id}+${SLUG}[bot]@users.noreply.github.com"
+      - name: Commit the version
+        env:
+          BRANCH: ${{ needs.release.outputs.branch }}
+          VERSION: ${{ needs.release.outputs.version }}
+          TITLE: ${{ needs.release.outputs.title }}
+        run: scripts/record-version.sh lume-infra "$BRANCH" "$VERSION" "$TITLE"
