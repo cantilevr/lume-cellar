@@ -5,11 +5,12 @@ How the code is laid out, and what a page is made of.
 ```
 src/
   proxy.ts                    Next.js's middleware: the CSP's nonce, the request's id and log line, the address's case, choosing a language (see language.md)
-  instrumentation.ts          Sentry on the server; a failure's log line
+  instrumentation.ts          Sentry on the server; a failure's log line, and its event in Sentry
   app/                        the routes, each thin: it reads the address and renders a feature's component
-    layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry's settings for SentryInit
+    layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry's settings for SentryInit, the error page's words through NextIntlClientProvider
     i18n.ts                   next-intl's request config: the page's language, and every feature's messages gathered (see language.md)
     %5Fhealth/route.ts        /_health, for the probes (see conventions.md, Running)
+    %5Ffail/page.tsx          /_fail, a failure on purpose for the end-to-end tests, a 404 unless LUME_TEST_FAILURES is 1 (see testing.md)
     sitemap.xml/route.ts      the sitemap index, one entry per seller (see search.md)
     robots.ts                 allows everything, names the sitemap index
     [address]/
@@ -23,6 +24,7 @@ src/
         cart/page.tsx         the cart
     error.tsx                 the error page
     global-error.tsx          the error page, when the root layout itself fails
+    error-message.tsx         what both show, and the browser's error sent to Sentry
     not-found.tsx             any other address
   features/                   what a buyer does, one folder each
     shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer
@@ -32,6 +34,7 @@ src/
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and the request's language
     i18n/                     the language's choice, platform's own messages
+    observability/            the log lines, the request's id, Sentry's settings, SentryInit and the browser's Sentry, loaded by it
     security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
 ```
@@ -61,11 +64,16 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   `conventions.md`, Rules lint enforces); `ui/` takes every value from `lume-tokens`. The root
   layout's `<html>` and `<body>` come from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
-  for what needs the browser: the cart's quantity stepper, `MoreWines`, and `WineCard`, which
-  `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
-- Each page works without JavaScript: links and forms, which JavaScript then makes quicker.
+  for what needs the browser: the error page, `SentryInit`, the cart's quantity stepper, `MoreWines`,
+  and `WineCard`, which `MoreWines` renders too, with the messages it needs passed by
+  `NextIntlClientProvider`.
+- Each page works without JavaScript: links and forms, which JavaScript then makes quicker. The
+  error page is the exception: Next.js answers a failure with a bare document, and the browser draws
+  it (see `pages/not-found.md`).
 - Designed for phones first, since buyers arrive from a link on WhatsApp; desktops get the same
-  pages, wider. Controls are 44px high on touch and 36px with a mouse, as in Console.
+  pages, wider. Controls are 44px high on touch and 36px with a mouse, as in Console: `ui/`'s
+  controls take `--control-height`, which lume-tokens sets to 44px under `(pointer: coarse)`, with no
+  JavaScript.
 - The seller leads: their logo and name head every page. The footer is small: "Made with lume",
   linking to lume's site, `https://lumeserve.com/pt/` or `/en/`; "Privacy", linking to lume's privacy
   policy, `https://lumeserve.com/pt/privacy` or `/en/privacy`, each in the page's language; and the
@@ -82,7 +90,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
 | `WhatsAppButton` | A link styled as a button, with WhatsApp's mark, opening `wa.me` |
 | `EmptyState` | An icon, a title, a line and an action |
-| `PageMessage` | A page that's only a message, its title centred: the not-found and error pages |
+| `PageMessage` | A page that's only a message, its title centred, with an icon, a line and an action where given: the not-found and error pages |
+| `PageHead` | A page's `<title>` and `noindex`, for a page that can't export metadata: the error page, a Client Component |
+| `Button` | shadcn's button, `--control-height` high |
 | `Document` | `<html>` and `<body>`, with the tokens' and Tailwind's CSS, for the root layout |
 
 ## Text on every page

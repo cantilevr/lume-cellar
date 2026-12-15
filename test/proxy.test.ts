@@ -1,0 +1,78 @@
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
+import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
+import { config, proxy } from "@/proxy";
+
+let stdout: MockInstance<typeof console.log>;
+
+beforeEach(() => {
+  stdout = vi.spyOn(console, "log").mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  stdout.mockRestore();
+});
+
+function lines() {
+  return stdout.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>);
+}
+
+describe("proxy's log line", () => {
+  it("is one JSON line: the time, the id from CF-Ray, the method, the path and the language", () => {
+    proxy(
+      new NextRequest("http://localhost/quinta-x?grape=Baga", {
+        headers: {
+          "cf-ray": "8f1c2a-LIS",
+          "accept-language": "en-GB,pt;q=0.5",
+          cookie: "lume_lang=en",
+          "cf-connecting-ip": "203.0.113.7",
+        },
+      }),
+    );
+
+    expect(lines()).toEqual([
+      {
+        time: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
+        level: "info",
+        id: "8f1c2a-LIS",
+        method: "GET",
+        path: "/quinta-x",
+        language: "en",
+      },
+    ]);
+  });
+
+  it("gets a new id without CF-Ray", () => {
+    proxy(new NextRequest("http://localhost/"));
+    proxy(new NextRequest("http://localhost/"));
+
+    const [first, second] = lines();
+    expect(first?.id).toEqual(expect.any(String));
+    expect(first?.id).not.toBe(second?.id);
+  });
+
+  it("is written for no static file or image, which never reach the proxy", () => {
+    for (const url of ["/_next/static/chunks/main.js", "/_next/image?url=%2Fa.webp&w=480&q=75"]) {
+      expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
+    }
+    expect(unstable_doesMiddlewareMatch({ config, url: "/quinta-x" })).toBe(true);
+  });
+
+  it("is written for no health check", () => {
+    proxy(new NextRequest("http://localhost/_health"));
+
+    expect(stdout).not.toHaveBeenCalled();
+  });
+});
+
+describe("proxy's request id", () => {
+  it("is passed to the page as x-request-id, over one the request carried", () => {
+    const response = proxy(
+      new NextRequest("http://localhost/", {
+        headers: { "cf-ray": "8f1c2a-LIS", "x-request-id": "forged" },
+      }),
+    );
+
+    expect(response.headers.get("x-middleware-request-x-request-id")).toBe("8f1c2a-LIS");
+  });
+});

@@ -14,7 +14,8 @@ rendered, public app differs.
 | `@cantilevr/lume-tokens` | The design tokens, as CSS variables |
 | Tailwind, shadcn | The components in `src/ui/`, as in Console |
 | next-intl | Messages in Portuguese and English (see `patterns/language.md`) |
-| Sentry | Errors from the server and the browser, in its EU region, with `sendDefaultPii` off, so no buyer's IP address, cookie or header is sent (see Running) |
+| Sentry, `@sentry/nextjs` | Errors from the server and the browser, in its EU region, with no buyer's IP address, cookie or header (see Running). Without `withSentryConfig`, its build wrapper: no source maps are uploaded, and the build needs no Sentry token |
+| `lucide-react` | Icons, as in Console |
 | Vitest, Testing Library, MSW, Playwright | The tests (see `patterns/testing.md`) |
 | ESLint, Prettier, commitlint | As in Console (see Rules lint enforces), with Next.js's own plugin, `@next/eslint-plugin-next` |
 
@@ -29,11 +30,11 @@ Console's code style and rules (its `docs/conventions.md`, Code style), in `esli
 what lume-cellar's layout changes (see `patterns/layout.md`):
 
 - **Boundaries** (`eslint-plugin-boundaries`); a file outside `app/`, `features/`, `platform/` and
-  `ui/` is refused, except `src/proxy.ts`, which Next.js needs there:
+  `ui/` is refused, except `src/proxy.ts` and `src/instrumentation.ts`, which Next.js needs there:
 
   | From | May import |
   |---|---|
-  | `proxy.ts` | `platform/` |
+  | `proxy.ts`, `instrumentation.ts` | `platform/` |
   | `app/` | `app/`, `platform/`, `ui/`, a feature's `index.ts` |
   | A feature's `model/` | its own `model/`, another feature's `index.ts` |
   | A feature's `api/` | its own `api/` and `model/`, `platform/`, another feature's `index.ts` |
@@ -140,25 +141,39 @@ environment is read on the server when it starts, never built in.
 |---|---|
 | `LUME_API_URL` | The API's service inside the cluster |
 | `SITE_URL` | The address pages are served at, `https://cellar.lumeserve.com`, for canonical addresses, sitemaps and `og:image` |
-| `SENTRY_DSN` | lume-cellar's Sentry project's DSN; without one, Sentry doesn't start |
+| `SENTRY_DSN` | lume-cellar's Sentry project's DSN; without one, Sentry doesn't start. With one that isn't a DSN (an address with the project's key and, last in its path, its id), Sentry doesn't start either, and `instrumentation.ts` writes an error line saying so |
 | `SENTRY_ENVIRONMENT` | `production` |
+| `LUME_TEST_FAILURES` | `1` in the end-to-end tests alone, which turns on `/_fail` (see `patterns/testing.md`); unset everywhere else |
 
 - **Sentry's release** is the image's version, prefixed `lume-cellar@` (`lume-cellar@0.1.0`), built in
   as `SENTRY_RELEASE`, since it's known when the image is built. Sentry's releases are shared by the
   organisation's projects, and lume-site's versions are numbered as lume-cellar's.
 - **The browser's Sentry** gets the DSN, the environment and the release from the root layout, which
   reads them on the server and hands them to `SentryInit`, a Client Component, as props, so no
-  `NEXT_PUBLIC_` variable is needed. The CSP's `connect-src` names the DSN's origin.
-- **No IP, no cookie:** `sendDefaultPii` is off in both, and the project keeps no IP address
-  (`lume-infra`).
+  `NEXT_PUBLIC_` variable is needed. The CSP's `connect-src` names the DSN's origin. Both are read
+  once by each of the server's bundles, as they load. `SentryInit` loads the SDK only when there's a
+  DSN, after the page, so a buyer's first load carries none of it, with errors alone: no tracing, no
+  replay, and no sessions, which would ask Sentry to keep the buyer's IP. Its `request_id` is the id
+  of the request that loaded the document; after a navigation inside the app, it stays that one.
+- **No IP, no cookie, no header:** both SDKs are given `dataCollection: { userInfo: false, cookies:
+  false, httpHeaders: false }` (Sentry 11's replacement for `sendDefaultPii`, whose defaults collect
+  all three), so no event carries the buyer's IP, cookie or header, and the browser doesn't ask Sentry
+  to infer the IP. The project keeps no IP address either (`lume-infra`).
+- **Who sends a failure:** a failure on the server is sent by `instrumentation.ts`'s `onRequestError`,
+  with `captureException` and the tag `request_id`, not `@sentry/nextjs`'s `captureRequestError`,
+  which sends every header of the request. The error page sends only an error thrown in the
+  browser, one without a `digest`, so each failure is sent once. A Client Component that fails both
+  while rendered on the server and again in the browser is two failures, and sends two events.
 - **The health path,** `/_health` (the folder `src/app/%5Fhealth/`, as Next.js writes a leading
   underscore), answers 200 with no body and calls nothing; an underscore can't be in a seller's
   address, so it's never a catalogue. The chart's probes read it.
 - **One log line per page request,** JSON, on standard output, which Alloy sends to Grafana: written
-  by the proxy, `{ time, level, id, method, path, language }`, the path without its query, and no
-  cookie, IP or header. The id is Cloudflare's `CF-Ray`, or a new one without it, passed to the page
-  as `x-request-id` and to Sentry as a tag. A failure adds a line, `level: error`, with the same id,
-  from `instrumentation.ts`'s `onRequestError`. The health path and Next.js's own files
+  by the proxy, `{ time, level, id, method, path, language }`, the path without its query, the
+  language asked (see `patterns/language.md`), and no cookie, IP or header. The id is Cloudflare's
+  `CF-Ray`, or a new one without it, passed to the page as `x-request-id` and to Sentry as a tag. A
+  failure adds a line, `{ time, level: "error", id, method, path, error }`, with the same id and the
+  error's message, from `instrumentation.ts`'s `onRequestError`; Next.js also writes its own, not
+  JSON, on standard error. The health path and Next.js's own files
   (`/_next/static`, `/_next/image`) log nothing. The status isn't logged: Next.js's proxy runs before
   the page, and a failure has its own line.
 - **No metrics:** the API's metrics already show each call lume-cellar makes.

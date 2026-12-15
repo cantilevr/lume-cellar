@@ -5,7 +5,7 @@
 | [The catalogue's not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-not-found) | The address is no seller's, or the seller has Cellar off | 404 | "This catalogue doesn't exist", "Check the link you were sent." |
 | [A wine not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-gone) | The wine isn't published, isn't this seller's, or its id isn't a UUID | 404 | See `wine.md`: `[wineId]/not-found.tsx`, under the seller's header |
 | [Not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-not-found) | `/`, or any other address | 404 | "Page not found" |
-| [The error page](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#error) | The API doesn't answer, answers a 5xx or a 429 | 500, as `error.tsx` can't set another (see `patterns/rendering.md`) | "Something went wrong", "Try again in a moment.", with "Try again", which reloads |
+| [The error page](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#error) | The API doesn't answer, answers a 5xx or a 429 | 500, as `error.tsx` can't set another (see `patterns/rendering.md`) | "Something went wrong", "Try again in a moment.", with "Try again", which asks the server for the page again (Next.js's `retry()`) |
 
 - Where each is caught is in `patterns/layout.md`: a missing seller in `[address]/not-found.tsx`, any
   other address in `app/not-found.tsx`.
@@ -13,7 +13,14 @@
   is Next.js's own, which it adds to every 404.
 - Every one is `noindex`, without the language switch, in the language `language.md`'s table picks;
   none has the seller's header, except the wine's, whose seller exists, in the seller's language.
-- The error page sends the failure to Sentry, with the request's id; the not-found pages send nothing.
+- A failure on the server reaches Sentry, with the request's id, from `instrumentation.ts`; the
+  error page sends only an error thrown in the browser, with the id of the request that loaded the
+  page, so each failure is sent once (see `conventions.md`, Running). The not-found pages send nothing.
+- The error page's `<title>` is its heading, and its `noindex` is `ui/`'s `PageHead`, since a Client
+  Component can't export metadata. It needs JavaScript: on a failure, Next.js answers 500 with a
+  bare document, and the browser draws the page. When the root layout itself fails,
+  `global-error.tsx` has no request to read, and is in the browser's languages, chosen as
+  `Accept-Language` is.
 
 | Key | English | Portuguese |
 |---|---|---|

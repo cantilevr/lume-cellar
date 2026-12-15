@@ -17,22 +17,21 @@ for (const path of ["/", "/quinta-x", "/_health"]) {
   });
 }
 
-test("the nonce is new on each request, and on the page's scripts", async ({ page }) => {
-  const first = await page.goto("/");
-  const second = await page.goto("/");
-  const nonceOf = async (response: typeof first) =>
-    /'nonce-([\w+/=]+)'/.exec(
-      (await response?.allHeaders())?.["content-security-policy"] ?? "",
-    )?.[1];
+test("the nonce is new on each request, and on every script the server writes", async ({
+  request,
+}) => {
+  const first = await request.get("/");
+  const second = await request.get("/");
+  const nonceOf = (response: typeof first) =>
+    /'nonce-([\w+/=]+)'/.exec(response.headers()["content-security-policy"] ?? "")?.[1];
 
-  const nonce = await nonceOf(second);
+  const nonce = nonceOf(second);
   expect(nonce).toBeDefined();
-  expect(nonce).not.toBe(await nonceOf(first));
-  const scripts = page.locator("script");
-  expect(await scripts.count()).toBeGreaterThan(0);
-  for (const script of await scripts.all()) {
-    expect(await script.evaluate((element) => (element as HTMLScriptElement).nonce)).toBe(nonce);
-  }
+  expect(nonce).not.toBe(nonceOf(first));
+  // Scripts the page loads later, as Sentry's, are trusted through 'strict-dynamic', with no nonce.
+  const scripts = (await second.text()).match(/<script\b[^>]*>/g) ?? [];
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const script of scripts) expect(script).toContain(`nonce="${nonce}"`);
 });
 
 test("the policy blocks nothing the page needs", async ({ page }) => {
