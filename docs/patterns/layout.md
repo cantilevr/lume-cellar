@@ -32,7 +32,7 @@ src/
     wine/                     a wine's page and its not-found
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
-    api/                      the API client, configured with LUME_API_URL, and the options every call takes
+    api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes
     i18n/                     the language's choice, the address's header, platform's own messages
     observability/            the log lines, the request's id, Sentry's settings, SentryInit and the browser's Sentry, loaded by it
     security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
@@ -70,8 +70,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   and `WineCard`, which `MoreWines` renders too, with the messages it needs passed by
   `NextIntlClientProvider`.
 - Each page works without JavaScript: links and forms, which JavaScript then makes quicker. The
-  error page is the exception: Next.js answers a failure with a bare document, and the browser draws
-  it (see `pages/not-found.md`).
+  exceptions are the error page and the not-found pages a page's `notFound()` leads to, the
+  catalogue's and the wine's: Next.js answers a failure, or a `notFound()` thrown while rendering, with
+  a bare document, and the browser draws the page (see `pages/not-found.md`).
 - Designed for phones first, since buyers arrive from a link on WhatsApp; desktops get the same
   pages, wider. Controls are 44px high on touch and 36px with a mouse, as in Console: `ui/`'s
   controls take `--control-height`, which lume-tokens sets to 44px under `(pointer: coarse)`, with no
@@ -95,7 +96,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `WhatsAppButton` | A link styled as a button, with WhatsApp's mark, opening `wa.me` |
 | `EmptyState` | An icon, a title, a line and an action |
 | `PageMessage` | A page that's only a message, its title centred, with an icon, a line and an action where given: the not-found and error pages |
-| `PageHead` | A page's `<title>` and `noindex`, for a page that can't export metadata: the error page, a Client Component |
+| `PageHead` | A page's `<title>`, and `noindex` where asked, for a page that can't export metadata: the error page, a Client Component, and the not-found pages below the root, whose 404 Next.js already makes `noindex` |
 | `Button` | shadcn's button, `--control-height` high |
 | `Document` | `<html>` and `<body>`, with the tokens' and Tailwind's CSS, for the root layout |
 

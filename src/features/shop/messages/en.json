@@ -1,5 +1,7 @@
 {
   "madeWith": "Made with lume",
   "privacy": "Privacy",
-  "minors": "Alcoholic drinks are not sold to anyone under 18."
+  "minors": "Alcoholic drinks are not sold to anyone under 18.",
+  "catalogueNotFound": "This catalogue doesn't exist",
+  "checkLink": "Check the link you were sent."
 }

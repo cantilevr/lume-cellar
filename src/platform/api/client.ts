@@ -1,8 +1,15 @@
 import { configure } from "@cantilevr/lume-api-client";
 
-configure({ baseUrl: process.env.LUME_API_URL });
+/**
+ * The client's settings: the API's address, and 10 seconds for a call, its retries included, after
+ * which it fails, for the error page: a buyer waiting longer has gone. It's the client's default
+ * too, set here so a change to that default can't change it.
+ */
+const apiSettings = { baseUrl: process.env.LUME_API_URL, callTimeoutMs: 10_000 };
+
+configure(apiSettings);
 
 /** Every call's options: never cached, so what a seller changes in Console shows on the next load. */
 const uncached: RequestInit = { cache: "no-store" };
 
-export { uncached };
+export { apiSettings, uncached };

@@ -21,7 +21,7 @@ function ErrorMessage({ error, retry }: Props) {
   }, [error]);
   return (
     <>
-      <PageHead title={t("errorTitle")} />
+      <PageHead title={t("errorTitle")} noindex />
       <PageMessage
         icon={<CircleAlert />}
         title={t("errorTitle")}

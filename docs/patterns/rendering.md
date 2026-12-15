@@ -37,8 +37,8 @@ sequenceDiagram
 
   | Answer | Page |
   |---|---|
-  | 404 `cellar.seller.not_found` | 404, the catalogue's not-found page |
-  | 404 `cellar.wine.not_found`, on a wine | 404, "This wine is no longer in the catalogue", with a link to the catalogue |
+  | 404 `cellar.seller.not_found` | 404, the catalogue's not-found page, which the browser draws (see `pages/not-found.md`) |
+  | 404 `cellar.wine.not_found`, on a wine | 404, "This wine is no longer in the catalogue", with a link to the catalogue, which the browser draws (see `pages/not-found.md`) |
   | 422 `request.invalid` on `after`, `paging.cursor.invalid` | The catalogue's first page: a redirect, 307, to the same address without `after`, keeping the filters |
   | No answer, a 5xx, a 429 | 500, the error page, with "Try again", and the error in Sentry |
 
@@ -47,7 +47,8 @@ sequenceDiagram
   its status: Next.js answers 500. Its words come with it, through
   `NextIntlClientProvider`, in the root layout. When the root layout itself fails, `global-error.tsx`
   shows the same. Next.js answers a failure with a bare 500 document, and the browser draws the
-  error page, so it needs JavaScript (see `pages/not-found.md`).
+  error page, so it needs JavaScript; so do the catalogue's and the wine's not-found pages (see
+  `pages/not-found.md`).
 
 - **The API's timeout,** for the server's calls, is 10 seconds: a buyer waiting longer has gone.
 - **Photos** go through Next.js's image optimiser, `next/image`, since a seller's photo can be 5 MB

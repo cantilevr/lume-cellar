@@ -14,7 +14,12 @@
 A page's test renders it as a request would: `next/headers` mocked with the request's headers,
 `app/i18n.ts`'s config for its language and messages, then its layout and page, awaited, inside
 `NextIntlClientProvider`; `test/api.ts` answers as the API, with MSW, and fails a test whose call it
-doesn't answer.
+doesn't answer. The timeout's test takes the client's settings from `platform/api/`, with its
+retries, under fake timers.
+
+Until the end-to-end tests run against the API's image, Playwright's API is `e2e/api-stub.ts`,
+given as `LUME_API_URL`: it answers every seller 404 `cellar.seller.not_found`, so a seller's address
+shows the catalogue's not-found page, which the accessibility check and the not-found tests open.
 
 Test data is built with builders, as in Console; the end-to-end tests seed the seller through the API
 with `lume-cli`'s admin client and Console's own calls, as Console's tests do.

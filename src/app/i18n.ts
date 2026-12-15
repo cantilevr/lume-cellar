@@ -11,13 +11,17 @@ export default getRequestConfig(async () => {
   return { locale: language, messages: messagesIn(language) };
 });
 
-/** The seller's main language on a seller's page; otherwise, or with no answer, the language asked. */
+/**
+ * The seller's main language on a seller's page; otherwise the language asked: no seller at the
+ * address, or no answer, whose error the shop's layout throws again for the error page.
+ */
 async function pageLanguage(requestHeaders: Headers): Promise<Language> {
   const asked = languageAsked(requestHeaders.get("accept-language"));
   const address = requestHeaders.get(addressHeader);
   if (!address) return asked;
   try {
-    return mainLanguageOf(await getSeller(address));
+    const seller = await getSeller(address);
+    return seller ? mainLanguageOf(seller) : asked;
   } catch {
     return asked;
   }

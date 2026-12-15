@@ -102,3 +102,30 @@ describe("proxy's address, for paths that can't be a seller's", () => {
     });
   }
 });
+
+describe("proxy's address in another case", () => {
+  it("redirects 308 to its lowercase form, keeping the rest of the path and the query", () => {
+    const response = proxy(
+      new NextRequest("http://localhost/Quinta-X/0190A4C2?grape=Baga&lang=en"),
+    );
+
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(
+      "http://localhost/quinta-x/0190A4C2?grape=Baga&lang=en",
+    );
+  });
+
+  it("is still logged", () => {
+    proxy(new NextRequest("http://localhost/QUINTA-X"));
+
+    expect(lines()).toEqual([expect.objectContaining({ path: "/QUINTA-X" })]);
+  });
+
+  for (const path of ["/quinta-x", "/_Fail", "/Favicon.ico"]) {
+    it(`doesn't redirect ${path}`, () => {
+      const response = proxy(new NextRequest(`http://localhost${path}`));
+
+      expect(response.headers.get("location")).toBeNull();
+    });
+  }
+});
