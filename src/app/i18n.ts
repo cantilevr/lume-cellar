@@ -2,11 +2,8 @@ import { headers } from "next/headers";
 import type {} from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 import { type Language, languageAsked } from "@/platform/i18n/language";
-import platformEn from "@/platform/i18n/messages/en.json";
-import platformPt from "@/platform/i18n/messages/pt.json";
-
-const pt = { ...platformPt };
-const en = { ...platformEn };
+import en from "@/platform/i18n/messages/en.json";
+import pt from "@/platform/i18n/messages/pt.json";
 
 type Messages = typeof pt;
 

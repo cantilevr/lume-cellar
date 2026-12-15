@@ -27,7 +27,7 @@ const noClientImportExpression = {
 };
 const noHtmlElements = [
   "JSXOpeningElement[name.name=/^[a-z]/]",
-  "JSXOpeningElement > JSXMemberExpression.name[object.name=/^[a-z]/]",
+  "JSXOpeningElement JSXMemberExpression[object.type='JSXIdentifier'][object.name=/^[a-z]/]",
   "JSXOpeningElement > JSXNamespacedName.name",
 ].map((selector) => ({
   selector,

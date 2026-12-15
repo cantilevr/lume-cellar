@@ -57,7 +57,8 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   it's the language asked.
 - A page, and a feature's component, are made of components, `ui/`'s, their feature's own and other
   features' exported ones, with no HTML elements and no `className` or `style`, as in Console (see
-  `conventions.md`, Rules lint enforces); `ui/` takes every value from `lume-tokens`. The root layout's `<html>` and `<body>` come from `ui/`'s `Document`.
+  `conventions.md`, Rules lint enforces); `ui/` takes every value from `lume-tokens`. The root
+  layout's `<html>` and `<body>` come from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
   for what needs the browser: the cart's quantity stepper, `MoreWines`, and `WineCard`, which
   `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
