@@ -70,8 +70,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   and `WineCard`, which `MoreWines` renders too, with the messages it needs passed by
   `NextIntlClientProvider`.
 - Each page works without JavaScript: links and forms, which JavaScript then makes quicker. The
-  error page is the exception: Next.js answers a failure with a bare document, and the browser draws
-  it (see `pages/not-found.md`).
+  exceptions are the error page and the not-found pages a page's `notFound()` leads to, the
+  catalogue's and the wine's: Next.js answers a failure, or a `notFound()` thrown while rendering, with
+  a bare document, and the browser draws the page (see `pages/not-found.md`).
 - Designed for phones first, since buyers arrive from a link on WhatsApp; desktops get the same
   pages, wider. Controls are 44px high on touch and 36px with a mouse, as in Console: `ui/`'s
   controls take `--control-height`, which lume-tokens sets to 44px under `(pointer: coarse)`, with no

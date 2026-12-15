@@ -15,6 +15,10 @@
   `ui/`'s `PageHead`, without its `noindex`.
 - Every one is `noindex`, without the language switch, in the language `language.md`'s table picks;
   none has the seller's header, except the wine's, whose seller exists, in the seller's language.
+- The catalogue's and the wine's need JavaScript: their 404 comes from a `notFound()` thrown while
+  the page renders, which Next.js answers with its bare document, the status and `noindex` only, and
+  the browser draws the page from it. `app/not-found.tsx`, for an address no route matches, is drawn
+  on the server.
 - A failure on the server reaches Sentry, with the request's id, from `instrumentation.ts`; the
   error page sends only an error thrown in the browser, with the id of the request that loaded the
   page, so each failure is sent once (see `conventions.md`, Running). The not-found pages send nothing.

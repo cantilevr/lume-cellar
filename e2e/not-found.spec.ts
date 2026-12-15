@@ -51,6 +51,17 @@ test(`"This catalogue doesn't exist" has no axe violations`, async ({ page }) =>
   expect(violations.map(({ id, help }) => `${id}: ${help}`)).toEqual([]);
 });
 
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("an address no seller has answers 404, noindex, from the server", async ({ page }) => {
+    const response = await page.goto("/quinta-x");
+
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  });
+});
+
 test("an address in another case redirects 308 to its lowercase form", async ({ request }) => {
   const response = await request.get("/Quinta-X?lang=en", { maxRedirects: 0 });
 

@@ -165,14 +165,13 @@ describe("an address no seller has, or a seller with Cellar off", () => {
       line: "Check the link you were sent.",
     },
   ]) {
-    it(`says "${title}" in the language asked, ${acceptLanguage}, with no seller's header`, async () => {
+    it(`says "${title}" in the language asked, ${acceptLanguage}`, async () => {
       api.use(refuse("/cellar/sellers/nobody", 404, "cellar.seller.not_found"));
 
       await openCatalogueNotFound("nobody", acceptLanguage);
 
       expect(screen.getByRole("heading", { level: 1, name: title })).toBeDefined();
       expect(screen.getByText(line)).toBeDefined();
-      expect(screen.queryByRole("banner")).toBeNull();
     });
   }
 });

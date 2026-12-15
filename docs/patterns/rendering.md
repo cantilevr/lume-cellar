@@ -37,7 +37,7 @@ sequenceDiagram
 
   | Answer | Page |
   |---|---|
-  | 404 `cellar.seller.not_found` | 404, the catalogue's not-found page |
+  | 404 `cellar.seller.not_found` | 404, the catalogue's not-found page, which the browser draws (see `pages/not-found.md`) |
   | 404 `cellar.wine.not_found`, on a wine | 404, "This wine is no longer in the catalogue", with a link to the catalogue |
   | 422 `request.invalid` on `after`, `paging.cursor.invalid` | The catalogue's first page: a redirect, 307, to the same address without `after`, keeping the filters |
   | No answer, a 5xx, a 429 | 500, the error page, with "Try again", and the error in Sentry |
