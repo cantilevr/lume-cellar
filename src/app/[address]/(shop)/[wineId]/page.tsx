@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { getSeller } from "@/features/shop";
+import { askLink, fullNameOf, getWine, WinePage } from "@/features/wine";
+
+/** The wine's title, once the seller is known, as the page reads them: both shared with it. */
+export async function generateMetadata({
+  params,
+}: PageProps<"/[address]/[wineId]">): Promise<Metadata> {
+  const { address, wineId } = await params;
+  const language = await getLocale();
+  const seller = await getSeller(address);
+  if (!seller) return {};
+  const wine = await getWine(address, wineId, language);
+  return wine ? { title: `${fullNameOf(wine)} · ${seller.name}` } : {};
+}
+
+/**
+ * A seller's wine: the seller, read once per request and shared with the layout, then the wine, in
+ * the page's language, which the seller decides.
+ */
+export default async function WineRoute({ params }: PageProps<"/[address]/[wineId]">) {
+  const { address, wineId } = await params;
+  const language = await getLocale();
+  const seller = await getSeller(address);
+  if (!seller) notFound();
+  const wine = await getWine(address, wineId, language);
+  if (!wine) notFound();
+  return <WinePage wine={wine} catalogueHref={`/${address}`} askLink={askLink(seller, wine)} />;
+}

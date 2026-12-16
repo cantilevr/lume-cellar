@@ -29,11 +29,11 @@ src/
   features/                   what a buyer does, one folder each
     shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer; the `wa.me` link, `whatsAppLink`, for the catalogue, a wine and the cart
     catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts
-    wine/                     a wine's page and its not-found
+    wine/                     a wine's page and its not-found; "Ask on WhatsApp"'s link, in ask.ts
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes
-    i18n/                     the language's choice, the address's header, platform's own messages
+    i18n/                     the language's choice, the address's header, the formats (money, sizes, alcohol), platform's own messages
     observability/            the log lines, the request's id, Sentry's settings, SentryInit and the browser's Sentry, loaded by it
     security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
@@ -52,7 +52,8 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 - **Words in the seller's language,** where the page may be in the other one, such as a message to the
   seller on WhatsApp, are built at the feature's root, outside `components/`, from its `messages/`
   through next-intl's `createTranslator`: a component reads only the page's language, and imports no
-  `messages/`. The page passes what's built to the component: `catalogue`'s `contact.ts`.
+  `messages/`. The page passes what's built to the component: `catalogue`'s `contact.ts`, `wine`'s
+  `ask.ts`.
 
 - **Where a 404 lands:** App Router catches a `notFound()` in the nearest `not-found.tsx` above the
   segment that threw it, and a layout's own segment is not above it. So the seller is loaded in
@@ -93,10 +94,16 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `ShopPage` | A seller's page: the header, the page's own content in the column, and the footer at the bottom |
 | `SellerMark` | The seller's logo, through `next/image`, or their initials without one, as Console's `initialsOf` makes them; drawn on the server, so it shows without JavaScript, which shadcn's `Avatar` needs |
 | `PageIntro` | A page's title, with an action beside it, or under it on phones: the catalogue's `SellerIntro` |
-| `CardGrid`, `ProductCard` | A grid of cards, two a row on phones and four from `md`, each a photo, a line above the title and one under it, with no price; the photo fitted whole on a muted background, or lucide's `BottleWine` without one, loaded eagerly where asked. `WineCard`, in `catalogue`'s components, is made of it |
+| `CardGrid`, `ProductCard` | A grid of cards, two a row on phones and four from `md`, each a link to what it shows: a photo, a line above the title and one under it, with no price; the photo fitted whole on a muted background, or lucide's `BottleWine` without one, loaded eagerly where asked. `WineCard`, in `catalogue`'s components, is made of it |
 | `FilterBar` | The filters as selects in a form, with Apply, which JavaScript applies on change |
-| `Gallery` | A wine's photo, fitted whole, on a muted background, or a bottle when there's none |
+| `BackLink` | A quiet link back, with an arrow, above a page's content: "All wines" |
+| `ProductLayout` | A product's page: its `Gallery` above its parts on phones, beside them from `md`, five twelfths to seven, and an action under the parts, full width on phones |
+| `ProductTitle` | A product's `<h1>`, with a line above it: the producer |
+| `Gallery` | A wine's photo, fitted whole, on a muted background, or a bottle when there's none; square on phones, 3:4 from `md`, loaded first, at most 440px wide in the layout |
 | `FactList` | A wine's facts as terms and values |
+| `TextSection` | A titled paragraph, its line breaks kept: the tasting notes |
+| `OfferList`, `OfferItem` | A product's offers under a title, each its label and price, with a line under them once: "Prices include VAT." `OfferRow`, in `wine`'s components, is made of `OfferItem` |
+| `DocumentLink` | A link to a document, with a file's icon, opening in a new tab: the technical sheet |
 | `QuantityStepper` | A number with minus and plus, inside a form |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
 | `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab |
