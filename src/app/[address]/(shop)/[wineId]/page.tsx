@@ -4,16 +4,16 @@ import { getLocale } from "next-intl/server";
 import { getSeller } from "@/features/shop";
 import { askLink, fullNameOf, getWine, WinePage } from "@/features/wine";
 
+/** The wine's title, once the seller is known, as the page reads them: both shared with it. */
 export async function generateMetadata({
   params,
 }: PageProps<"/[address]/[wineId]">): Promise<Metadata> {
   const { address, wineId } = await params;
   const language = await getLocale();
-  const [seller, wine] = await Promise.all([
-    getSeller(address),
-    getWine(address, wineId, language),
-  ]);
-  return seller && wine ? { title: `${fullNameOf(wine)} · ${seller.name}` } : {};
+  const seller = await getSeller(address);
+  if (!seller) return {};
+  const wine = await getWine(address, wineId, language);
+  return wine ? { title: `${fullNameOf(wine)} · ${seller.name}` } : {};
 }
 
 /**

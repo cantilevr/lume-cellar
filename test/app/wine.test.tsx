@@ -269,6 +269,18 @@ describe("Ask on WhatsApp", () => {
 });
 
 describe("the title", () => {
+  it("isn't asked for the wine when no seller has the address", async () => {
+    api.use(refuse("/cellar/sellers/quinta-x", 404, "cellar.seller.not_found"));
+    requestFor("quinta-x");
+
+    const metadata = await generateMetadata({
+      params: params("quinta-x", "a-wine"),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(metadata).toEqual({});
+  });
+
   for (const { wine, title } of [
     { wine: crasto, title: "Quinta do Crasto Crasto Superior 2020 · Casa Ferreira" },
     {

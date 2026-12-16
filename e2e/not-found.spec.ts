@@ -18,7 +18,7 @@ for (const { locale, lang, title, catalogue } of [
   test.describe(`in ${locale}`, () => {
     test.use({ locale });
 
-    for (const path of ["/", "/quinta-x/a-wine"]) {
+    for (const path of ["/", "/quinta-x/a-wine/more"]) {
       test(`${path} answers 404 "${title}", noindex`, async ({ page }) => {
         const response = await page.goto(path);
 
