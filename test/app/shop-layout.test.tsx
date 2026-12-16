@@ -99,10 +99,10 @@ describe("a seller's footer", () => {
     );
   });
 
-  it("is in English, and links lume's English pages, for a seller whose main language is English", async () => {
-    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["en"] })));
+  it("is in English, and links lume's English pages, on an English page", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"] })));
 
-    await openSellerPage("quinta-x");
+    await openSellerPage("quinta-x", "en");
 
     expect(screen.getByRole("link", { name: "Made with lume" }).getAttribute("href")).toBe(
       "https://lumeserve.com/en/",

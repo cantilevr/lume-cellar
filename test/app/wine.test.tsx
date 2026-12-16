@@ -98,7 +98,7 @@ describe("a wine", () => {
 
   it("formats its facts and formats in English for an English page", async () => {
     api.use(
-      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["en"] })),
+      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
       answer(winePath, { ...crasto, alcohol: 140 }),
     );
 
@@ -288,15 +288,15 @@ describe("Ask on WhatsApp", () => {
     expect(ask.getAttribute("target")).toBe("_blank");
   });
 
-  it("writes the message in English for a seller whose main language is English", async () => {
+  it("writes the message in the seller's main language, English, on a Portuguese page", async () => {
     api.use(
-      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["en"] })),
+      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["en", "pt"] })),
       answer(winePath, { ...crasto, vintage: null }),
     );
 
     await openWine();
 
-    const ask = screen.getByRole("link", { name: "Ask on WhatsApp" });
+    const ask = screen.getByRole("link", { name: "Perguntar por WhatsApp" });
     expect(new URL(ask.getAttribute("href") ?? "").searchParams.get("text")).toBe(
       "Hello Casa Ferreira, I'd like to ask about Quinta do Crasto Crasto Superior.",
     );
