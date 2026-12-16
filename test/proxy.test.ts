@@ -121,7 +121,7 @@ describe("proxy's address in another case", () => {
     expect(lines()).toEqual([expect.objectContaining({ path: "/QUINTA-X" })]);
   });
 
-  for (const path of ["/quinta-x", "/_Fail", "/Favicon.ico", "/%5Ffail"]) {
+  for (const path of ["/quinta-x", "/_Fail", "/Favicon.ico"]) {
     it(`doesn't redirect ${path}`, () => {
       const response = proxy(new NextRequest(`http://localhost${path}`));
 
@@ -147,6 +147,15 @@ describe("proxy's address, percent-encoded", () => {
 
       expect(response.status).toBe(308);
       expect(response.headers.get("location")).toBe(`http://localhost${location}`);
+    });
+  }
+
+  for (const path of ["/%5Ffail", "/%E2%84%AAasa-x"]) {
+    it(`doesn't redirect ${path}, which decoded isn't shaped as an address`, () => {
+      const response = proxy(new NextRequest(`http://localhost${path}`));
+
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("x-middleware-request-x-lume-address")).toBeNull();
     });
   }
 

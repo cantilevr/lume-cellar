@@ -26,8 +26,8 @@ function addressOf(
   } catch {
     return "undecodable";
   }
-  const normal = decoded.trim().toLowerCase();
-  return schemas.claimAddressBodyAddressRegExp.test(normal) ? { typed, normal } : undefined;
+  if (!schemas.claimAddressBodyAddressRegExp.test(decoded)) return undefined;
+  return { typed, normal: decoded.trim().toLowerCase() };
 }
 
 /**

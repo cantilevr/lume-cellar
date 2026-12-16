@@ -39,7 +39,16 @@ describe("addressOf", () => {
   });
 
   it("gives none for a segment that, decoded, isn't shaped as an address", () => {
-    for (const path of ["/", "/_fail", "/%5Ffail", "/favicon.ico", "/..%2Fadmin", "/a%2Fb-c"]) {
+    for (const path of [
+      "/",
+      "/_fail",
+      "/%5Ffail",
+      "/favicon.ico",
+      "/..%2Fadmin",
+      "/a%2Fb-c",
+      "/%E2%84%AAasa-x", // the Kelvin sign, which toLowerCase() would make a k
+      "/quinta-x%0A", // a newline, which trim() would remove
+    ]) {
       expect(addressOf(path)).toBeUndefined();
     }
   });
