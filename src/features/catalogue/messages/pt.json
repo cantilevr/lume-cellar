@@ -3,5 +3,12 @@
   "contact": "Contactar por WhatsApp",
   "contactMessage": "Olá {seller}, vi os vossos vinhos no lume.",
   "emptyTitle": "Ainda sem vinhos",
-  "emptyBody": "{seller} ainda não publicou vinhos."
+  "emptyBody": "{seller} ainda não publicou vinhos.",
+  "producer": "Produtor",
+  "region": "Região",
+  "grape": "Casta",
+  "all": "Todos",
+  "apply": "Aplicar",
+  "clearFilters": "Limpar filtros",
+  "noMatch": "Nenhum vinho corresponde a estes filtros."
 }

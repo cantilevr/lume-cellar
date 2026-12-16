@@ -1,13 +1,22 @@
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/ui/empty";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/ui/empty";
 
 type Props = {
   icon: React.ReactNode;
   title: string;
-  description: string;
+  description?: string;
+  /** What the buyer can do about it: "Clear filters". */
+  action?: React.ReactNode;
 };
 
-/** In place of a list with nothing in it: an icon, a title and a line. */
-function EmptyState({ icon, title, description }: Props) {
+/** In place of a list with nothing in it: an icon, a title, a line and an action, where given. */
+function EmptyState({ icon, title, description, action }: Props) {
   return (
     <Empty className="border">
       <EmptyHeader>
@@ -15,8 +24,9 @@ function EmptyState({ icon, title, description }: Props) {
         <EmptyTitle>
           <h2>{title}</h2>
         </EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
+        {description && <EmptyDescription>{description}</EmptyDescription>}
       </EmptyHeader>
+      {action && <EmptyContent>{action}</EmptyContent>}
     </Empty>
   );
 }

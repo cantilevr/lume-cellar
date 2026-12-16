@@ -7,6 +7,8 @@ type Seller = {
   whatsapp: string | null;
   /** The seller's languages, the main one first. */
   languages: SellerLanguage[];
+  /** The values the seller's published wines have, as the API lists them: what the catalogue filters by. */
+  filters: { producers: string[]; regions: string[]; grapes: string[] };
 };
 
 function mainLanguageOf(seller: Seller): SellerLanguage {

@@ -22,11 +22,18 @@ afterEach(cleanup);
 
 const params = (address: string) => Promise.resolve({ address });
 
-/** Renders the catalogue as a request for it would, in the language i18n.ts picks. */
-async function openCatalogue(address: string, language: Language = "pt") {
+/**
+ * Renders the catalogue as a request for it would, in the language i18n.ts picks, with the query
+ * given.
+ */
+async function openCatalogue(
+  address: string,
+  language: Language = "pt",
+  query: Record<string, string | string[]> = {},
+) {
   requestFor(address, language);
   await renderPage(() =>
-    CataloguePage({ params: params(address), searchParams: Promise.resolve({}) }),
+    CataloguePage({ params: params(address), searchParams: Promise.resolve(query) }),
   );
 }
 
@@ -236,6 +243,131 @@ describe("the wines", () => {
     await expect(
       CataloguePage({ params: params("casa-ferreira"), searchParams: Promise.resolve({}) }),
     ).rejects.toMatchObject({ status: 500 });
+  });
+});
+
+describe("the filters", () => {
+  const filters = {
+    producers: ["Niepoort", "Quinta do Crasto"],
+    regions: ["Douro", "Dão"],
+    grapes: ["Baga", "Touriga Nacional"],
+  };
+
+  /** Each select's options, by its label. */
+  function optionsOf(label: string) {
+    const select = screen.getByRole<HTMLSelectElement>("combobox", { name: label });
+    return [...select.options].map((option) => option.text);
+  }
+
+  it('are selects of the seller\'s values, "All" first, set to All without a filter', async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ filters })));
+    answerWines("casa-ferreira", aWinePage([aPublicWine()]));
+
+    await openCatalogue("casa-ferreira");
+
+    expect(optionsOf("Produtor")).toEqual(["Todos", "Niepoort", "Quinta do Crasto"]);
+    expect(optionsOf("Região")).toEqual(["Todos", "Douro", "Dão"]);
+    expect(optionsOf("Casta")).toEqual(["Todos", "Baga", "Touriga Nacional"]);
+    for (const label of ["Produtor", "Região", "Casta"]) {
+      expect(screen.getByRole<HTMLSelectElement>("combobox", { name: label }).value).toBe("");
+    }
+    expect(screen.queryByRole("link", { name: "Limpar filtros" })).toBeNull();
+  });
+
+  it("are a form to the catalogue, each select named as its parameter", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ filters })));
+    answerWines("casa-ferreira", aWinePage([aPublicWine()]));
+
+    await openCatalogue("casa-ferreira");
+
+    const form = screen.getByRole<HTMLSelectElement>("combobox", { name: "Produtor" }).form;
+    expect(form?.getAttribute("action")).toBe("/casa-ferreira");
+    const names = [...(form?.elements ?? [])].map((field) => field.getAttribute("name"));
+    expect(names).toEqual(["producer", "region", "grape"]);
+  });
+
+  it("keep ?lang= on a page that isn't in the seller's main language", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"], filters })));
+    answerWines("quinta-x", aWinePage([aPublicWine()]));
+
+    await openCatalogue("quinta-x", "en");
+
+    const form = screen.getByRole<HTMLSelectElement>("combobox", { name: "Producer" }).form;
+    const lang = form?.querySelector<HTMLInputElement>('input[type="hidden"][name="lang"]');
+    expect(lang?.value).toBe("en");
+  });
+
+  it("ask the API for the wines that match the filters in the address, and show them set", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ filters })));
+    const calls = answerWines("casa-ferreira", aWinePage([aPublicWine()]));
+
+    await openCatalogue("casa-ferreira", "pt", { producer: "Niepoort", region: "Dão", grape: "" });
+
+    expect(calls[0].query.get("producer")).toBe("Niepoort");
+    expect(calls[0].query.get("region")).toBe("Dão");
+    expect(calls[0].query.has("grape")).toBe(false);
+    expect(calls[0].query.get("limit")).toBe("24");
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Produtor" }).value).toBe(
+      "Niepoort",
+    );
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Região" }).value).toBe("Dão");
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Casta" }).value).toBe("");
+  });
+
+  it("take a parameter's first value when the address repeats it", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ filters })));
+    const calls = answerWines("casa-ferreira", aWinePage([aPublicWine()]));
+
+    await openCatalogue("casa-ferreira", "pt", { region: ["Douro", "Dão"] });
+
+    expect(calls[0].query.getAll("region")).toEqual(["Douro"]);
+  });
+
+  it("show a value the seller doesn't have, selected", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ filters })));
+    answerWines("casa-ferreira", aWinePage([]));
+
+    await openCatalogue("casa-ferreira", "pt", { region: "Alentejo" });
+
+    expect(optionsOf("Região")).toEqual(["Todos", "Alentejo", "Douro", "Dão"]);
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Região" }).value).toBe(
+      "Alentejo",
+    );
+  });
+
+  it('have "Clear filters" while one is set, to the catalogue without them', async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ filters })));
+    answerWines("casa-ferreira", aWinePage([aPublicWine()]));
+
+    await openCatalogue("casa-ferreira", "pt", { grape: "Baga" });
+
+    const clear = screen.getByRole("link", { name: "Limpar filtros" });
+    expect(clear.getAttribute("href")).toBe("/casa-ferreira");
+  });
+
+  it('say "No wines match these filters." when none does, with "Clear filters"', async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"], filters })));
+    answerWines("quinta-x", aWinePage([]));
+
+    await openCatalogue("quinta-x", "en", { producer: "Niepoort", region: "Dão" });
+
+    expect(screen.getByRole("heading", { name: "No wines match these filters." })).toBeDefined();
+    expect(screen.queryByText("No wines here yet")).toBeNull();
+    const clears = screen.getAllByRole("link", { name: "Clear filters" });
+    expect(clears.map((link) => link.getAttribute("href"))).toEqual([
+      "/quinta-x?lang=en",
+      "/quinta-x?lang=en",
+    ]);
+  });
+
+  it("aren't there when the seller has published no wines", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
+    answerWines("casa-ferreira", aWinePage([]));
+
+    await openCatalogue("casa-ferreira");
+
+    expect(screen.getByRole("heading", { name: "Ainda sem vinhos" })).toBeDefined();
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 });
 
