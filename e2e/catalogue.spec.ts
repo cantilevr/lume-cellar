@@ -97,6 +97,34 @@ test("more wines load as the buyer scrolls to the grid's end", async ({ page, se
   await expect(wines.last()).toContainText("Produtor 25");
 });
 
+test("back from a wine shows the wines loaded before, where the buyer was; any other arrival, the first 24", async ({
+  page,
+  seller,
+}) => {
+  await publishAPageAndOne(seller);
+  await page.goto(`/${seller.address}`);
+  const wines = page.getByRole("main").getByRole("listitem");
+  await wines.last().scrollIntoViewIfNeeded();
+  await expect(wines).toHaveCount(25);
+  await wines.last().scrollIntoViewIfNeeded();
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrollY).toBeGreaterThan(0);
+
+  await wines.last().getByRole("link").click();
+  await expect(page.getByRole("link", { name: "Todos os vinhos" })).toBeVisible();
+  await page.goBack();
+
+  await expect(wines).toHaveCount(25);
+  await expect(wines.last()).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+
+  await wines.last().getByRole("link").click();
+  await page.getByRole("link", { name: "Todos os vinhos" }).click();
+  await expect(page).toHaveURL(`/${seller.address}`);
+  await expect(wines).toHaveCount(24);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test("a cursor the API refuses redirects to the first page, keeping the filters", async ({
   page,
   seller,
