@@ -2,7 +2,9 @@ import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { promisify } from "node:util";
 import type {
+  AccountResponse,
   AddWineRequest,
+  ChangeAccountDetailsRequest,
   ClaimAddressRequest,
   SignInRequest,
   VersionRequest,
@@ -14,7 +16,10 @@ import { adminKey, apiUrl } from "./services";
 
 const run = promisify(execFile);
 
-/** A seller with Cellar on and an address of their own, and what their owner does in Console. */
+/**
+ * A seller with Cellar on, an address of their own and WhatsApp, the catalogue's main state, and
+ * what their owner does in Console.
+ */
 export type Seller = {
   name: string;
   address: string;
@@ -32,17 +37,27 @@ export const test = base.extend<{ seller: Seller }>({
     const accountId = await inviteOwner(email, name);
     const api = await signIn(email);
     const address = `e2e-${randomUUID().slice(0, 8)}`;
-    await send(api, "put", `/accounts/${accountId}/address`, {
-      address,
-    } satisfies ClaimAddressRequest);
+    const { version } = await send<AccountResponse>(
+      api,
+      "put",
+      `/accounts/${accountId}/address`,
+      200,
+      {
+        address,
+      } satisfies ClaimAddressRequest,
+    );
+    await send(api, "patch", `/accounts/${accountId}`, 200, {
+      version,
+      whatsapp: "+351912345678",
+    } satisfies ChangeAccountDetailsRequest);
 
     await use({
       name,
       address,
       addWine: (wine) =>
-        send<WineResponse>(api, "post", `/accounts/${accountId}/cellar/wines`, aWine(wine)),
+        send<WineResponse>(api, "post", `/accounts/${accountId}/cellar/wines`, 201, aWine(wine)),
       publishWine: ({ id, version }) =>
-        send<WineResponse>(api, "put", `/accounts/${accountId}/cellar/wines/${id}/published`, {
+        send<WineResponse>(api, "put", `/accounts/${accountId}/cellar/wines/${id}/published`, 200, {
           version,
         } satisfies VersionRequest),
     });
@@ -52,7 +67,7 @@ export const test = base.extend<{ seller: Seller }>({
 });
 
 /** A wine complete enough to publish; a test names only what it checks. */
-export function aWine(wine: Partial<AddWineRequest> = {}): AddWineRequest {
+function aWine(wine: Partial<AddWineRequest> = {}): AddWineRequest {
   return {
     producer: "Niepoort",
     name: { pt: "Redoma" },
@@ -90,9 +105,10 @@ async function inviteOwner(email: string, accountName: string): Promise<string> 
 
 /** Signs the owner in with the link the invitation emailed, and calls the API as them. */
 async function signIn(email: string): Promise<APIRequestContext> {
+  const token = await signInTokenFor(email);
   const anonymous = await request.newContext({ baseURL: apiUrl });
   const response = await anonymous.post("/identity/sessions", {
-    data: { token: await signInTokenFor(email) } satisfies SignInRequest,
+    data: { token } satisfies SignInRequest,
   });
   expect(response.status()).toBe(204);
   const session = /lume_session=([^;]+)/.exec(response.headers()["set-cookie"] ?? "")?.[1];
@@ -106,14 +122,17 @@ async function signIn(email: string): Promise<APIRequestContext> {
 
 async function send<T>(
   api: APIRequestContext,
-  method: "post" | "put",
+  method: "post" | "put" | "patch",
   path: string,
+  status: number,
   data: unknown,
 ): Promise<T> {
   const response = await api[method](path, {
     headers: { "Idempotency-Key": randomUUID() },
     data,
   });
-  expect(response.ok(), `${method.toUpperCase()} ${path}: ${await response.text()}`).toBe(true);
+  expect(response.status(), `${method.toUpperCase()} ${path}: ${await response.text()}`).toBe(
+    status,
+  );
   return (await response.json()) as T;
 }

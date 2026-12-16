@@ -26,6 +26,7 @@ test("a seller's catalogue has no axe violations", async ({ page, seller }) => {
   await seller.publishWine(await seller.addWine());
   await page.goto(`/${seller.address}`);
   await expect(page).toHaveTitle(`${seller.name} · Vinhos`);
+  await expect(page.getByRole("link", { name: "Contactar por WhatsApp" })).toBeVisible();
 
   const { violations } = await new AxeBuilder({ page }).analyze();
 

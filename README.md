@@ -16,7 +16,7 @@ Cellar document); this repo holds its code and its own docs, under `docs/`.
 | `pnpm build`, `pnpm start` | The production build, Next.js's `standalone` output, and its server |
 | `pnpm lint`, `pnpm typecheck`, `pnpm format:check` | The checks |
 | `pnpm test` | Vitest |
-| `pnpm e2e:up`, `pnpm e2e:down` | The API's latest image, with its database, email and files, in Docker, for the end-to-end tests |
+| `pnpm e2e:up`, `pnpm e2e:down` | The API's latest image, with its database and email, in Docker, for the end-to-end tests |
 | `pnpm e2e` | Playwright, against the production build and the API (run `pnpm build` and `pnpm e2e:up` first) |
 
 `pnpm e2e:up` pulls the API's image from GHCR with a `read:packages` token in `PACKAGES_READ_TOKEN`,

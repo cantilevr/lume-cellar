@@ -1,4 +1,4 @@
-name: lume-e2e
+name: lume-cellar-e2e
 
 services:
   postgres:
@@ -17,63 +17,16 @@ services:
     ports:
       - "8025:8025"
 
-  files-tls:
-    image: eclipse-temurin:25-jre
-    volumes:
-      - tls:/tls
-      - ./files-tls.sh:/files-tls.sh:ro
-    entrypoint: ["sh", "/files-tls.sh"]
-
-  files:
-    image: rustfs/rustfs:1.0.7
-    depends_on:
-      files-tls:
-        condition: service_completed_successfully
-    environment:
-      RUSTFS_ACCESS_KEY: lume-e2e
-      RUSTFS_SECRET_KEY: lume-e2e-secret
-      RUSTFS_TLS_PATH: /tls
-    volumes:
-      - tls:/tls:ro
-    ports:
-      - "8080:8080"
-      - "9000:9000"
-    healthcheck:
-      test: ["CMD", "curl", "-sfk", "https://localhost:9000/health"]
-      interval: 1s
-      retries: 60
-
-  files-setup:
-    image: amazon/aws-cli:2.43.2
-    network_mode: service:files
-    depends_on:
-      files:
-        condition: service_healthy
-    environment:
-      AWS_ACCESS_KEY_ID: lume-e2e
-      AWS_SECRET_ACCESS_KEY: lume-e2e-secret
-      AWS_REGION: us-east-1
-      AWS_ENDPOINT_URL: https://localhost:9000
-      AWS_CA_BUNDLE: /tls/rustfs_cert.pem
-    volumes:
-      - tls:/tls:ro
-      - ./files-setup.sh:/files-setup.sh:ro
-    entrypoint: ["sh", "/files-setup.sh"]
-
   api:
     image: ghcr.io/cantilevr/lume-api:${LUME_API_VERSION:?run e2e/api-version.sh to set LUME_API_VERSION}
-    network_mode: service:files
     depends_on:
       postgres:
         condition: service_healthy
       mailpit:
         condition: service_started
-      files-setup:
-        condition: service_completed_successfully
-    volumes:
-      - tls:/tls:ro
+    ports:
+      - "8080:8080"
     environment:
-      JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/tls/truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/lume
       SPRING_DATASOURCE_USERNAME: lume_app
       SPRING_DATASOURCE_PASSWORD: lume_app
@@ -84,13 +37,15 @@ services:
       LUME_EMAIL_FROM: lume <no-reply@lume.test>
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: "1025"
+      # No Console here: the sign-in link is only read for its token, and no browser calls the API.
       LUME_WEB_SIGNINURL: https://console.lume.test/sign-in
       LUME_WEB_ALLOWEDORIGIN: https://console.lume.test
+      # No test reads or writes a file: the API needs the settings to start, not the storage.
       LUME_FILES_BUCKET: lume-files
-      LUME_FILES_ENDPOINT: https://localhost:9000
+      LUME_FILES_ENDPOINT: https://files.lume.test
       LUME_FILES_ACCESSKEYID: lume-e2e
       LUME_FILES_SECRETACCESSKEY: lume-e2e-secret
-      LUME_FILES_PUBLICBASEURL: https://localhost:9000/lume-files
+      LUME_FILES_PUBLICBASEURL: https://files.lume.test/lume-files
     healthcheck:
       test:
         - CMD
@@ -99,6 +54,3 @@ services:
         - exec 3<>/dev/tcp/localhost/8081 && printf 'GET /actuator/health/readiness HTTP/1.0\r\n\r\n' >&3 && grep -q '"UP"' <&3
       interval: 2s
       retries: 90
-
-volumes:
-  tls:

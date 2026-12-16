@@ -68,7 +68,7 @@ check of the ruleset once it exists; a patch on every merge into the integration
 - `check.yml`'s `check` job runs the format check, lint, the type check, Vitest and the build;
   its `e2e` job builds the app and runs Playwright against it, on an arm64 runner
   (`ubuntu-24.04-arm`), as Console's, for the API's arm64 image: it logs in to GHCR, starts the API
-  with `pnpm e2e:up` (see `patterns/testing.md`), and prints its containers' logs when a test fails.
+  with `pnpm e2e:up` (see `patterns/testing.md`), and prints its containers' logs when a step fails.
   Both jobs install the `@cantilevr` packages from GitHub Packages with `PACKAGES_READ_TOKEN`, a
   repository secret holding a `read:packages` token, which also pulls the API's image.
 - `commitlint.yml` checks every commit and the pull request's title.
