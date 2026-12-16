@@ -25,7 +25,9 @@ name again as the page's title, and "Contact on WhatsApp"), `WineFilters`, a `Ca
   "Clear filters" sits beside the selects, a link to the catalogue without filters. A value that
   isn't one of the seller's shows in its select, selected, and shows no wines, with "Clear filters".
   A seller with no published wines (none has a producer, which publishing requires) has no filters,
-  and says "No wines here yet" whatever the address's filters.
+  and says "No wines here yet" whatever the address's filters. So does a page with no filter set
+  whose wines' call answers none, as when the last wine is unpublished between the seller's call and
+  the wines'.
 - **Infinite scroll:** the page comes with the first 24 wines. `MoreWines`, a client component under
   the grid, watches its own place with an `IntersectionObserver`; 600px before it shows, it calls
   `moreWines`, which reads the next 24 from the API on the server, and appends them, until the API

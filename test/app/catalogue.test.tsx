@@ -380,6 +380,16 @@ describe("the filters", () => {
     expect(screen.queryByText("Nenhum vinho corresponde a estes filtros.")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
+
+  it('say "No wines here yet", without filters, when the last wine is unpublished between the calls', async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
+    answerWines("casa-ferreira", aWinePage([]));
+
+    await openCatalogue("casa-ferreira");
+
+    expect(screen.getByRole("heading", { name: "Ainda sem vinhos" })).toBeDefined();
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
 });
 
 describe("the title", () => {
