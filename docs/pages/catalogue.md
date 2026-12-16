@@ -47,11 +47,17 @@ of `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
   refusal or no answer is thrown, so it's logged and in Sentry as a page's failure is, and
   `MoreWines` shows "Couldn't load more wines.", as it does when the call itself fails; "Try again"
   calls again with the same cursor.
-- **Back from a wine** returns to the same place. After each load, `MoreWines` keeps in
-  `sessionStorage`, under `lume.catalogue:{address}:{language}:{the filters' query string}`,
-  `{ wines, next, scrollY }`: the wines it appended, the cursor and where the page was. Coming back
-  through the browser's back, it renders them after the first 24 and scrolls there; any other arrival
-  ignores it and starts again.
+- **Back from a wine** returns to the same place. As the buyer leaves the catalogue (when
+  `MoreWines` unmounts, as on the client-side navigation to a wine, while the page is still in the
+  document), `MoreWines` keeps in `sessionStorage`, under
+  `lume.catalogue:{address}:{language}:{the filters' query string}`, `{ wines, next, scrollY, entry }`:
+  the wines it appended, the cursor, where the page was, and the key of the history entry it was on,
+  from the Navigation API (`navigation.currentEntry.key`). A back, or a forward, to that entry has
+  the same key, and any other arrival a new one: on mount, before the first paint, `MoreWines` takes
+  the place out of storage when its entry is the current one, renders its wines after the first 24,
+  scrolls there, and loads on from its cursor; otherwise it starts again from the first 24. Taken
+  out, a place is used once, so a reload starts again. In a browser without the Navigation API,
+  nothing is kept and every arrival starts again.
 - **Without JavaScript,** and for search engines, `MoreWines` is a link, in `noscript`, to the same
   address with `?after=` the cursor, keeping the filters and `?lang=`: the next 24 on a page of their
   own, the whole catalogue with the same title, which says `noindex, follow` (see `search.md`), and

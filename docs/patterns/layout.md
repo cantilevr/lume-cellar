@@ -28,7 +28,7 @@ src/
     not-found.tsx             any other address
   features/                   what a buyer does, one folder each
     shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer; the `wa.me` link, `whatsAppLink`, for the catalogue, a wine and the cart
-    catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts; the Server Action moreWines, in more-wines.ts
+    catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts; the Server Action moreWines, in more-wines.ts; the place kept for a back, in components/place.ts
     wine/                     a wine's page and its not-found; "Ask on WhatsApp"'s link, in ask.ts
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
