@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { currentEntry, keepPlace, type Place, storageKey, takePlace } from "./place";
 import { WineCard } from "./wine-card";
 import { cataloguePath, winePath } from "@/features/catalogue/model/address";
 import type { Filters } from "@/features/catalogue/model/filters";
@@ -42,12 +43,48 @@ type Props = {
  * it appends, 24 at a time, one call at a time, as the grid's end comes near, until there are no
  * more. A spinner shows once a call takes 300 ms; a failure says so, with "Try again", and keeps the
  * wines loaded. Without JavaScript, the grid's end is a link to the next 24 on a page of their own.
+ * As the buyer leaves, it keeps its place, which a back to the same history entry restores.
  */
 function MoreWines({ children, address, filters, language, lang, next, load, words }: Props) {
   const [wines, setWines] = useState<Wine[]>([]);
   const [cursor, setCursor] = useState(next);
   const [status, setStatus] = useState<"ready" | "waiting" | "loading" | "failed">("ready");
   const [near, setNear] = useState(false);
+  const key = storageKey(address, filters, language);
+  // What the grid holds now, for the place kept as the buyer leaves.
+  const latest = useRef({ wines, next: cursor });
+  // A place restored and not yet scrolled to, until its wines are in.
+  const restoring = useRef<Place | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    latest.current = { wines, next: cursor };
+  }, [wines, cursor]);
+
+  // Back to the entry the buyer left: the wines loaded then, before the first paint.
+  useLayoutEffect(() => {
+    const entry = currentEntry();
+    if (!entry) return;
+    const place = takePlace(key, entry);
+    if (place) {
+      setWines(place.wines);
+      setCursor(place.next);
+      latest.current = { wines: place.wines, next: place.next };
+      restoring.current = place;
+    }
+    // Leaving, as to a wine: the old page is still in the document, so `scrollY` is the buyer's.
+    return () =>
+      keepPlace(key, entry, {
+        ...latest.current,
+        scrollY: restoring.current?.scrollY ?? window.scrollY,
+      });
+  }, [key]);
+
+  useLayoutEffect(() => {
+    const place = restoring.current;
+    if (place?.wines !== wines) return;
+    window.scrollTo(0, place.scrollY);
+    restoring.current = undefined;
+  }, [wines]);
 
   async function loadMore(after: string) {
     setStatus("waiting");
