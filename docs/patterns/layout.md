@@ -95,6 +95,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | In `ui/` | For |
 |---|---|
 | `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors |
+| `LanguageSwitch` | The page's languages as plain links in a `<nav>`, `rel="nofollow"`, the page's own marked with `aria-current`, `--control-height` high: the header's `PT` and `EN` (see `language.md`) |
 | `ShopPage` | A seller's page: the header, the page's own content in the column, and the footer at the bottom |
 | `SellerMark` | The seller's logo, through `next/image`, or their initials without one, as Console's `initialsOf` makes them; drawn on the server, so it shows without JavaScript, which shadcn's `Avatar` needs |
 | `PageIntro` | A page's title, with an action beside it, or under it on phones: the catalogue's `SellerIntro` |

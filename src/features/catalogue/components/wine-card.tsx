@@ -4,8 +4,8 @@ import { titleOf, type Wine } from "@/features/catalogue/model/wine";
 import { ProductCard } from "@/ui/product-card";
 
 type Props = {
-  /** The seller's address, which the wine's page is under. */
-  address: string;
+  /** The wine's page, in the page's language. */
+  href: string;
   wine: Wine;
   /** Load the photo at once: a card on the first screens. */
   eager: boolean;
@@ -15,10 +15,10 @@ type Props = {
  * A wine in the catalogue, opening its page: its photo, producer, name and vintage, and region; no
  * price.
  */
-function WineCard({ address, wine, eager }: Props) {
+function WineCard({ href, wine, eager }: Props) {
   return (
     <ProductCard
-      href={`/${address}/${wine.id}`}
+      href={href}
       photoUrl={wine.photoUrl}
       eager={eager}
       overline={wine.producer}

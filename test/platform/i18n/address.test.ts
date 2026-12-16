@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addressOf, languageInUrl } from "@/platform/i18n/address";
+import { addressOf, choiceUrl, languageInUrl } from "@/platform/i18n/address";
 
 describe("languageInUrl", () => {
   it("reads ?lang=, and gives the address without it, keeping the rest of the query", () => {
@@ -20,6 +20,19 @@ describe("languageInUrl", () => {
     expect(languageInUrl("/quinta-x?lang=fr").language).toBeUndefined();
     expect(languageInUrl("/quinta-x?grape=Baga").language).toBeUndefined();
     expect(languageInUrl("/quinta-x")).toEqual({ without: "/quinta-x" });
+  });
+});
+
+describe("choiceUrl", () => {
+  it("is the same address with ?lang= and choose=1, keeping the rest of the query", () => {
+    expect(choiceUrl("/quinta-x?grape=Baga", "en")).toBe("/quinta-x?grape=Baga&lang=en&choose=1");
+    expect(choiceUrl("/quinta-x/0190a4c2", "pt")).toBe("/quinta-x/0190a4c2?lang=pt&choose=1");
+  });
+
+  it("replaces the ?lang= the address had", () => {
+    expect(choiceUrl("/quinta-x?lang=en&grape=Baga", "pt")).toBe(
+      "/quinta-x?lang=pt&grape=Baga&choose=1",
+    );
   });
 });
 

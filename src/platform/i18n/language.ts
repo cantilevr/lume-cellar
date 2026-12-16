@@ -6,6 +6,18 @@ const languageHeader = "x-lume-language";
 /** The cookie that keeps the language a buyer chose with the switch. */
 const languageCookie = "lume_lang";
 
+/**
+ * The `lume_lang` cookie's attributes: kept 180 days, read only by the server, sent only over HTTPS,
+ * and on a link from another site, as a buyer arriving from WhatsApp follows.
+ */
+const languageCookieOptions = {
+  path: "/",
+  maxAge: 180 * 24 * 60 * 60,
+  httpOnly: true,
+  secure: true,
+  sameSite: "lax",
+} as const;
+
 const htmlLangs: Record<Language, string> = { pt: "pt-PT", en: "en-GB" };
 
 type Asked = {
@@ -64,6 +76,7 @@ export {
   languageAccepted,
   languageAsked,
   languageCookie,
+  languageCookieOptions,
   languageHeader,
   languageNamed,
 };

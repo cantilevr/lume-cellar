@@ -31,6 +31,51 @@ test.describe("a seller with Portuguese and English", () => {
   });
 });
 
+test.describe("the language switch", () => {
+  test.use({ locale: "pt-PT" });
+
+  test("switches a seller with two languages to English, and keeps it", async ({
+    page,
+    context,
+    seller,
+  }) => {
+    await seller.changeLanguages(["pt", "en"]);
+    const wine = await seller.addWine({ name: { pt: "Tinto", en: "Red" } });
+    await seller.publishWine(wine);
+    await page.goto(`/${seller.address}`);
+
+    await page
+      .getByRole("navigation", { name: "Idioma" })
+      .getByRole("link", { name: "EN" })
+      .click();
+
+    await expect(page).toHaveURL(`/${seller.address}?lang=en`);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(
+      page.getByRole("navigation", { name: "Language" }).getByRole("link", { name: "EN" }),
+    ).toHaveAttribute("aria-current", "true");
+    const [cookie] = (await context.cookies()).filter(({ name }) => name === "lume_lang");
+    expect(cookie).toMatchObject({ value: "en", httpOnly: true, secure: true, sameSite: "Lax" });
+    const days = ((cookie?.expires ?? 0) - Date.now() / 1000) / 86_400;
+    expect(days).toBeGreaterThan(179);
+    expect(days).toBeLessThanOrEqual(180);
+
+    await page.getByRole("link", { name: /Red/ }).click();
+    await expect(page).toHaveURL(`/${seller.address}/${wine.id}?lang=en`);
+    await expect(page.getByRole("link", { name: "All wines" })).toBeVisible();
+
+    await page.goto(`/${seller.address}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  });
+
+  test("isn't there for a seller with one language", async ({ page, seller }) => {
+    await page.goto(`/${seller.address}`);
+
+    await expect(page.getByRole("banner")).toContainText(seller.name);
+    await expect(page.getByRole("navigation", { name: "Idioma" })).toHaveCount(0);
+  });
+});
+
 test.describe("a seller with Portuguese alone", () => {
   test.use({ locale: "en-GB" });
 

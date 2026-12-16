@@ -152,6 +152,26 @@ describe("the wines", () => {
     );
   });
 
+  it("opens each wine in English, with ?lang=en, on an English page of a Portuguese seller", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"] })));
+    answerWines("quinta-x", aWinePage([aPublicWine({ id: "a", name: "Redoma" })]));
+
+    await openCatalogue("quinta-x", "en");
+
+    expect(screen.getByRole("link", { name: /Redoma/ }).getAttribute("href")).toBe(
+      "/quinta-x/a?lang=en",
+    );
+  });
+
+  it("opens each wine without ?lang= on a page in the seller's main language", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["en", "pt"] })));
+    answerWines("quinta-x", aWinePage([aPublicWine({ id: "a", name: "Redoma" })]));
+
+    await openCatalogue("quinta-x", "en");
+
+    expect(screen.getByRole("link", { name: /Redoma/ }).getAttribute("href")).toBe("/quinta-x/a");
+  });
+
   it("shows a photo resized for the card, and a bottle without one", async () => {
     const photoUrl = "https://files.lumeserve.com/accounts/1/wines/a/photo.jpg";
     api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));

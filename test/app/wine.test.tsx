@@ -152,6 +152,17 @@ describe("a wine", () => {
     expect(sheet.getAttribute("target")).toBe("_blank");
   });
 
+  it("links back to the catalogue with ?lang= when the page isn't in the seller's main language", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })));
+    api.use(answer(winePath, crasto));
+
+    await openWine("casa-ferreira", "en");
+
+    expect(screen.getByRole("link", { name: "All wines" }).getAttribute("href")).toBe(
+      "/casa-ferreira?lang=en",
+    );
+  });
+
   it("shows its photo resized for the page, loaded first", async () => {
     api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
 
@@ -264,9 +275,21 @@ describe("a wine not found", () => {
   }
 });
 
+describe("a wine not found, on a page in the seller's other language", () => {
+  it("links to the catalogue with ?lang=", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })));
+
+    await openNotFound("en");
+
+    expect(screen.getByRole("link", { name: "See the catalogue" }).getAttribute("href")).toBe(
+      "/casa-ferreira?lang=en",
+    );
+  });
+});
+
 /** Renders a wine's not-found page as the request that threw it would, asked in Portuguese. */
-async function openNotFound() {
-  requestFor("casa-ferreira");
+async function openNotFound(language: Language = "pt") {
+  requestFor("casa-ferreira", language);
   await renderPage(() => WineNotFound());
 }
 

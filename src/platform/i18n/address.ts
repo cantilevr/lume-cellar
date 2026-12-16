@@ -44,4 +44,18 @@ function languageInUrl(pathAndQuery: string): { language?: Language; without: st
   return { language, without: `${pathAndQuery.slice(0, start)}${rest ? `?${rest}` : ""}` };
 }
 
-export { addressHeader, addressOf, languageInUrl, urlHeader };
+/**
+ * The language switch's link to a path and query in a language: the same address, with `?lang=`
+ * and `choose=1`, which the proxy turns into the `lume_lang` cookie. `/quinta-x?grape=Baga` in
+ * English is `/quinta-x?grape=Baga&lang=en&choose=1`.
+ */
+function choiceUrl(pathAndQuery: string, language: Language) {
+  const start = pathAndQuery.indexOf("?");
+  const path = start === -1 ? pathAndQuery : pathAndQuery.slice(0, start);
+  const query = new URLSearchParams(start === -1 ? "" : pathAndQuery.slice(start));
+  query.set("lang", language);
+  query.set("choose", "1");
+  return `${path}?${query.toString()}`;
+}
+
+export { addressHeader, addressOf, choiceUrl, languageInUrl, urlHeader };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
-import { getSeller } from "@/features/shop";
+import { getSeller, sellerPath } from "@/features/shop";
 import { askLink, fullNameOf, getWine, WinePage } from "@/features/wine";
 
 /** The wine's title, once the seller is known, as the page reads them: both shared with it. */
@@ -27,5 +27,11 @@ export default async function WineRoute({ params }: PageProps<"/[address]/[wineI
   if (!seller) notFound();
   const wine = await getWine(address, wineId, language);
   if (!wine) notFound();
-  return <WinePage wine={wine} catalogueHref={`/${address}`} askLink={askLink(seller, wine)} />;
+  return (
+    <WinePage
+      wine={wine}
+      catalogueHref={sellerPath(seller, language, `/${address}`)}
+      askLink={askLink(seller, wine)}
+    />
+  );
 }

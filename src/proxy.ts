@@ -1,6 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { addressHeader, addressOf, urlHeader } from "@/platform/i18n/address";
-import { languageAsked, languageCookie, languageHeader } from "@/platform/i18n/language";
+import {
+  languageAsked,
+  languageCookie,
+  languageCookieOptions,
+  languageHeader,
+  languageNamed,
+} from "@/platform/i18n/language";
 import { logRequest, requestIdHeader, requestIdOf } from "@/platform/observability/request";
 import { sentryOrigin } from "@/platform/observability/sentry-settings";
 import { contentSecurityPolicy, newNonce } from "@/platform/security/content-security-policy";
@@ -13,6 +19,7 @@ export function proxy(request: NextRequest) {
     acceptLanguage: request.headers.get("accept-language"),
   });
   logRequest(id, request, language);
+  if (request.nextUrl.searchParams.get("choose") === "1") return chosen(request);
   const address = addressOf(request.nextUrl.pathname);
   if (typeof address === "object" && address.typed !== address.normal) {
     return normalized(request, address);
@@ -34,6 +41,20 @@ export function proxy(request: NextRequest) {
       ? NextResponse.rewrite(new URL("/", request.url), { request: { headers } })
       : NextResponse.next({ request: { headers } });
   response.headers.set("content-security-policy", policy);
+  return response;
+}
+
+/**
+ * The language switch's choice: the same address without `choose`, 307, setting `lume_lang` to the
+ * `?lang=` it came with. A `?lang=` that names neither language sets nothing, and is ignored as
+ * ever. The only way the cookie is set: a page can't set one while it renders.
+ */
+function chosen(request: NextRequest) {
+  const url = request.nextUrl.clone();
+  url.searchParams.delete("choose");
+  const response = NextResponse.redirect(url, 307);
+  const language = languageNamed(url.searchParams.get("lang"));
+  if (language) response.cookies.set(languageCookie, language, languageCookieOptions);
   return response;
 }
 

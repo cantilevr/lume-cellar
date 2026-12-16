@@ -218,3 +218,49 @@ describe("proxy's language", () => {
     );
   });
 });
+
+describe("proxy's language switch, choose=1", () => {
+  it("keeps ?lang= in lume_lang for 180 days, and redirects 307 to the address without choose", () => {
+    const response = proxy(
+      new NextRequest("http://localhost/quinta-x/0190a4c2?grape=Baga&lang=en&choose=1", {
+        headers: { cookie: "lume_lang=pt" },
+      }),
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "http://localhost/quinta-x/0190a4c2?grape=Baga&lang=en",
+    );
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toMatch(/^lume_lang=en; /);
+    for (const attribute of ["Path=/", "Max-Age=15552000", "HttpOnly", "Secure", "SameSite=lax"]) {
+      expect(cookie).toContain(attribute);
+    }
+  });
+
+  it("is still logged, in the language chosen", () => {
+    proxy(new NextRequest("http://localhost/quinta-x?lang=en&choose=1"));
+
+    expect(lines()).toEqual([expect.objectContaining({ path: "/quinta-x", language: "en" })]);
+  });
+
+  for (const [path, location] of [
+    ["/quinta-x?choose=1", "/quinta-x"],
+    ["/quinta-x?lang=fr&choose=1", "/quinta-x?lang=fr"],
+  ]) {
+    it(`sets no cookie for ${path}, which names no language, but still drops choose`, () => {
+      const response = proxy(new NextRequest(`http://localhost${path}`));
+
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe(`http://localhost${location}`);
+      expect(response.headers.get("set-cookie")).toBeNull();
+    });
+  }
+
+  it("lets a choose that isn't 1 through", () => {
+    const response = proxy(new NextRequest("http://localhost/quinta-x?lang=en&choose=0"));
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+});

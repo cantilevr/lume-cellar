@@ -81,6 +81,48 @@ describe("a seller's header", () => {
   });
 });
 
+describe("the language switch", () => {
+  it("shows PT and EN for a seller with two languages, the page's marked", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"] })));
+
+    await openSellerPage("quinta-x", "en");
+
+    const languages = within(screen.getByRole("banner")).getByRole("navigation", {
+      name: "Language",
+    });
+    const [pt, en] = within(languages).getAllByRole("link");
+    expect(pt?.textContent).toBe("PT");
+    expect(en?.textContent).toBe("EN");
+    expect(pt?.getAttribute("aria-current")).toBeNull();
+    expect(en?.getAttribute("aria-current")).toBe("true");
+    for (const link of [pt, en]) expect(link?.getAttribute("rel")).toBe("nofollow");
+  });
+
+  it("links each to the same address, with ?lang= and choose=1, keeping its query", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["en", "pt"] })));
+
+    await openSellerPage("quinta-x", "pt", "/quinta-x/0190a4c2?grape=Baga&lang=pt");
+
+    const languages = screen.getByRole("navigation", { name: "Idioma" });
+    expect(within(languages).getByRole("link", { name: "PT" }).getAttribute("href")).toBe(
+      "/quinta-x/0190a4c2?grape=Baga&lang=pt&choose=1",
+    );
+    expect(within(languages).getByRole("link", { name: "EN" }).getAttribute("href")).toBe(
+      "/quinta-x/0190a4c2?grape=Baga&lang=en&choose=1",
+    );
+  });
+
+  for (const languages of [["pt"], ["en"]] as const) {
+    it(`isn't there for a seller with ${languages[0]} alone`, async () => {
+      api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: [...languages] })));
+
+      await openSellerPage("quinta-x", "en");
+
+      expect(screen.queryByRole("navigation")).toBeNull();
+    });
+  }
+});
+
 describe("a seller's footer", () => {
   it("links lume's site and its privacy policy, and says alcohol isn't sold to minors", async () => {
     api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt"] })));
