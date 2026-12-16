@@ -27,7 +27,8 @@ not-found and error pages, are in the language asked.
   later.
 - **The switch,** in the header, shows only when the seller has two languages, and only on a seller's
   pages. It's two links, `PT` and `EN`, `rel="nofollow"`, the page's language marked with
-  `aria-current`, to the same address with `?lang=` and `choose=1`, keeping the rest of its query.
+  `aria-current`, to the same address with `?lang=` and `choose=1`, keeping the rest of its query:
+  the browser's address, which `LanguageChoice` reads (see `layout.md`).
   They're plain links, not Next.js's `Link`: a prefetch would follow one, and keep a language the
   buyer didn't choose, and a full load is what changes `<html lang>`. The proxy, seeing `choose=1`,
   sets `lume_lang` to that language for 6 months, and redirects, 307, to the address without

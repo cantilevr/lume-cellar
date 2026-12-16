@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addressOf, choiceUrl, languageInUrl } from "@/platform/i18n/address";
+import { addressOf, languageInUrl } from "@/platform/i18n/address";
+import { choiceUrl } from "@/platform/i18n/language";
 
 describe("languageInUrl", () => {
   it("reads ?lang=, and gives the address without it, keeping the rest of the query", () => {

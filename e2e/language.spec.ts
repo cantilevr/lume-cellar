@@ -63,6 +63,10 @@ test.describe("the language switch", () => {
     await page.getByRole("link", { name: /Red/ }).click();
     await expect(page).toHaveURL(`/${seller.address}/${wine.id}?lang=en`);
     await expect(page.getByRole("link", { name: "All wines" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "PT" })).toHaveAttribute(
+      "href",
+      `/${seller.address}/${wine.id}?lang=pt&choose=1`,
+    );
 
     await page.goto(`/${seller.address}`);
     await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");

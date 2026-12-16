@@ -70,15 +70,18 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   sets. With no seller, or no answer, it's the language asked.
 - **A layout reads no query and no path,** so the proxy passes the request's path and query too, as
   `x-lume-url`: the shop's layout reads `?lang=` from it, and redirects a language the seller hasn't
-  to the same address without it (see `language.md`).
+  to the same address without it (see `language.md`). The header's language switch doesn't: Next.js
+  keeps the layout as the buyer moves between a seller's pages, so the request it was drawn for may
+  be another page's; `LanguageChoice` reads the browser's address, with `usePathname` and
+  `useSearchParams`, which the server renders too, so it works without JavaScript.
 - A page, and a feature's component, are made of components, `ui/`'s, their feature's own and other
   features' exported ones, with no HTML elements and no `className` or `style`, as in Console (see
   `conventions.md`, Rules lint enforces); `ui/` takes every value from `lume-tokens`. The root
   layout's `<html>` and `<body>` come from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
   for what needs the browser: the error page, `SentryInit`, the cart's quantity stepper, `MoreWines`,
-  and `WineCard`, which `MoreWines` renders too, with the messages it needs passed by
-  `NextIntlClientProvider`.
+  `shop`'s `LanguageChoice`, the switch's links, and `WineCard`, which `MoreWines` renders too, with
+  the messages it needs passed by `NextIntlClientProvider`.
 - Each page works without JavaScript: links and forms, which JavaScript then makes quicker. The
   exceptions are the error page and the not-found pages a page's `notFound()` leads to, the
   catalogue's and the wine's: Next.js answers a failure, or a `notFound()` thrown while rendering, with

@@ -15,6 +15,15 @@ import { type Language, languageHeader } from "@/platform/i18n/language";
 
 const request = vi.hoisted(() => ({ headers: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => request.headers }));
+// The browser's address, which the language switch reads: the request's, as on a first load.
+vi.mock("next/navigation", async (importOriginal) => {
+  const browserUrl = () => new URL(request.headers.get(urlHeader) ?? "/", "http://localhost");
+  return {
+    ...(await importOriginal<typeof import("next/navigation")>()),
+    usePathname: () => browserUrl().pathname,
+    useSearchParams: () => browserUrl().searchParams,
+  };
+});
 // Outside a Server Component, next-intl's server entry refuses; on the server it's the identity.
 vi.mock("next-intl/server", () => ({ getRequestConfig: <Config,>(config: Config) => config }));
 
