@@ -5,6 +5,7 @@ import type {
   AccountResponse,
   AddWineRequest,
   ChangeAccountDetailsRequest,
+  ChangeLanguagesRequest,
   ClaimAddressRequest,
   SignInRequest,
   VersionRequest,
@@ -26,6 +27,8 @@ export type Seller = {
   addWine(wine?: Partial<AddWineRequest>): Promise<WineResponse>;
   publishWine(wine: WineResponse): Promise<WineResponse>;
   unpublishWine(wine: WineResponse): Promise<WineResponse>;
+  /** Sets the seller's languages, the main one first, as Settings does. */
+  changeLanguages(languages: ChangeLanguagesRequest["languages"]): Promise<void>;
 };
 
 /** Each test that asks for `seller` gets one of its own, seeded through the API. */
@@ -47,7 +50,7 @@ export const test = base.extend<{ seller: Seller }>({
         address,
       } satisfies ClaimAddressRequest,
     );
-    await send(api, "patch", `/accounts/${accountId}`, 200, {
+    let account = await send<AccountResponse>(api, "patch", `/accounts/${accountId}`, 200, {
       version,
       whatsapp: "+351912345678",
     } satisfies ChangeAccountDetailsRequest);
@@ -68,6 +71,12 @@ export const test = base.extend<{ seller: Seller }>({
           `/accounts/${accountId}/cellar/wines/${id}/published?version=${version}`,
           200,
         ),
+      changeLanguages: async (languages) => {
+        account = await send<AccountResponse>(api, "put", `/accounts/${accountId}/languages`, 200, {
+          version: account.version,
+          languages,
+        } satisfies ChangeLanguagesRequest);
+      },
     });
 
     await api.dispose();

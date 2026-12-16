@@ -30,7 +30,8 @@ its own through the API: `lume-cli`'s `lume invite` with the test admin key give
 account with Cellar on; their sign-in link, read from Mailpit, opens a session; and with it the
 fixture calls the API as Console does, claiming an address, `e2e-` and a random suffix, and giving
 the seller WhatsApp, the catalogue's main state, then adding, publishing and unpublishing the wines
-the test asks for. Its wines have no photo: the image optimiser fetches only from
+the test asks for, and changing the seller's languages, Portuguese alone until a test asks for
+others. Its wines have no photo: the image optimiser fetches only from
 `files.lumeserve.com`, which the tests don't reach.
 
 Test data is built with builders, as in Console: in the end-to-end tests, the fixture's `addWine`

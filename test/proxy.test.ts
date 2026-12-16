@@ -129,3 +129,48 @@ describe("proxy's address in another case", () => {
     });
   }
 });
+
+describe("proxy's language", () => {
+  it("passes the language asked to the page as x-lume-language: ?lang= over the cookie", () => {
+    const response = proxy(
+      new NextRequest("http://localhost/quinta-x?lang=en", {
+        headers: { cookie: "lume_lang=pt", "accept-language": "pt-PT" },
+      }),
+    );
+
+    expect(response.headers.get("x-middleware-request-x-lume-language")).toBe("en");
+  });
+
+  it("passes the cookie's without ?lang=, over Accept-Language, and logs it", () => {
+    const response = proxy(
+      new NextRequest("http://localhost/quinta-x", {
+        headers: { cookie: "lume_lang=en", "accept-language": "pt-PT" },
+      }),
+    );
+
+    expect(response.headers.get("x-middleware-request-x-lume-language")).toBe("en");
+    expect(lines()).toEqual([expect.objectContaining({ language: "en" })]);
+  });
+
+  it("passes Accept-Language's otherwise, over one the request carried", () => {
+    const response = proxy(
+      new NextRequest("http://localhost/", {
+        headers: { "accept-language": "en-GB", "x-lume-language": "pt" },
+      }),
+    );
+
+    expect(response.headers.get("x-middleware-request-x-lume-language")).toBe("en");
+  });
+
+  it("passes the path and its query to the page as x-lume-url, over one the request carried", () => {
+    const response = proxy(
+      new NextRequest("http://localhost/quinta-x/0190a4c2?grape=Baga&lang=en", {
+        headers: { "x-lume-url": "/forged" },
+      }),
+    );
+
+    expect(response.headers.get("x-middleware-request-x-lume-url")).toBe(
+      "/quinta-x/0190a4c2?grape=Baga&lang=en",
+    );
+  });
+});

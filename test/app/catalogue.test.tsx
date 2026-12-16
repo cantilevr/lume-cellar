@@ -7,6 +7,7 @@ import { aSeller } from "../builders/seller";
 import { aPublicWine, aWinePage } from "../builders/wine";
 import { renderPage, request, requestFor } from "./request";
 import CataloguePage, { generateMetadata } from "@/app/[address]/(shop)/page";
+import type { Language } from "@/platform/i18n/language";
 
 vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
 vi.mock("next-intl/server", async () => (await import("./request")).nextIntlServer);
@@ -22,8 +23,8 @@ afterEach(cleanup);
 const params = (address: string) => Promise.resolve({ address });
 
 /** Renders the catalogue as a request for it would, in the language i18n.ts picks. */
-async function openCatalogue(address: string, acceptLanguage = "pt-PT") {
-  requestFor(address, acceptLanguage);
+async function openCatalogue(address: string, language: Language = "pt") {
+  requestFor(address, language);
   await renderPage(() =>
     CataloguePage({ params: params(address), searchParams: Promise.resolve({}) }),
   );
@@ -92,6 +93,24 @@ describe("the wines", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].query.get("limit")).toBe("24");
     expect(calls[0].language).toBe("en");
+  });
+
+  it("asks in the language asked when the seller has it, and writes to the seller in their main one", async () => {
+    api.use(
+      answer(
+        "/cellar/sellers/casa-ferreira",
+        aSeller({ languages: ["pt", "en"], whatsapp: "+351 912 345 678" }),
+      ),
+    );
+    const calls = answerWines("casa-ferreira", aWinePage([]));
+
+    await openCatalogue("casa-ferreira", "en");
+
+    expect(calls[0].language).toBe("en");
+    const contact = screen.getByRole("link", { name: "Contact on WhatsApp" });
+    expect(new URL(contact.getAttribute("href") ?? "").searchParams.get("text")).toBe(
+      "Olá Casa Ferreira, vi os vossos vinhos no lume.",
+    );
   });
 
   it("shows each as a card, in the API's order: producer, name and vintage, region", async () => {

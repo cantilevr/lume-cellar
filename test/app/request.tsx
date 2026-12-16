@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { createTranslator, NextIntlClientProvider } from "next-intl";
-import { addressHeader } from "@/platform/i18n/address";
+import { addressHeader, urlHeader } from "@/platform/i18n/address";
+import { type Language, languageHeader } from "@/platform/i18n/language";
 
 /**
  * The request a page's test renders for, and what `next/headers` and next-intl's server entry
@@ -35,9 +36,17 @@ const nextIntlServer = {
   },
 };
 
-/** A request for a seller's page, at their address, in the language asked. */
-function requestFor(address: string, acceptLanguage = "pt-PT") {
-  request.headers = new Headers({ [addressHeader]: address, "accept-language": acceptLanguage });
+/**
+ * A request for a seller's page, at their address, in the language asked, with the headers the
+ * proxy passes: the address, the language asked and the path with its query, `/{address}` unless
+ * given.
+ */
+function requestFor(address: string, language: Language = "pt", url = `/${address}`) {
+  request.headers = new Headers({
+    [addressHeader]: address,
+    [languageHeader]: language,
+    [urlHeader]: url,
+  });
 }
 
 /** Renders a page as a request for it would: in the language i18n.ts picks, with its messages. */

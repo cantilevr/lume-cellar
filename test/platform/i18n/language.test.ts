@@ -1,7 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { htmlLangOf, languageAsked } from "@/platform/i18n/language";
+import { htmlLangOf, languageAccepted, languageAsked } from "@/platform/i18n/language";
 
 describe("languageAsked", () => {
+  it("is ?lang= first, over the cookie and Accept-Language", () => {
+    expect(languageAsked({ query: "en", cookie: "pt", acceptLanguage: "pt-PT" })).toBe("en");
+  });
+
+  it("is the cookie without ?lang=, over Accept-Language", () => {
+    expect(languageAsked({ query: null, cookie: "en", acceptLanguage: "pt-PT" })).toBe("en");
+  });
+
+  it("is Accept-Language's without ?lang= or the cookie", () => {
+    expect(languageAsked({ query: null, cookie: undefined, acceptLanguage: "en-GB" })).toBe("en");
+  });
+
+  it.each([["fr"], ["EN"], ["en-GB"], [""]])(
+    "ignores ?lang=%j and a cookie of %j, which name neither language",
+    (value) => {
+      expect(languageAsked({ query: value, cookie: value, acceptLanguage: "en-GB" })).toBe("en");
+    },
+  );
+});
+
+describe("languageAccepted", () => {
   it.each([
     ["en", "en"],
     ["pt", "pt"],
@@ -14,11 +35,11 @@ describe("languageAsked", () => {
     ["EN;Q=0.1, pt;q=0.5", "pt"],
     ["", "pt"],
   ])("picks %j as %s", (header, language) => {
-    expect(languageAsked(header)).toBe(language);
+    expect(languageAccepted(header)).toBe(language);
   });
 
   it("is Portuguese without the header", () => {
-    expect(languageAsked(null)).toBe("pt");
+    expect(languageAccepted(null)).toBe("pt");
   });
 });
 

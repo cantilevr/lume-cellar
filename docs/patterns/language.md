@@ -34,8 +34,10 @@ not-found and error pages, are in the language asked.
 - **Links inside a seller's pages carry `?lang=`** when the page isn't in the seller's main language,
   so a page reached from an English page is English too, for buyers without the cookie and for search
   engines.
-- **Pages vary by language,** so they answer `Vary: Accept-Language, Cookie`, and each language has
-  its own address for search engines (see `search.md`).
+- **Pages vary by language,** and each language has its own address for search engines (see
+  `search.md`). They're never stored, `Cache-Control: private, no-store` (see `rendering.md`), so no
+  cache can serve one language for another, and they send no `Vary` of their own: Next.js sets a
+  page's `Vary` to its own headers, over any the proxy sets.
 - **next-intl** holds lume-cellar's own words: `platform/i18n/messages/pt.json` and `en.json` for
   what no feature owns, such as "Page not found", and each feature's `messages/pt.json` and
   `en.json`, under the feature's name, `t("catalogue.filters")`. `app/i18n.ts`, next-intl's request
