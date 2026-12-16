@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import type {} from "next-intl";
 import { getRequestConfig } from "next-intl/server";
+import { catalogueMessages } from "@/features/catalogue";
 import { getSeller, mainLanguageOf, shopMessages } from "@/features/shop";
 import { addressHeader } from "@/platform/i18n/address";
 import { type Language, languageAsked } from "@/platform/i18n/language";
@@ -28,7 +29,11 @@ async function pageLanguage(requestHeaders: Headers): Promise<Language> {
 }
 
 function messagesIn(language: Language) {
-  return { ...messages[language], shop: shopMessages[language] };
+  return {
+    ...messages[language],
+    shop: shopMessages[language],
+    catalogue: catalogueMessages[language],
+  };
 }
 
 declare module "next-intl" {
