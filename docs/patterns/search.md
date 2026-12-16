@@ -15,8 +15,8 @@ shows a preview.
   of their own, and neither is a cursor, so a catalogue's later page names the first as canonical.
   The catalogue's and a wine's `generateMetadata` take them from `shop`'s `alternatesOf`, given the
   seller, the page's language and the page's path, never its query, with a wine's id as the API
-  answers it; the root layout's
-  `metadataBase`, `SITE_URL`, read on the server as it renders, makes them absolute.
+  answers it; the root layout's `metadataBase`, `SITE_URL`, read on the server as it renders, makes
+  them absolute.
 - **A catalogue's later pages,** `?after=`, reached by the link without JavaScript (see
   `pages/catalogue.md`), say `noindex, follow`: search engines follow them to the wines, and don't
   index a page that changes as wines are published.
