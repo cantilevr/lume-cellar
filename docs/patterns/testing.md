@@ -17,11 +17,18 @@ A page's test renders it as a request would: `next/headers` mocked with the requ
 doesn't answer. The timeout's test takes the client's settings from `platform/api/`, with its
 retries, under fake timers.
 
-Until the end-to-end tests run against the API's image, Playwright's API is `e2e/api-stub.ts`,
-given as `LUME_API_URL`: it answers one seller, `casa-ferreira`, and its three wines, whose
-catalogue the accessibility check opens, and every other seller 404 `cellar.seller.not_found`, so
-that address shows the catalogue's not-found page, which the not-found tests open. Its wines have no
-photo: the image optimiser would fetch it from `files.lumeserve.com`, which the tests don't reach.
+The end-to-end tests run against the API's image, as Console's do: `e2e/compose.yaml` runs the
+latest version `e2e/api-version.sh` finds in GHCR, with Postgres, Mailpit for its email and RustFS
+for its files, and Playwright gives it to the app as `LUME_API_URL`. An address no seller has claimed
+is a 404 `cellar.seller.not_found`, so `/quinta-x` shows the catalogue's not-found page, which the
+not-found tests open.
 
-Test data is built with builders, as in Console; the end-to-end tests seed the seller through the API
-with `lume-cli`'s admin client and Console's own calls, as Console's tests do.
+A test that needs a seller asks for the `seller` fixture, `e2e/support/seed.ts`, which seeds one of
+its own through the API: `lume-cli`'s `lume invite` with the test admin key gives an owner an
+account with Cellar on; their sign-in link, read from Mailpit, opens a session; and with it the
+fixture calls the API as Console does, claiming an address, `e2e-` and a random suffix, then adding
+and publishing the wines the test asks for. Its wines have no photo: the image optimiser fetches only
+from `files.lumeserve.com`, which the tests don't reach.
+
+Test data is built with builders, as in Console: `aWine` in the end-to-end tests, a wine complete
+enough to publish, the test naming only what it checks.

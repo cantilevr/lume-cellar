@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:up": "if [ -z \"${PACKAGES_READ_TOKEN:-}\" ] && [ -f .env.local ]; then set -a; . ./.env.local; set +a; fi; version=$(e2e/api-version.sh) && LUME_API_VERSION=$version docker compose -f e2e/compose.yaml up -d --wait",
+    "e2e:down": "LUME_API_VERSION=${LUME_API_VERSION:-unused} docker compose -f e2e/compose.yaml down -v"
   },
   "packageManager": "pnpm@12.23.0",
   "engines": {
@@ -35,6 +37,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@cantilevr/lume-cli": "2.0.2",
     "@eslint/js": "10.0.1",
     "@next/eslint-plugin-next": "16.5.1",
     "@playwright/test": "1.65.1",
