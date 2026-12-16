@@ -17,7 +17,8 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: "pnpm start",
+      // The sitemap index's data cache starts empty, so a run doesn't read a past run's sellers.
+      command: "rm -rf .next/standalone/.next/cache/fetch-cache && pnpm start",
       env: {
         PORT: String(port),
         LUME_API_URL: apiUrl,

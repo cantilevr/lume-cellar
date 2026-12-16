@@ -32,7 +32,7 @@ src/
     wine/                     a wine's page and its not-found; "Ask on WhatsApp"'s link, in ask.ts
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
-    api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes
+    api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes but the sitemap index's, which keeps its own for an hour
     i18n/                     the language's choice, the address's header, the formats (money, sizes, alcohol), platform's own messages
     observability/            the log lines, the request's id, Sentry's settings, SentryInit and the browser's Sentry, loaded by it
     security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
