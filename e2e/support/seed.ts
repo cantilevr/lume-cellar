@@ -107,12 +107,16 @@ async function inviteOwner(email: string, accountName: string): Promise<string> 
 async function signIn(email: string): Promise<APIRequestContext> {
   const token = await signInTokenFor(email);
   const anonymous = await request.newContext({ baseURL: apiUrl });
-  const response = await anonymous.post("/identity/sessions", {
-    data: { token } satisfies SignInRequest,
-  });
-  expect(response.status()).toBe(204);
-  const session = /lume_session=([^;]+)/.exec(response.headers()["set-cookie"] ?? "")?.[1];
-  await anonymous.dispose();
+  let session: string | undefined;
+  try {
+    const response = await anonymous.post("/identity/sessions", {
+      data: { token } satisfies SignInRequest,
+    });
+    expect(response.status()).toBe(204);
+    session = /lume_session=([^;]+)/.exec(response.headers()["set-cookie"] ?? "")?.[1];
+  } finally {
+    await anonymous.dispose();
+  }
   if (!session) throw new Error("signing in set no lume_session cookie");
   return request.newContext({
     baseURL: apiUrl,
