@@ -21,6 +21,7 @@ export default defineConfig({
       env: {
         PORT: String(port),
         LUME_API_URL: apiUrl,
+        SITE_URL: `http://localhost:${port}`,
         LUME_TEST_FAILURES: "1",
         SENTRY_DSN: `http://public@localhost:${sentryPort}/1`,
         SENTRY_ENVIRONMENT: "test",

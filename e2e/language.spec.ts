@@ -31,6 +31,41 @@ test.describe("a seller with Portuguese and English", () => {
   });
 });
 
+test.describe("the canonical address", () => {
+  test("is a two-language seller's ?lang= address, absolute, with both as alternates", async ({
+    page,
+    seller,
+  }) => {
+    await seller.changeLanguages(["pt", "en"]);
+    const plain = `http://localhost:3100/${seller.address}`;
+
+    await page.goto(`/${seller.address}?lang=en&grape=Baga`);
+
+    const head = page.locator("head");
+    await expect(head.locator('link[rel="canonical"]')).toHaveAttribute("href", `${plain}?lang=en`);
+    for (const [hreflang, href] of [
+      ["pt", `${plain}?lang=pt`],
+      ["en", `${plain}?lang=en`],
+      ["x-default", plain],
+    ])
+      await expect(head.locator(`link[rel="alternate"][hreflang="${hreflang}"]`)).toHaveAttribute(
+        "href",
+        href,
+      );
+  });
+
+  test("is a one-language seller's plain address, with no alternates", async ({ page, seller }) => {
+    await page.goto(`/${seller.address}`);
+
+    const head = page.locator("head");
+    await expect(head.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `http://localhost:3100/${seller.address}`,
+    );
+    await expect(head.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+  });
+});
+
 test.describe("the language switch", () => {
   test.use({ locale: "pt-PT" });
 

@@ -10,11 +10,13 @@ import {
   moreWines,
   withoutAfter,
 } from "@/features/catalogue";
-import { getSeller } from "@/features/shop";
+import { alternatesOf, getSeller } from "@/features/shop";
 
 /**
- * The title; and on a later page, `?after=`, `noindex, follow`: search engines follow it to the
- * wines, and don't index a page that changes as wines are published.
+ * The title; the canonical address and its alternates, the catalogue's own, without the filters or
+ * the cursor, so neither a filtered view nor a later page is indexed as a page of its own; and on a
+ * later page, `?after=`, `noindex, follow`: search engines follow it to the wines, and don't index
+ * a page that changes as wines are published.
  */
 export async function generateMetadata({
   params,
@@ -22,10 +24,15 @@ export async function generateMetadata({
 }: PageProps<"/[address]">): Promise<Metadata> {
   const { address } = await params;
   const later = afterFrom(await searchParams) !== undefined;
-  const [seller, t] = await Promise.all([getSeller(address), getTranslations("catalogue")]);
+  const [seller, t, language] = await Promise.all([
+    getSeller(address),
+    getTranslations("catalogue"),
+    getLocale(),
+  ]);
   if (!seller) return {};
   return {
     title: `${seller.name} · ${t("wines")}`,
+    alternates: alternatesOf(seller, language, `/${address}`),
     ...(later && { robots: { index: false, follow: true } }),
   };
 }
