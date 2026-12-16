@@ -9,7 +9,10 @@ const apiSettings = { baseUrl: process.env.LUME_API_URL, callTimeoutMs: 10_000 }
 
 configure(apiSettings);
 
-/** Every call's options: never cached, so what a seller changes in Console shows on the next load. */
+/**
+ * The options of every call but the sitemap index's: never cached, so what a seller changes in
+ * Console shows on the next load (see `patterns/search.md`, Sitemaps).
+ */
 const uncached: RequestInit = { cache: "no-store" };
 
 export { apiSettings, uncached };
