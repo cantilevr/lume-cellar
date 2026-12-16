@@ -11,12 +11,23 @@ const addressHeader = "x-lume-address";
 const urlHeader = "x-lume-url";
 
 /**
- * The address a path would be a seller's at: its first segment, when it's shaped as the API's
- * addresses are. None for `/`, `/_fail` or `/favicon.ico`, whose language then costs no call.
+ * The seller's address a path's first segment would be, when it's shaped as the API's addresses
+ * are: the segment as typed, and its normal form, decoded, trimmed and in lowercase, as the API keeps
+ * it: `/Casa%2DFerreira` is `casa-ferreira`. `undecodable` when the segment's encoding isn't valid,
+ * as `/%E0`'s; none for `/`, `/_fail` or `/favicon.ico`, whose language then costs no call.
  */
-function addressOf(pathname: string) {
-  const segment = pathname.split("/")[1] ?? "";
-  return schemas.claimAddressBodyAddressRegExp.test(segment) ? segment : undefined;
+function addressOf(
+  pathname: string,
+): { typed: string; normal: string } | "undecodable" | undefined {
+  const typed = pathname.split("/")[1] ?? "";
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(typed);
+  } catch {
+    return "undecodable";
+  }
+  if (!schemas.claimAddressBodyAddressRegExp.test(decoded)) return undefined;
+  return { typed, normal: decoded.trim().toLowerCase() };
 }
 
 /**

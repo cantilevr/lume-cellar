@@ -14,7 +14,9 @@ export function proxy(request: NextRequest) {
   });
   logRequest(id, request, language);
   const address = addressOf(request.nextUrl.pathname);
-  if (address && address !== address.toLowerCase()) return lowercased(request, address);
+  if (typeof address === "object" && address.typed !== address.normal) {
+    return normalized(request, address);
+  }
   const policy = contentSecurityPolicy(newNonce(), {
     development: process.env.NODE_ENV === "development",
     sentryOrigin: sentryOrigin(),
@@ -24,17 +26,21 @@ export function proxy(request: NextRequest) {
   headers.set(requestIdHeader, id);
   headers.set(languageHeader, language);
   headers.set(urlHeader, `${request.nextUrl.pathname}${request.nextUrl.search}`);
-  if (address) headers.set(addressHeader, address);
+  if (typeof address === "object") headers.set(addressHeader, address.normal);
   else headers.delete(addressHeader);
-  const response = NextResponse.next({ request: { headers } });
+  // Next.js answers its own 400 to a path it can't decode; `/` has no page, so it's "Page not found".
+  const response =
+    address === "undecodable"
+      ? NextResponse.rewrite(new URL("/", request.url), { request: { headers } })
+      : NextResponse.next({ request: { headers } });
   response.headers.set("content-security-policy", policy);
   return response;
 }
 
-/** The same page, with the address in lowercase, as the API keeps it: `/Quinta-X` is `/quinta-x`. */
-function lowercased(request: NextRequest, address: string) {
+/** The same page, at its address's normal form: `/Casa%2DFerreira/x` is `/casa-ferreira/x`. */
+function normalized(request: NextRequest, { typed, normal }: { typed: string; normal: string }) {
   const url = request.nextUrl.clone();
-  url.pathname = `/${address.toLowerCase()}${url.pathname.slice(address.length + 1)}`;
+  url.pathname = `/${normal}${url.pathname.slice(typed.length + 1)}`;
   return NextResponse.redirect(url, 308);
 }
 

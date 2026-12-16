@@ -4,7 +4,7 @@ How the code is laid out, and what a page is made of.
 
 ```
 src/
-  proxy.ts                    Next.js's middleware: the CSP's nonce, the request's id and log line, the address's case, choosing a language (see language.md)
+  proxy.ts                    Next.js's middleware: the CSP's nonce, the request's id and log line, the address's normal form, choosing a language (see language.md)
   instrumentation.ts          Sentry on the server; a failure's log line, and its event in Sentry
   app/                        the routes, each thin: it reads the address and renders a feature's component
     layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry's settings for SentryInit, the error page's words through NextIntlClientProvider
@@ -62,12 +62,12 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   address lands in `app/not-found.tsx`. A not-found page takes no params, so the wine's reads the
   seller's address, for "See the catalogue", from the proxy's `x-lume-address` header.
 - **`<html lang>`** is the root layout's, which can't read `[address]`. The proxy passes the address,
-  the path's first segment when it's shaped as an address (the API's own pattern, from the client),
-  and the language asked (see `language.md`) in the request's headers, `x-lume-address` and
-  `x-lume-language`, over any the request carried; `app/i18n.ts`, next-intl's request config, reads
-  them, loads the seller through the same call the shop's layout makes, shared by React's `cache`,
-  and picks the page's language, which the root layout sets. With no seller, or no answer, it's the
-  language asked.
+  the path's first segment when, decoded, it's shaped as an address (the API's own pattern, from the
+  client), in its normal form (see `search.md`), and the language asked (see `language.md`) in the
+  request's headers, `x-lume-address` and `x-lume-language`, over any the request carried;
+  `app/i18n.ts`, next-intl's request config, reads them, loads the seller through the same call the
+  shop's layout makes, shared by React's `cache`, and picks the page's language, which the root layout
+  sets. With no seller, or no answer, it's the language asked.
 - **A layout reads no query and no path,** so the proxy passes the request's path and query too, as
   `x-lume-url`: the shop's layout reads `?lang=` from it, and redirects a language the seller hasn't
   to the same address without it (see `language.md`).
