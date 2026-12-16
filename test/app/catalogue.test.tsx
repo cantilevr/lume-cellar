@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answer, api, apiUrl, refuse, useApi } from "../api";
 import { aSeller, noFilters } from "../builders/seller";
 import { aPublicWine, aWinePage } from "../builders/wine";
+import { nearScreen, watchIntersections } from "../intersection";
 import { renderPage, request, requestFor } from "./request";
 import CataloguePage, { generateMetadata } from "@/app/[address]/(shop)/page";
 import type { Language } from "@/platform/i18n/language";
@@ -13,6 +14,7 @@ vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
 vi.mock("next-intl/server", async () => (await import("./request")).nextIntlServer);
 
 useApi();
+watchIntersections();
 
 beforeEach(() => {
   request.headers = new Headers();
@@ -389,6 +391,107 @@ describe("the filters", () => {
 
     expect(screen.getByRole("heading", { name: "Ainda sem vinhos" })).toBeDefined();
     expect(screen.queryByRole("combobox")).toBeNull();
+  });
+});
+
+describe("more wines", () => {
+  const twoPages = (address: string) =>
+    http.get(`${apiUrl}/cellar/sellers/${address}/wines`, ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      return query.get("after") === "cursor-1"
+        ? HttpResponse.json(aWinePage([aPublicWine({ id: "wine-2", name: "Vinha Maria Teresa" })]))
+        : HttpResponse.json(
+            aWinePage([aPublicWine({ id: "wine-1", name: "Crasto Superior" })], "cursor-1"),
+          );
+    });
+
+  it("load as the buyer nears the grid's end, through moreWines, in the same grid", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })));
+    api.use(twoPages("casa-ferreira"));
+    await openCatalogue("casa-ferreira", "en");
+
+    await act(async () => nearScreen());
+
+    const cards = within(await screen.findByRole("list")).getAllByRole("link");
+    expect(cards.map((card) => card.getAttribute("href"))).toEqual([
+      "/casa-ferreira/wine-1?lang=en",
+      "/casa-ferreira/wine-2?lang=en",
+    ]);
+  });
+
+  it("on ?after=, are the 24 after the cursor, with the filters", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
+    const calls = answerWines("casa-ferreira", aWinePage([aPublicWine()]));
+
+    await openCatalogue("casa-ferreira", "pt", { after: "cursor-1", region: "Douro" });
+
+    expect(calls[0]?.query.get("after")).toBe("cursor-1");
+    expect(calls[0]?.query.get("region")).toBe("Douro");
+    expect(calls[0]?.query.get("limit")).toBe("24");
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("redirect a cursor the API refuses to the first page, 307, keeping the rest of the query", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })));
+    api.use(
+      refuse("/cellar/sellers/casa-ferreira/wines", 422, "request.invalid", [
+        { field: "after", code: "paging.cursor.invalid" },
+      ]),
+    );
+    requestFor("casa-ferreira", "en");
+
+    await expect(
+      CataloguePage({
+        params: params("casa-ferreira"),
+        searchParams: Promise.resolve({ region: "Douro", after: "damaged", lang: "en" }),
+      }),
+    ).rejects.toMatchObject({
+      digest: "NEXT_REDIRECT;replace;/casa-ferreira?region=Douro&lang=en;307;",
+    });
+  });
+
+  it("redirect a cursor past the last wine to the first page, as when wines were unpublished since", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
+    answerWines("casa-ferreira", aWinePage([]));
+    requestFor("casa-ferreira");
+
+    await expect(
+      CataloguePage({
+        params: params("casa-ferreira"),
+        searchParams: Promise.resolve({ grape: "Baga", after: "cursor-9" }),
+      }),
+    ).rejects.toMatchObject({ digest: "NEXT_REDIRECT;replace;/casa-ferreira?grape=Baga;307;" });
+  });
+
+  it("throw a refusal on another field, for the error page", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
+    api.use(
+      refuse("/cellar/sellers/casa-ferreira/wines", 422, "request.invalid", [
+        { field: "limit", code: "paging.limit.invalid" },
+      ]),
+    );
+    requestFor("casa-ferreira");
+
+    await expect(
+      CataloguePage({ params: params("casa-ferreira"), searchParams: Promise.resolve({}) }),
+    ).rejects.toMatchObject({ status: 422 });
+  });
+
+  it("on ?after=, say noindex, follow; the first page doesn't", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
+    requestFor("casa-ferreira");
+
+    const later = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({ after: "cursor-1" }),
+    });
+    const first = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(later.robots).toEqual({ index: false, follow: true });
+    expect(first.robots).toBeUndefined();
   });
 });
 

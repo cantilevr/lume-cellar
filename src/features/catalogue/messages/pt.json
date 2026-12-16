@@ -10,5 +10,9 @@
   "all": "Todos",
   "apply": "Aplicar",
   "clearFilters": "Limpar filtros",
-  "noMatch": "Nenhum vinho corresponde a estes filtros."
+  "noMatch": "Nenhum vinho corresponde a estes filtros.",
+  "moreWines": "Mais vinhos",
+  "loadingMore": "A carregar mais vinhos",
+  "loadMoreFailed": "Não foi possível carregar mais vinhos.",
+  "tryAgain": "Tentar de novo"
 }

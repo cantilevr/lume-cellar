@@ -30,10 +30,16 @@ function answer(path: string, body: JsonBodyType) {
   return http.get(`${apiUrl}${path}`, () => HttpResponse.json(body));
 }
 
-function refuse(path: string, status: number, code: string) {
+/** Refuses as the API does, with each field's refusal where given: `{ field: "after", code }`. */
+function refuse(
+  path: string,
+  status: number,
+  code: string,
+  errors: { field: string; code: string }[] = [],
+) {
   return http.get(`${apiUrl}${path}`, () =>
     HttpResponse.json(
-      { type: "about:blank", status, code },
+      { type: "about:blank", status, code, errors },
       { status, headers: { "Content-Type": "application/problem+json" } },
     ),
   );

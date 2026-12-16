@@ -10,5 +10,9 @@
   "all": "All",
   "apply": "Apply",
   "clearFilters": "Clear filters",
-  "noMatch": "No wines match these filters."
+  "noMatch": "No wines match these filters.",
+  "moreWines": "More wines",
+  "loadingMore": "Loading more wines",
+  "loadMoreFailed": "Couldn't load more wines.",
+  "tryAgain": "Try again"
 }
