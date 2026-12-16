@@ -116,10 +116,10 @@ describe("a wine", () => {
     expect(screen.getByText("Prices include VAT.")).toBeDefined();
   });
 
-  it("asks the API for the wine in the page's language, its address and id encoded", async () => {
+  it("asks the API for the wine in the page's language, its address encoded", async () => {
     const asked: { path: string; language: string | null }[] = [];
     api.use(
-      answer("/cellar/sellers/quinta-x", aSeller({ languages: ["en"] })),
+      answer("/cellar/sellers/..%2Fx", aSeller({ languages: ["en"] })),
       http.get(`${apiUrl}/cellar/sellers/:address/wines/:wineId`, ({ request }) => {
         asked.push({
           path: new URL(request.url).pathname,
@@ -129,14 +129,12 @@ describe("a wine", () => {
       }),
     );
 
-    requestFor("quinta-x");
+    requestFor("../x");
     await renderPage(() =>
-      WineRoute({ params: params("quinta-x", "a/../b?c"), searchParams: Promise.resolve({}) }),
+      WineRoute({ params: params("../x"), searchParams: Promise.resolve({}) }),
     );
 
-    expect(asked).toEqual([
-      { path: "/cellar/sellers/quinta-x/wines/a%2F..%2Fb%3Fc", language: "en" },
-    ]);
+    expect(asked).toEqual([{ path: `/cellar/sellers/..%2Fx/wines/${wineId}`, language: "en" }]);
   });
 
   it("links back to the catalogue, and opens the technical sheet in a new tab", async () => {

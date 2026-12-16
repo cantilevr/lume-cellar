@@ -54,8 +54,10 @@ sequenceDiagram
 - **The API's timeout,** for the server's calls, is 10 seconds: a buyer waiting longer has gone.
 - **Photos** go through Next.js's image optimiser, `next/image`, since a seller's photo can be 5 MB
   and buyers are on phones. It fetches the original from `files.lumeserve.com` (its `remotePatterns`),
-  and answers each size the page asks for, as WebP only (`images.formats: ['image/webp']`): a
-  card's at most 480px wide, a wine's at most 1080px, each at the screen's density. One format, since
+  and answers each size the page asks for, as WebP only (`images.formats: ['image/webp']`), with
+  Next.js's own sizes: each photo as wide as the layout draws it, at the screen's density, through
+  its `sizes`: a card's half a phone's width, or 256px from `md`; a wine's a phone's full width, or
+  440px from `md`. One format, since
   Cloudflare's cache doesn't vary by `Accept`, and a cached AVIF could reach a browser without it. The
   catalogue's first 8 cards load their photo at once, the first screen and one more (two rows on a
   desktop, four on a phone); the rest load lazily, as the browser nears them.

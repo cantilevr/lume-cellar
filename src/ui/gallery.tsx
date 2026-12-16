@@ -25,7 +25,7 @@ function Gallery({ photoUrl }: Props) {
           className="object-contain"
         />
       ) : (
-        <BottleWine aria-hidden className="size-16 text-muted-foreground" />
+        <BottleWine aria-hidden className="size-10 text-muted-foreground" />
       )}
     </div>
   );
