@@ -85,7 +85,7 @@ describe("the seller's intro", () => {
     expect(contact.getAttribute("target")).toBe("_blank");
   });
 
-  it("is in English for a seller whose main language is English", async () => {
+  it("writes the message in English for a seller whose main language is English", async () => {
     api.use(answer("/cellar/sellers/quinta-x", aSeller({ name: "Quinta X", languages: ["en"] })));
     answerWines("quinta-x", aWinePage([]));
 

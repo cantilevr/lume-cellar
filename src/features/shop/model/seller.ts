@@ -18,4 +18,4 @@ function whatsAppLink(number: string, message: string) {
   return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
 
-export { mainLanguageOf, type Seller, type SellerLanguage, whatsAppLink };
+export { mainLanguageOf, type Seller, whatsAppLink };

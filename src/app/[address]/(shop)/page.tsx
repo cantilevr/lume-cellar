@@ -10,11 +10,15 @@ export async function generateMetadata({ params }: PageProps<"/[address]">): Pro
   return seller ? { title: `${seller.name} · ${t("wines")}` } : {};
 }
 
-/** A seller's catalogue: the seller, shared with the layout, and their first wines, together. */
+/**
+ * A seller's catalogue: the seller, read once per request and shared with the layout, then their
+ * first wines, in the page's language, which the seller decides.
+ */
 export default async function CataloguePage({ params }: PageProps<"/[address]">) {
   const { address } = await params;
   const language = await getLocale();
-  const [seller, wines] = await Promise.all([getSeller(address), listWines(address, language)]);
+  const seller = await getSeller(address);
+  const wines = await listWines(address, language);
   if (!seller || !wines) notFound();
   return <Catalogue seller={seller} contactLink={contactLink(seller)} wines={wines} />;
 }

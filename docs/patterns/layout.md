@@ -27,7 +27,7 @@ src/
     error-message.tsx         what both show, and the browser's error sent to Sentry
     not-found.tsx             any other address
   features/                   what a buyer does, one folder each
-    shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer
+    shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer; the `wa.me` link, `whatsAppLink`, for the catalogue, a wine and the cart
     catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts
     wine/                     a wine's page and its not-found
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)

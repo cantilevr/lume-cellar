@@ -9,7 +9,7 @@ type Props = {
   overline: string;
   title: string;
   /** Small, under the title. */
-  detail?: string | null;
+  detail: string | null;
 };
 
 /**
