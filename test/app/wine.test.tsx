@@ -371,3 +371,36 @@ describe("the title", () => {
     });
   }
 });
+
+describe("the canonical address", () => {
+  it("is the ?lang= address of the page's language, naming both and the plain one as x-default", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
+      answer(winePath, crasto),
+    );
+    requestFor("casa-ferreira", "pt");
+
+    const metadata = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({}),
+    });
+
+    const path = `/casa-ferreira/${wineId}`;
+    expect(metadata.alternates).toEqual({
+      canonical: `${path}?lang=pt`,
+      languages: { pt: `${path}?lang=pt`, en: `${path}?lang=en`, "x-default": path },
+    });
+  });
+
+  it("is the plain address, with no alternates, for a seller with one language", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+    requestFor("casa-ferreira", "en");
+
+    const metadata = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(metadata.alternates).toEqual({ canonical: `/casa-ferreira/${wineId}` });
+  });
+});

@@ -7,7 +7,7 @@ src/
   proxy.ts                    Next.js's middleware: the CSP's nonce, the request's id and log line, the address's normal form, choosing a language (see language.md)
   instrumentation.ts          Sentry on the server; a failure's log line, and its event in Sentry
   app/                        the routes, each thin: it reads the address and renders a feature's component
-    layout.tsx                the root: <html lang>, the fonts, the tokens, Sentry's settings for SentryInit, the error page's words through NextIntlClientProvider
+    layout.tsx                the root: <html lang>, metadataBase from SITE_URL (see search.md), the fonts, the tokens, Sentry's settings for SentryInit, the error page's words through NextIntlClientProvider
     i18n.ts                   next-intl's request config: the page's language, and every feature's messages gathered (see language.md)
     %5Fhealth/route.ts        /_health, for the probes (see conventions.md, Running)
     %5Ffail/page.tsx          /_fail, a failure on purpose for the end-to-end tests, a 404 unless LUME_TEST_FAILURES is 1 (see testing.md)

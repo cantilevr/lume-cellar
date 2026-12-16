@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
@@ -10,6 +11,14 @@ import { Document } from "@/ui/document";
 type Props = {
   children: React.ReactNode;
 };
+
+/**
+ * The address pages are served at, `SITE_URL`, read on the server as it renders: what makes a page's
+ * canonical address and its alternates absolute (see `patterns/search.md`).
+ */
+export function generateMetadata(): Metadata {
+  return { metadataBase: process.env.SITE_URL };
+}
 
 export default async function RootLayout({ children }: Props) {
   const requestId = (await headers()).get(requestIdHeader) ?? "";

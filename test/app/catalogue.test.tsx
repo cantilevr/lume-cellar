@@ -513,3 +513,48 @@ describe("the title", () => {
     });
   }
 });
+
+describe("the canonical address", () => {
+  it("is the ?lang= address of the page's language, naming both and the plain one as x-default", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })));
+    requestFor("casa-ferreira", "en");
+
+    const metadata = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(metadata.alternates).toEqual({
+      canonical: "/casa-ferreira?lang=en",
+      languages: {
+        pt: "/casa-ferreira?lang=pt",
+        en: "/casa-ferreira?lang=en",
+        "x-default": "/casa-ferreira",
+      },
+    });
+  });
+
+  it("is the plain address, with no alternates, for a seller with one language", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["en"] })));
+    requestFor("casa-ferreira", "en");
+
+    const metadata = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(metadata.alternates).toEqual({ canonical: "/casa-ferreira" });
+  });
+
+  it("has neither the filters nor the cursor", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })));
+    requestFor("casa-ferreira", "pt", "/casa-ferreira?grape=Baga&after=cursor-1&lang=pt");
+
+    const metadata = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({ grape: "Baga", after: "cursor-1", lang: "pt" }),
+    });
+
+    expect(metadata.alternates).toMatchObject({ canonical: "/casa-ferreira?lang=pt" });
+  });
+});

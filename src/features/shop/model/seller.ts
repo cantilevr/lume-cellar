@@ -39,9 +39,31 @@ function sellerPath(seller: Seller, language: SellerLanguage, path: string) {
   return lang ? `${path}?lang=${lang}` : path;
 }
 
+/**
+ * A seller's page's canonical address, and its alternates, for the page at `path`, with no query:
+ * with two languages, the page's language's `?lang=` address, naming both languages' as `pt` and
+ * `en`, and the plain one, which follows the buyer's cookie and browser, as `x-default`; with one,
+ * the plain address alone. Next.js makes them absolute with the root layout's `metadataBase`.
+ */
+function alternatesOf(seller: Seller, language: SellerLanguage, path: string) {
+  if (seller.languages.length === 1) return { canonical: path };
+  return {
+    canonical: `${path}?lang=${language}`,
+    languages: { pt: `${path}?lang=pt`, en: `${path}?lang=en`, "x-default": path },
+  };
+}
+
 /** A message to a WhatsApp number, opened in WhatsApp's app on a phone or its site otherwise. */
 function whatsAppLink(number: string, message: string) {
   return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
 
-export { langParam, mainLanguageOf, pageLanguageOf, type Seller, sellerPath, whatsAppLink };
+export {
+  alternatesOf,
+  langParam,
+  mainLanguageOf,
+  pageLanguageOf,
+  type Seller,
+  sellerPath,
+  whatsAppLink,
+};

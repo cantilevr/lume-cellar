@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
-import { getSeller, sellerPath } from "@/features/shop";
+import { alternatesOf, getSeller, sellerPath } from "@/features/shop";
 import { askLink, fullNameOf, getWine, WinePage } from "@/features/wine";
 
-/** The wine's title, once the seller is known, as the page reads them: both shared with it. */
+/**
+ * The wine's title, once the seller is known, as the page reads them: both shared with it; and its
+ * canonical address and alternates.
+ */
 export async function generateMetadata({
   params,
 }: PageProps<"/[address]/[wineId]">): Promise<Metadata> {
@@ -13,7 +16,11 @@ export async function generateMetadata({
   const seller = await getSeller(address);
   if (!seller) return {};
   const wine = await getWine(address, wineId, language);
-  return wine ? { title: `${fullNameOf(wine)} · ${seller.name}` } : {};
+  if (!wine) return {};
+  return {
+    title: `${fullNameOf(wine)} · ${seller.name}`,
+    alternates: alternatesOf(seller, language, `/${address}/${wineId}`),
+  };
 }
 
 /**
