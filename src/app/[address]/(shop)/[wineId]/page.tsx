@@ -6,7 +6,8 @@ import { askLink, fullNameOf, getWine, WinePage } from "@/features/wine";
 
 /**
  * The wine's title, once the seller is known, as the page reads them: both shared with it; and its
- * canonical address and alternates.
+ * canonical address and alternates, with the wine's id as the API answers it: an id typed in
+ * uppercase opens the same wine, and names the lowercase address as canonical.
  */
 export async function generateMetadata({
   params,
@@ -19,7 +20,7 @@ export async function generateMetadata({
   if (!wine) return {};
   return {
     title: `${fullNameOf(wine)} · ${seller.name}`,
-    alternates: alternatesOf(seller, language, `/${address}/${wineId}`),
+    alternates: alternatesOf(seller, language, `/${address}/${wine.id}`),
   };
 }
 

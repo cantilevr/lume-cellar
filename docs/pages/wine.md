@@ -28,7 +28,9 @@ WhatsApp", and `SiteFooter`.
 - **"All wines"** and the not-found page's "See the catalogue" carry `?lang=` when the page isn't in
   the seller's main language (see `language.md`).
 - A `wineId` that isn't a UUID answers 404 without calling the API.
-- The title is "{producer} {name} {vintage} · {seller}".
+- The title is "{producer} {name} {vintage} · {seller}". Its canonical address is
+  `/{address}/{wineId}`, the id as the API answers it, in lowercase, with `?lang=` and its
+  alternates for a seller with two languages (see `search.md`).
 
 ## States
 

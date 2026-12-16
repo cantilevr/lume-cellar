@@ -404,3 +404,21 @@ describe("the canonical address", () => {
     expect(metadata.alternates).toEqual({ canonical: `/casa-ferreira/${wineId}` });
   });
 });
+
+describe("the canonical address, for a wine's id typed in uppercase", () => {
+  it("has the id as the API answers it", async () => {
+    const upper = wineId.toUpperCase();
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller()),
+      answer(`/cellar/sellers/casa-ferreira/wines/${upper}`, crasto),
+    );
+    requestFor("casa-ferreira");
+
+    const metadata = await generateMetadata({
+      params: params("casa-ferreira", upper),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(metadata.alternates).toEqual({ canonical: `/casa-ferreira/${wineId}` });
+  });
+});

@@ -15,8 +15,8 @@ import { alternatesOf, getSeller } from "@/features/shop";
 /**
  * The title; the canonical address and its alternates, the catalogue's own, without the filters or
  * the cursor, so neither a filtered view nor a later page is indexed as a page of its own; and on a
- * later page, `?after=`, `noindex, follow`: search engines follow it to the
- * wines, and don't index a page that changes as wines are published.
+ * later page, `?after=`, `noindex, follow`: search engines follow it to the wines, and don't index
+ * a page that changes as wines are published.
  */
 export async function generateMetadata({
   params,
