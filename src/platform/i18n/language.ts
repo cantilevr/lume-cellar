@@ -1,8 +1,37 @@
 type Language = "pt" | "en";
 
+/** The header the proxy passes the language asked in, for `app/i18n.ts`. */
+const languageHeader = "x-lume-language";
+
+/** The cookie that keeps the language a buyer chose with the switch. */
+const languageCookie = "lume_lang";
+
 const htmlLangs: Record<Language, string> = { pt: "pt-PT", en: "en-GB" };
 
-function languageAsked(acceptLanguage: string | null): Language {
+type Asked = {
+  /** The address's `?lang=`. */
+  query: string | null;
+  /** The `lume_lang` cookie. */
+  cookie: string | undefined;
+  acceptLanguage: string | null;
+};
+
+/**
+ * The language asked: the address's `?lang=`, then the `lume_lang` cookie, then the first of
+ * `Accept-Language`'s languages, by its `q`, that's Portuguese or English; otherwise Portuguese. A
+ * `?lang=` or a cookie that names neither is ignored, as if there were none.
+ */
+function languageAsked({ query, cookie, acceptLanguage }: Asked): Language {
+  return languageNamed(query) ?? languageNamed(cookie) ?? languageAccepted(acceptLanguage);
+}
+
+/** The language a value names, exactly: `pt` or `en`. */
+function languageNamed(value: string | null | undefined): Language | undefined {
+  return value === "pt" || value === "en" ? value : undefined;
+}
+
+/** The first of `Accept-Language`'s languages, by its `q`, that's Portuguese or English; or Portuguese. */
+function languageAccepted(acceptLanguage: string | null): Language {
   const asked = (acceptLanguage ?? "")
     .toLowerCase()
     .split(",")
@@ -29,4 +58,12 @@ function htmlLangOf(language: Language) {
   return htmlLangs[language];
 }
 
-export { htmlLangOf, type Language, languageAsked };
+export {
+  htmlLangOf,
+  type Language,
+  languageAccepted,
+  languageAsked,
+  languageCookie,
+  languageHeader,
+  languageNamed,
+};

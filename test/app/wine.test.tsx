@@ -8,6 +8,7 @@ import { aPublicWine } from "../builders/wine";
 import { renderPage, request, requestFor } from "./request";
 import WineNotFound from "@/app/[address]/(shop)/[wineId]/not-found";
 import WineRoute, { generateMetadata } from "@/app/[address]/(shop)/[wineId]/page";
+import type { Language } from "@/platform/i18n/language";
 
 vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
 vi.mock("next-intl/server", async () => (await import("./request")).nextIntlServer);
@@ -25,8 +26,8 @@ const winePath = `/cellar/sellers/casa-ferreira/wines/${wineId}`;
 const params = (address: string, id = wineId) => Promise.resolve({ address, wineId: id });
 
 /** Renders a wine's page as a request for it would, in the language i18n.ts picks. */
-async function openWine(address = "casa-ferreira", acceptLanguage = "pt-PT") {
-  requestFor(address, acceptLanguage);
+async function openWine(address = "casa-ferreira", language: Language = "pt") {
+  requestFor(address, language);
   await renderPage(() => WineRoute({ params: params(address), searchParams: Promise.resolve({}) }));
 }
 
@@ -97,11 +98,11 @@ describe("a wine", () => {
 
   it("formats its facts and formats in English for an English page", async () => {
     api.use(
-      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["en"] })),
+      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
       answer(winePath, { ...crasto, alcohol: 140 }),
     );
 
-    await openWine("casa-ferreira", "en-GB");
+    await openWine("casa-ferreira", "en");
 
     expect(facts()).toEqual([
       "Region: Douro",
@@ -245,7 +246,7 @@ describe("a wine not found", () => {
       link: "Ver o catálogo",
     },
     {
-      languages: ["en" as const, "pt" as const],
+      languages: ["en" as const],
       heading: "This wine is no longer in the catalogue.",
       link: "See the catalogue",
     },
@@ -287,7 +288,7 @@ describe("Ask on WhatsApp", () => {
     expect(ask.getAttribute("target")).toBe("_blank");
   });
 
-  it("writes the message in English for a seller whose main language is English", async () => {
+  it("writes the message in the seller's main language, English, on a Portuguese page", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["en", "pt"] })),
       answer(winePath, { ...crasto, vintage: null }),
@@ -295,7 +296,7 @@ describe("Ask on WhatsApp", () => {
 
     await openWine();
 
-    const ask = screen.getByRole("link", { name: "Ask on WhatsApp" });
+    const ask = screen.getByRole("link", { name: "Perguntar por WhatsApp" });
     expect(new URL(ask.getAttribute("href") ?? "").searchParams.get("text")).toBe(
       "Hello Casa Ferreira, I'd like to ask about Quinta do Crasto Crasto Superior.",
     );

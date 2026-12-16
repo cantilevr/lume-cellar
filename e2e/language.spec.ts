@@ -1,0 +1,82 @@
+import { expect } from "@playwright/test";
+import { test } from "./support/seed";
+
+test.describe("a seller with Portuguese and English", () => {
+  test.use({ locale: "en-GB" });
+
+  test("shows the language the browser asks for, and its wines in it", async ({ page, seller }) => {
+    await seller.changeLanguages(["pt", "en"]);
+    await seller.publishWine(await seller.addWine({ name: { pt: "Tinto", en: "Red" } }));
+
+    await page.goto(`/${seller.address}`);
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(page).toHaveTitle(`${seller.name} · Wines`);
+    await expect(page.getByRole("main").getByRole("listitem")).toContainText("Red 2021");
+  });
+
+  test("shows ?lang='s over the cookie's, and the cookie's over the browser's", async ({
+    page,
+    context,
+    seller,
+  }) => {
+    await seller.changeLanguages(["pt", "en"]);
+    await context.addCookies([{ name: "lume_lang", value: "pt", url: "http://localhost:3100" }]);
+
+    await page.goto(`/${seller.address}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-PT");
+
+    await page.goto(`/${seller.address}?lang=en`);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  });
+});
+
+test.describe("a seller with Portuguese alone", () => {
+  test.use({ locale: "en-GB" });
+
+  test("shows Portuguese, whatever the browser asks for", async ({ page, seller }) => {
+    await page.goto(`/${seller.address}`);
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-PT");
+    await expect(page).toHaveTitle(`${seller.name} · Vinhos`);
+  });
+
+  test("redirects ?lang=en 307 to the address without it", async ({ request, seller }) => {
+    const response = await request.get(`/${seller.address}?lang=en&grape=Baga`, {
+      maxRedirects: 0,
+    });
+
+    expect(response.status()).toBe(307);
+    expect(response.headers()["location"]).toBe(`/${seller.address}?grape=Baga`);
+  });
+});
+
+test.describe("pages without a seller", () => {
+  test.use({ locale: "pt-PT" });
+
+  test('are in the language ?lang= asks for: "Page not found"', async ({ page }) => {
+    await page.goto("/?lang=en");
+
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  });
+
+  test('are in the language ?lang= asks for: "Something went wrong"', async ({ page }) => {
+    await page.goto("/_fail?lang=en");
+
+    await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  });
+
+  test(`are in the cookie's language: "This catalogue doesn't exist"`, async ({
+    page,
+    context,
+  }) => {
+    await context.addCookies([{ name: "lume_lang", value: "en", url: "http://localhost:3100" }]);
+
+    await page.goto("/quinta-x");
+
+    await expect(page.getByRole("heading", { name: "This catalogue doesn't exist" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  });
+});

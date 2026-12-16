@@ -10,7 +10,8 @@ import ShopLayout from "@/app/[address]/(shop)/layout";
 import CatalogueNotFound from "@/app/[address]/not-found";
 import requestConfig from "@/app/i18n";
 import { apiSettings } from "@/platform/api/client";
-import { addressHeader } from "@/platform/i18n/address";
+import { addressHeader, urlHeader } from "@/platform/i18n/address";
+import { type Language, languageHeader } from "@/platform/i18n/language";
 
 const request = vi.hoisted(() => ({ headers: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => request.headers }));
@@ -31,9 +32,18 @@ function configOfRequest() {
   return requestConfig({ requestLocale: Promise.resolve(undefined) });
 }
 
+/** A request at an address, with the headers the proxy passes: the language asked and the URL. */
+function requestAt(address: string, language: Language = "pt", url = `/${address}`) {
+  request.headers = new Headers({
+    [addressHeader]: address,
+    [languageHeader]: language,
+    [urlHeader]: url,
+  });
+}
+
 /** Renders a seller's page as a request for it would: its language from i18n.ts, then the layout. */
-async function openSellerPage(address: string, acceptLanguage = "pt-PT") {
-  request.headers = new Headers({ [addressHeader]: address, "accept-language": acceptLanguage });
+async function openSellerPage(address: string, language: Language = "pt", url?: string) {
+  requestAt(address, language, url);
   const { locale, messages } = await configOfRequest();
   const page = await ShopLayout({ params: Promise.resolve({ address }), children: null });
   render(
@@ -89,10 +99,10 @@ describe("a seller's footer", () => {
     );
   });
 
-  it("is in English, and links lume's English pages, for a seller whose main language is English", async () => {
-    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["en", "pt"] })));
+  it("is in English, and links lume's English pages, on an English page", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"] })));
 
-    await openSellerPage("quinta-x");
+    await openSellerPage("quinta-x", "en");
 
     expect(screen.getByRole("link", { name: "Made with lume" }).getAttribute("href")).toBe(
       "https://lumeserve.com/en/",
@@ -107,15 +117,30 @@ describe("a seller's footer", () => {
 });
 
 describe("a seller's page's language", () => {
-  it("is the seller's main language, whatever the buyer's browser asks", async () => {
-    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["en", "pt"] })));
+  it("is the language asked when the seller has it", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"] })));
 
-    expect(await openSellerPage("quinta-x", "pt-PT")).toBe("en");
+    expect(await openSellerPage("quinta-x", "en")).toBe("en");
+  });
+
+  it("is the seller's main language when the seller hasn't the language asked", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["en"] })));
+
+    expect(await openSellerPage("quinta-x", "pt")).toBe("en");
   });
 
   it("is the language asked when the address is no seller's", async () => {
     api.use(refuse("/cellar/sellers/nobody", 404, "cellar.seller.not_found"));
-    request.headers = new Headers({ [addressHeader]: "nobody", "accept-language": "en-GB" });
+    requestAt("nobody", "en");
+
+    const { locale } = await configOfRequest();
+
+    expect(locale).toBe("en");
+  });
+
+  it("is the language asked when the API doesn't answer, for the error page", async () => {
+    api.use(refuse("/cellar/sellers/quinta-x", 500, "server.error"));
+    requestAt("quinta-x", "en");
 
     const { locale } = await configOfRequest();
 
@@ -123,7 +148,7 @@ describe("a seller's page's language", () => {
   });
 
   it("is the language asked on a page that isn't a seller's", async () => {
-    request.headers = new Headers({ "accept-language": "en-GB" });
+    request.headers = new Headers({ [languageHeader]: "en" });
 
     const { locale } = await configOfRequest();
 
@@ -131,9 +156,30 @@ describe("a seller's page's language", () => {
   });
 });
 
+describe("?lang= for a language the seller hasn't", () => {
+  it("redirects 307 to the same address without it, keeping the rest of the query", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt"] })));
+    requestAt("quinta-x", "en", "/quinta-x/0190a4c2?grape=Baga&lang=en");
+
+    await expect(
+      ShopLayout({ params: Promise.resolve({ address: "quinta-x" }), children: null }),
+    ).rejects.toMatchObject({ digest: "NEXT_REDIRECT;replace;/quinta-x/0190a4c2?grape=Baga;307;" });
+  });
+
+  for (const lang of ["en", "fr"]) {
+    it(`doesn't redirect ?lang=${lang}, which ${lang === "en" ? "the seller has" : "names neither language"}`, async () => {
+      api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"] })));
+
+      await openSellerPage("quinta-x", "en", `/quinta-x?lang=${lang}`);
+
+      expect(screen.getByRole("banner")).toBeDefined();
+    });
+  }
+});
+
 /** Renders the catalogue's not-found page in the language i18n.ts picks for the request. */
-async function openCatalogueNotFound(address: string, acceptLanguage: string) {
-  request.headers = new Headers({ [addressHeader]: address, "accept-language": acceptLanguage });
+async function openCatalogueNotFound(address: string, language: Language) {
+  requestAt(address, language);
   const { locale, messages } = await configOfRequest();
   render(
     <NextIntlClientProvider locale={locale} messages={messages}>
@@ -153,22 +199,22 @@ describe("an address no seller has, or a seller with Cellar off", () => {
     ).rejects.toMatchObject(notFound);
   });
 
-  for (const { acceptLanguage, title, line } of [
+  for (const { language, title, line } of [
     {
-      acceptLanguage: "pt-PT",
+      language: "pt" as const,
       title: "Este catálogo não existe",
       line: "Confirme o link que recebeu.",
     },
     {
-      acceptLanguage: "en-GB",
+      language: "en" as const,
       title: "This catalogue doesn't exist",
       line: "Check the link you were sent.",
     },
   ]) {
-    it(`says "${title}" in the language asked, ${acceptLanguage}`, async () => {
+    it(`says "${title}" in the language asked, ${language}`, async () => {
       api.use(refuse("/cellar/sellers/nobody", 404, "cellar.seller.not_found"));
 
-      await openCatalogueNotFound("nobody", acceptLanguage);
+      await openCatalogueNotFound("nobody", language);
 
       expect(screen.getByRole("heading", { level: 1, name: title })).toBeDefined();
       expect(screen.getByText(line)).toBeDefined();

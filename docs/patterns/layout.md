@@ -63,11 +63,14 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   seller's address, for "See the catalogue", from the proxy's `x-lume-address` header.
 - **`<html lang>`** is the root layout's, which can't read `[address]`. The proxy passes the address,
   the path's first segment when it's shaped as an address (the API's own pattern, from the client),
-  and the language asked (see `language.md`) in the request's headers,
-  `x-lume-address` and `x-lume-language`; `app/i18n.ts`, next-intl's request config, reads them,
-  loads the seller through the same call the shop's layout makes, shared by React's `cache`, and picks
-  the page's language, which the root layout sets. With no seller, or no answer, it's the language
-  asked.
+  and the language asked (see `language.md`) in the request's headers, `x-lume-address` and
+  `x-lume-language`, over any the request carried; `app/i18n.ts`, next-intl's request config, reads
+  them, loads the seller through the same call the shop's layout makes, shared by React's `cache`,
+  and picks the page's language, which the root layout sets. With no seller, or no answer, it's the
+  language asked.
+- **A layout reads no query and no path,** so the proxy passes the request's path and query too, as
+  `x-lume-url`: the shop's layout reads `?lang=` from it, and redirects a language the seller hasn't
+  to the same address without it (see `language.md`).
 - A page, and a feature's component, are made of components, `ui/`'s, their feature's own and other
   features' exported ones, with no HTML elements and no `className` or `style`, as in Console (see
   `conventions.md`, Rules lint enforces); `ui/` takes every value from `lume-tokens`. The root
