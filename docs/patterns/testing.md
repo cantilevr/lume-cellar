@@ -9,7 +9,7 @@
 | Logs, Vitest | The proxy's line for a page, none for `/_health`, and none for static files and images, which its matcher keeps out (`unstable_doesMiddlewareMatch`); the request's id passed on; `onRequestError`'s line; a DSN that isn't one, which leaves Sentry off and says so |
 | Failures, Playwright, against the built app | Through `/_fail`, turned on by `LUME_TEST_FAILURES=1`, failing on the server or, with `?in=browser`, in the browser: the error page, its status and its control's height; and Sentry's events, sent to a local collector, `e2e/sentry-collector.ts`, given as the DSN: the environment, the release, the request's id, no cookie or header, one event per failure, and nothing sent that carries the IP or asks Sentry to infer it |
 | Headers, Playwright, against the built app | The security headers on a page and on `/_health`, the nonce new on each request and on every script the server writes (a script loaded later, as Sentry's, is trusted through `'strict-dynamic'`), and no CSP violation in the browser; the policy's own text in Vitest |
-| End to end, Playwright, against the API's image and a seeded seller | A catalogue opens, a filter applies, a wine opens, a wine goes into the cart and the cart's link names it; and without JavaScript, the filter and the cart still work |
+| End to end, Playwright, against the API's image and a seeded seller | A catalogue opens, a filter applies, a wine opens from it, and answers 404 once it's unpublished, a wine goes into the cart and the cart's link names it; and without JavaScript, the filter and the cart still work |
 
 A page's test renders it as a request would: `next/headers` mocked with the request's headers,
 `app/i18n.ts`'s config for its language and messages, then its layout and page, awaited, inside
@@ -29,9 +29,9 @@ A test that needs a seller asks for the `seller` fixture, `e2e/support/seed.ts`,
 its own through the API: `lume-cli`'s `lume invite` with the test admin key gives an owner an
 account with Cellar on; their sign-in link, read from Mailpit, opens a session; and with it the
 fixture calls the API as Console does, claiming an address, `e2e-` and a random suffix, and giving
-the seller WhatsApp, the catalogue's main state, then adding and publishing the wines the test asks
-for. Its wines have no photo: the image optimiser fetches only from `files.lumeserve.com`, which the
-tests don't reach.
+the seller WhatsApp, the catalogue's main state, then adding, publishing and unpublishing the wines
+the test asks for. Its wines have no photo: the image optimiser fetches only from
+`files.lumeserve.com`, which the tests don't reach.
 
 Test data is built with builders, as in Console: in the end-to-end tests, the fixture's `addWine`
 builds a wine complete enough to publish, the test naming only what it checks.

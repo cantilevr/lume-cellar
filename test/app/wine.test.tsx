@@ -6,6 +6,7 @@ import { answer, api, apiUrl, refuse, useApi } from "../api";
 import { aSeller } from "../builders/seller";
 import { aPublicWine } from "../builders/wine";
 import { renderPage, request, requestFor } from "./request";
+import WineNotFound from "@/app/[address]/(shop)/[wineId]/not-found";
 import WineRoute, { generateMetadata } from "@/app/[address]/(shop)/[wineId]/page";
 
 vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
@@ -220,6 +221,53 @@ describe("a wine", () => {
     ).rejects.toMatchObject({ status: 500 });
   });
 });
+
+describe("a wine not found", () => {
+  it("is a 404 without asking for the wine when its id isn't a UUID", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
+    requestFor("casa-ferreira");
+
+    await expect(
+      WineRoute({ params: params("casa-ferreira", "a-wine"), searchParams: Promise.resolve({}) }),
+    ).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+    expect(
+      await generateMetadata({
+        params: params("casa-ferreira", "a-wine"),
+        searchParams: Promise.resolve({}),
+      }),
+    ).toEqual({});
+  });
+
+  for (const { languages, heading, link } of [
+    {
+      languages: ["pt" as const],
+      heading: "Este vinho já não está no catálogo.",
+      link: "Ver o catálogo",
+    },
+    {
+      languages: ["en" as const, "pt" as const],
+      heading: "This wine is no longer in the catalogue.",
+      link: "See the catalogue",
+    },
+  ]) {
+    it(`says "${heading}" in the seller's language, with a link to the catalogue`, async () => {
+      api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages })));
+
+      await openNotFound();
+
+      expect(screen.getByRole("heading", { level: 1, name: heading })).toBeDefined();
+      expect(screen.getByRole("link", { name: link }).getAttribute("href")).toBe("/casa-ferreira");
+      expect(document.title).toBe(heading);
+      expect(document.querySelector('meta[name="robots"]')).toBeNull();
+    });
+  }
+});
+
+/** Renders a wine's not-found page as the request that threw it would, asked in Portuguese. */
+async function openNotFound() {
+  requestFor("casa-ferreira");
+  await renderPage(() => WineNotFound());
+}
 
 describe("Ask on WhatsApp", () => {
   it("opens a message to the seller about the wine", async () => {

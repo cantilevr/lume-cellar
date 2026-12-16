@@ -25,6 +25,7 @@ export type Seller = {
   address: string;
   addWine(wine?: Partial<AddWineRequest>): Promise<WineResponse>;
   publishWine(wine: WineResponse): Promise<WineResponse>;
+  unpublishWine(wine: WineResponse): Promise<WineResponse>;
 };
 
 /** Each test that asks for `seller` gets one of its own, seeded through the API. */
@@ -60,6 +61,13 @@ export const test = base.extend<{ seller: Seller }>({
         send<WineResponse>(api, "put", `/accounts/${accountId}/cellar/wines/${id}/published`, 200, {
           version,
         } satisfies VersionRequest),
+      unpublishWine: ({ id, version }) =>
+        send<WineResponse>(
+          api,
+          "delete",
+          `/accounts/${accountId}/cellar/wines/${id}/published?version=${version}`,
+          200,
+        ),
     });
 
     await api.dispose();
@@ -126,10 +134,10 @@ async function signIn(email: string): Promise<APIRequestContext> {
 
 async function send<T>(
   api: APIRequestContext,
-  method: "post" | "put" | "patch",
+  method: "post" | "put" | "patch" | "delete",
   path: string,
   status: number,
-  data: unknown,
+  data?: unknown,
 ): Promise<T> {
   const response = await api[method](path, {
     headers: { "Idempotency-Key": randomUUID() },

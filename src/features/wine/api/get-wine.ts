@@ -1,4 +1,4 @@
-import { getSellerWine, isRefusal } from "@cantilevr/lume-api-client";
+import { getSellerWine, isRefusal, schemas } from "@cantilevr/lume-api-client";
 import { cache } from "react";
 import type { Wine } from "@/features/wine/model/wine";
 import { uncached } from "@/platform/api/client";
@@ -6,12 +6,13 @@ import type { Language } from "@/platform/i18n/language";
 
 /**
  * A seller's published wine, in the page's language, read once per request and shared by the page
- * and its title; none when it isn't published, isn't the seller's, or no seller has the address.
- * Any other failure is thrown, for the error page. The address and the id are encoded, as
- * `getSeller` does.
+ * and its title; none when it isn't published, isn't the seller's, or no seller has the address,
+ * and, without a call, when its id isn't a UUID, as the API's own schema says. Any other failure is
+ * thrown, for the error page. The address and the id are encoded, as `getSeller` does.
  */
 const getWine = cache(
   async (address: string, wineId: string, language: Language): Promise<Wine | undefined> => {
+    if (!schemas.GetSellerWineParams.shape.wineId.safeParse(wineId).success) return undefined;
     try {
       const wine = await getSellerWine(encodeURIComponent(address), encodeURIComponent(wineId), {
         ...uncached,
