@@ -11,11 +11,11 @@ import { uncached } from "@/platform/api/client";
  */
 const getSeller = cache(async (address: string): Promise<Seller | undefined> => {
   try {
-    const { name, logoUrl, languages } = await getSellerResponse(
+    const { name, logoUrl, whatsapp, languages } = await getSellerResponse(
       encodeURIComponent(address),
       uncached,
     );
-    return { name, logoUrl, languages };
+    return { name, logoUrl, whatsapp, languages };
   } catch (error) {
     if (isRefusal(error, "cellar.seller.not_found")) return undefined;
     throw error;

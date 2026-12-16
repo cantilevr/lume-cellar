@@ -28,7 +28,7 @@ src/
     not-found.tsx             any other address
   features/                   what a buyer does, one folder each
     shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer
-    catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps
+    catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts
     wine/                     a wine's page and its not-found
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
@@ -48,6 +48,11 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `api/` | One file per call to the API, on the server, mapping its answer into the feature's model: `shop`'s `get-seller.ts`, `catalogue`'s `list-wines.ts`, `wine`'s `get-wine.ts`, `cart`'s `list-wines-by-ids.ts` |
 | `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`... |
 | `messages/` | Its words, `pt.json` and `en.json`, exported by its `index.ts` for `app/i18n.ts`, under the feature's name (see language.md) |
+
+- **Words in the seller's language,** where the page may be in the other one, such as a message to the
+  seller on WhatsApp, are built at the feature's root, outside `components/`, from its `messages/`
+  through next-intl's `createTranslator`: a component reads only the page's language, and imports no
+  `messages/`. The page passes what's built to the component: `catalogue`'s `contact.ts`.
 
 - **Where a 404 lands:** App Router catches a `notFound()` in the nearest `not-found.tsx` above the
   segment that threw it, and a layout's own segment is not above it. So the seller is loaded in
@@ -87,13 +92,14 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors |
 | `ShopPage` | A seller's page: the header, the page's own content in the column, and the footer at the bottom |
 | `SellerMark` | The seller's logo, through `next/image`, or their initials without one, as Console's `initialsOf` makes them; drawn on the server, so it shows without JavaScript, which shadcn's `Avatar` needs |
-| `CardGrid`, `ProductCard` | A grid of cards, each a photo, a title and lines under it, with no price; `WineCard`, in `catalogue`'s components, is made of it |
+| `PageIntro` | A page's title, with an action beside it, or under it on phones: the catalogue's `SellerIntro` |
+| `CardGrid`, `ProductCard` | A grid of cards, two a row on phones and four from `md`, each a photo, a line above the title and one under it, with no price; the photo fitted whole on a muted background, or lucide's `BottleWine` without one, loaded eagerly where asked. `WineCard`, in `catalogue`'s components, is made of it |
 | `FilterBar` | The filters as selects in a form, with Apply, which JavaScript applies on change |
 | `Gallery` | A wine's photo, fitted whole, on a muted background, or a bottle when there's none |
 | `FactList` | A wine's facts as terms and values |
 | `QuantityStepper` | A number with minus and plus, inside a form |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
-| `WhatsAppButton` | A link styled as a button, with WhatsApp's mark, opening `wa.me` |
+| `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab |
 | `EmptyState` | An icon, a title, a line and an action |
 | `PageMessage` | A page that's only a message, its title centred, with an icon, a line and an action where given: the not-found and error pages |
 | `PageHead` | A page's `<title>`, and `noindex` where asked, for a page that can't export metadata: the error page, a Client Component, and the not-found pages below the root, whose 404 Next.js already makes `noindex` |

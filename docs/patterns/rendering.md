@@ -55,7 +55,9 @@ sequenceDiagram
   and buyers are on phones. It fetches the original from `files.lumeserve.com` (its `remotePatterns`),
   and answers each size the page asks for, as WebP only (`images.formats: ['image/webp']`): a
   card's at most 480px wide, a wine's at most 1080px, each at the screen's density. One format, since
-  Cloudflare's cache doesn't vary by `Accept`, and a cached AVIF could reach a browser without it. Images below the first screen load lazily.
+  Cloudflare's cache doesn't vary by `Accept`, and a cached AVIF could reach a browser without it. The
+  catalogue's first 8 cards load their photo at once, the first screen and one more (two rows on a
+  desktop, four on a phone); the rest load lazily, as the browser nears them.
 - **Resized images are cached twice:** on the pod's disk, Next.js's own cache, lost on a restart, and
   at Cloudflare, whose cache rule for `/_next/image` (in `lume-infra`) keeps them for 30 days, as
   `minimumCacheTTL` says. A photo's key changes whenever it's replaced, so a cached size is never

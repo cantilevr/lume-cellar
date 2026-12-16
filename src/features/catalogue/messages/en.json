@@ -1,0 +1,7 @@
+{
+  "wines": "Wines",
+  "contact": "Contact on WhatsApp",
+  "contactMessage": "Hello {seller}, I saw your wines on lume.",
+  "emptyTitle": "No wines here yet",
+  "emptyBody": "{seller} hasn't published any wines yet."
+}
