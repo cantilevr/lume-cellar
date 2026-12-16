@@ -25,33 +25,38 @@ type Props = {
 
 /**
  * A seller's catalogue, under their header: who they are, the filters, and their published wines
- * that match them. A seller with none published has no filters, since there's nothing to narrow.
+ * that match them. A seller with none published has no filters, since there's nothing to narrow,
+ * and says so whatever the address asks.
  */
 function Catalogue({ address, seller, contactLink, filters, wines }: Props) {
   const t = useTranslations("catalogue");
   const language = useLocale();
-  const filtered = hasFilters(filters);
+  const none =
+    seller.filters.producers.length === 0 || (wines.length === 0 && !hasFilters(filters));
+  const catalogueHref = sellerPath(seller, language, `/${address}`);
   return (
     <>
       <SellerIntro seller={seller} contactLink={contactLink} />
-      {(filtered || wines.length > 0) && (
-        <WineFilters address={address} seller={seller} language={language} filters={filters} />
-      )}
-      {wines.length === 0 && filtered ? (
-        <EmptyState
-          icon={<SearchX />}
-          title={t("noMatch")}
-          action={
-            <ButtonLink href={sellerPath(seller, language, `/${address}`)}>
-              {t("clearFilters")}
-            </ButtonLink>
-          }
+      {!none && (
+        <WineFilters
+          address={address}
+          seller={seller}
+          language={language}
+          filters={filters}
+          catalogueHref={catalogueHref}
         />
-      ) : wines.length === 0 ? (
+      )}
+      {none ? (
         <EmptyState
           icon={<WineIcon />}
           title={t("emptyTitle")}
           description={t("emptyBody", { seller: seller.name })}
+        />
+      ) : wines.length === 0 ? (
+        <EmptyState
+          icon={<SearchX />}
+          title={t("noMatch")}
+          action={<ButtonLink href={catalogueHref}>{t("clearFilters")}</ButtonLink>}
         />
       ) : (
         <CardGrid>

@@ -3,7 +3,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answer, api, apiUrl, refuse, useApi } from "../api";
-import { aSeller } from "../builders/seller";
+import { aSeller, noFilters } from "../builders/seller";
 import { aPublicWine, aWinePage } from "../builders/wine";
 import { renderPage, request, requestFor } from "./request";
 import CataloguePage, { generateMetadata } from "@/app/[address]/(shop)/page";
@@ -217,7 +217,7 @@ describe("the wines", () => {
   });
 
   it('says "No wines here yet" when the seller has published none', async () => {
-    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ filters: noFilters })));
     answerWines("casa-ferreira", aWinePage([]));
 
     await openCatalogue("casa-ferreira");
@@ -361,12 +361,23 @@ describe("the filters", () => {
   });
 
   it("aren't there when the seller has published no wines", async () => {
-    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ filters: noFilters })));
     answerWines("casa-ferreira", aWinePage([]));
 
     await openCatalogue("casa-ferreira");
 
     expect(screen.getByRole("heading", { name: "Ainda sem vinhos" })).toBeDefined();
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it('say "No wines here yet", without filters, for a seller with none published, whatever the address asks', async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ filters: noFilters })));
+    answerWines("casa-ferreira", aWinePage([]));
+
+    await openCatalogue("casa-ferreira", "pt", { producer: "Niepoort" });
+
+    expect(screen.getByRole("heading", { name: "Ainda sem vinhos" })).toBeDefined();
+    expect(screen.queryByText("Nenhum vinho corresponde a estes filtros.")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 });

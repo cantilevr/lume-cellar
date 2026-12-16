@@ -46,9 +46,12 @@ test("a filter applies as soon as it changes, and Clear filters takes it off", a
   await expect(wines).toHaveCount(2);
   await expect(page.getByRole("button", { name: "Aplicar" })).toHaveCount(0);
 
-  await page.getByRole("combobox", { name: "Produtor" }).selectOption("Quinta do Crasto");
+  const producer = page.getByRole("combobox", { name: "Produtor" });
+  await producer.focus();
+  await producer.selectOption("Quinta do Crasto");
 
   await expect(page).toHaveURL(/[?&]producer=Quinta\+do\+Crasto(&|$)/);
+  await expect(producer).toBeFocused();
   await expect(wines).toHaveCount(1);
   await expect(wines).toContainText("Reserva");
 

@@ -10,8 +10,8 @@ const firstPage = 24;
 /**
  * The seller's first published wines that match the filters, in the API's order and in the page's
  * language; none when no seller has the address. A filter's value the seller's wines don't have
- * isn't refused: it matches nothing. Any other failure is thrown, for the error page. The address is encoded,
- * as `getSeller` does.
+ * isn't refused: it matches nothing. Any other failure is thrown, for the error page. The address
+ * is encoded, as `getSeller` does.
  */
 async function listWines(
   address: string,
