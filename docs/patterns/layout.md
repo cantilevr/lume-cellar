@@ -79,9 +79,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   `conventions.md`, Rules lint enforces); `ui/` takes every value from `lume-tokens`. The root
   layout's `<html>` and `<body>` come from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
-  for what needs the browser: the error page, `SentryInit`, the cart's quantity stepper, `MoreWines`,
-  `shop`'s `LanguageChoice`, the switch's links, and `WineCard`, which `MoreWines` renders too, with
-  the messages it needs passed by `NextIntlClientProvider`.
+  for what needs the browser: the error page, `SentryInit`, the cart's quantity stepper,
+  `FilterBar`, `MoreWines`, `shop`'s `LanguageChoice`, the switch's links, and `WineCard`, which
+  `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
 - Each page works without JavaScript: links and forms, which JavaScript then makes quicker. The
   exceptions are the error page and the not-found pages a page's `notFound()` leads to, the
   catalogue's and the wine's: Next.js answers a failure, or a `notFound()` thrown while rendering, with
@@ -103,7 +103,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `SellerMark` | The seller's logo, through `next/image`, or their initials without one, as Console's `initialsOf` makes them; drawn on the server, so it shows without JavaScript, which shadcn's `Avatar` needs |
 | `PageIntro` | A page's title, with an action beside it, or under it on phones: the catalogue's `SellerIntro` |
 | `CardGrid`, `ProductCard` | A grid of cards, two a row on phones and four from `md`, each a link to what it shows: a photo, a line above the title and one under it, with no price; the photo fitted whole on a muted background, or lucide's `BottleWine` without one, loaded eagerly where asked. `WineCard`, in `catalogue`'s components, is made of it |
-| `FilterBar` | The filters as selects in a form, with Apply, which JavaScript applies on change |
+| `FilterBar` | Three filters as native selects in Next.js's `Form`, a GET, each "All" first and a value not among its options shown selected; Apply in `noscript`, since JavaScript sends the form on a change; "Clear filters" beside them, a ghost `ButtonLink`, where given. A Client Component, for the change; each select keeps its element, and focus, as the address changes |
 | `BackLink` | A quiet link back, with an arrow, above a page's content: "All wines" |
 | `ProductLayout` | A product's page: its `Gallery` above its parts on phones, beside them from `md`, five twelfths to seven, and an action under the parts, full width on phones |
 | `ProductTitle` | A product's `<h1>`, with a line above it: the producer |
@@ -115,12 +115,13 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `QuantityStepper` | A number with minus and plus, inside a form |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
 | `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab |
-| `EmptyState` | An icon, a title, a line and an action |
+| `EmptyState` | An icon, a title, and a line and an action where given |
 | `Message` | A message in place of a page's content, its title the page's heading, centred, with an icon, a line and an action where given: a wine's not-found, under the seller's header |
 | `PageMessage` | A page that's only a `Message`, filling the screen: the not-found and error pages with no header |
 | `PageHead` | A page's `<title>`, and `noindex` where asked, for a page that can't export metadata: the error page, a Client Component, and the not-found pages below the root, whose 404 Next.js already makes `noindex` |
 | `Button` | shadcn's button, `--control-height` high |
-| `ButtonLink` | A link within the site, styled as an outline button: "See the catalogue" |
+| `NativeSelect` | shadcn's native select, `--control-height` high, which works without JavaScript, as Radix's `Select` doesn't |
+| `ButtonLink` | A link within the site, styled as an outline button, "See the catalogue", or a ghost one, the filters' "Clear filters" |
 | `Document` | `<html>` and `<body>`, with the tokens' and Tailwind's CSS, for the root layout |
 
 ## Text on every page

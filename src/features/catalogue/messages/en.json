@@ -3,5 +3,12 @@
   "contact": "Contact on WhatsApp",
   "contactMessage": "Hello {seller}, I saw your wines on lume.",
   "emptyTitle": "No wines here yet",
-  "emptyBody": "{seller} hasn't published any wines yet."
+  "emptyBody": "{seller} hasn't published any wines yet.",
+  "producer": "Producer",
+  "region": "Region",
+  "grape": "Grape",
+  "all": "All",
+  "apply": "Apply",
+  "clearFilters": "Clear filters",
+  "noMatch": "No wines match these filters."
 }

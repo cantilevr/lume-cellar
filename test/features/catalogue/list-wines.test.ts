@@ -15,7 +15,7 @@ it("asks for the address encoded, so it can't reach another of the API's paths",
     }),
   );
 
-  await listWines("../../admin?x=1", "pt");
+  await listWines("../../admin?x=1", "pt", {});
 
   expect(asked).toEqual(["/cellar/sellers/..%2F..%2Fadmin%3Fx%3D1/wines"]);
 });

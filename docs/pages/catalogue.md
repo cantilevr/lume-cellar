@@ -17,9 +17,17 @@ name again as the page's title, and "Contact on WhatsApp"), `WineFilters`, a `Ca
 | `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds` | When the cart holds something: the header's count of what's still offered |
 
 - **The filters** are a form in the address, `?producer=&region=&grape=`, each a select of the
-  values the seller's published wines have (`SellerResponse.filters`), with "All" first. Without
-  JavaScript, Apply sends the form; with it, a change applies at once. A value that isn't one of the
-  seller's shows no wines, with "Clear filters".
+  values the seller's published wines have (`SellerResponse.filters`), with "All" first, which
+  sends an empty value, read as none; a repeated parameter counts once, its first value. The form
+  keeps `?lang=` when the page isn't in the seller's main language. Without JavaScript, Apply sends
+  the form; with JavaScript, Apply isn't there (it's in `noscript`) and a change applies at once,
+  through Next.js's `Form`, a client-side navigation that keeps the scroll. While a filter is set,
+  "Clear filters" sits beside the selects, a link to the catalogue without filters. A value that
+  isn't one of the seller's shows in its select, selected, and shows no wines, with "Clear filters".
+  A seller with no published wines (none has a producer, which publishing requires) has no filters,
+  and says "No wines here yet" whatever the address's filters. So does a page with no filter set
+  whose wines' call answers none, as when the last wine is unpublished between the seller's call and
+  the wines'.
 - **Infinite scroll:** the page comes with the first 24 wines. `MoreWines`, a client component under
   the grid, watches its own place with an `IntersectionObserver`; 600px before it shows, it calls
   `moreWines`, which reads the next 24 from the API on the server, and appends them, until the API
@@ -52,8 +60,8 @@ name again as the page's title, and "Contact on WhatsApp"), `WineFilters`, a `Ca
 | [Wines](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue) | The grid |
 | [Loading more](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-loading-more) | A spinner under the grid, after 300 ms |
 | [Couldn't load more](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-load-more-failed) | Under the grid: "Couldn't load more wines.", with "Try again"; the wines loaded stay |
-| [No published wines](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-none) | `EmptyState`: "No wines here yet", "{seller} hasn't published any wines yet." |
-| [No wines match](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-no-match) | `EmptyState`: "No wines match these filters.", with "Clear filters" |
+| [No published wines](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-none) | `EmptyState`: "No wines here yet", "{seller} hasn't published any wines yet."; no filters |
+| [No wines match](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-no-match) | `EmptyState`, with lucide's `SearchX`: "No wines match these filters.", with "Clear filters"; the filters stay, with their own "Clear filters" |
 | [No photo](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-no-photo) | A bottle on a muted background |
 | [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-no-whatsapp) | No "Contact on WhatsApp", no cart |
 | [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-one-language) | No language switch; the page in the seller's language, whatever was asked |
