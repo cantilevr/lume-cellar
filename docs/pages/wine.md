@@ -22,8 +22,9 @@ WhatsApp", and `SiteFooter`.
   the quantity. Under the formats, once: "Prices include VAT."
 - **The technical sheet** opens the PDF in a new tab: "Technical sheet (PDF)".
 - **"Ask on WhatsApp"** opens `wa.me` with "Olá {seller}, gostaria de perguntar sobre o {wine}.", in
-  the seller's language, as the cart's message is; the wine's name is the page's, since a name is
-  rarely translated.
+  the seller's language, as the cart's message is; `{wine}` is the producer, the name and the vintage
+  when there is one, as the title has them, with the name in the page's language, since a name is
+  rarely translated. It's built in `wine`'s `ask.ts` (see `layout.md`).
 - A `wineId` that isn't a UUID answers 404 without calling the API.
 - The title is "{producer} {name} {vintage} · {seller}".
 
@@ -45,6 +46,7 @@ WhatsApp", and `SiteFooter`.
 | Key | English | Portuguese |
 |---|---|---|
 | `backToCatalogue` | All wines | Todos os vinhos |
+| `region` | Region | Região |
 | `grapes` | Grapes | Castas |
 | `vintage` | Vintage | Colheita |
 | `alcohol` | Alcohol | Álcool |

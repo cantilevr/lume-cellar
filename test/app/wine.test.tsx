@@ -1,0 +1,291 @@
+// @vitest-environment jsdom
+import { cleanup, screen, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { answer, api, apiUrl, refuse, useApi } from "../api";
+import { aSeller } from "../builders/seller";
+import { aPublicWine } from "../builders/wine";
+import { renderPage, request, requestFor } from "./request";
+import WineRoute, { generateMetadata } from "@/app/[address]/(shop)/[wineId]/page";
+
+vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
+vi.mock("next-intl/server", async () => (await import("./request")).nextIntlServer);
+
+useApi();
+
+beforeEach(() => {
+  request.headers = new Headers();
+});
+
+afterEach(cleanup);
+
+const wineId = "0190a4c2-0000-7000-8000-000000000001";
+const winePath = `/cellar/sellers/casa-ferreira/wines/${wineId}`;
+const params = (address: string, id = wineId) => Promise.resolve({ address, wineId: id });
+
+/** Renders a wine's page as a request for it would, in the language i18n.ts picks. */
+async function openWine(address = "casa-ferreira", acceptLanguage = "pt-PT") {
+  requestFor(address, acceptLanguage);
+  await renderPage(() => WineRoute({ params: params(address), searchParams: Promise.resolve({}) }));
+}
+
+/** A wine with everything a page shows. */
+const crasto = aPublicWine({
+  id: wineId,
+  producer: "Quinta do Crasto",
+  name: "Crasto Superior",
+  vintage: 2020,
+  region: "Douro",
+  grapes: ["Touriga Nacional", "Touriga Franca"],
+  alcohol: 135,
+  notes: "Fruta vermelha madura.",
+  photoUrl: "https://files.lumeserve.com/accounts/1/wines/a/photo.jpg",
+  sheetUrl: "https://files.lumeserve.com/accounts/1/wines/a/sheet.pdf",
+  offers: [
+    { id: "o1", label: null, units: 1, volumeMl: 750, price: { cents: 1850, currency: "EUR" } },
+    {
+      id: "o2",
+      label: "Garrafeira",
+      units: 1,
+      volumeMl: 1500,
+      price: { cents: 4200, currency: "EUR" },
+    },
+    { id: "o3", label: null, units: 6, volumeMl: 750, price: { cents: 10500, currency: "EUR" } },
+  ],
+});
+
+/** The facts, as each term and its value. */
+function facts() {
+  const list = document.querySelector("dl");
+  return [...(list?.querySelectorAll("dt") ?? [])].map(
+    (term) => `${term.textContent}: ${term.nextElementSibling?.textContent}`,
+  );
+}
+
+/** The formats, as each one's text; `Intl`'s no-break spaces as spaces. */
+function formats() {
+  const list = screen.getByRole("heading", { name: /Formatos|Formats/ }).nextElementSibling;
+  return within(list as HTMLElement)
+    .getAllByRole("listitem")
+    .map((item) => item.textContent.replaceAll("\u00a0", " "));
+}
+
+describe("a wine", () => {
+  it("shows its producer and title, its facts, notes and formats, in Portuguese", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+
+    await openWine();
+
+    expect(screen.getByText("Quinta do Crasto")).toBeDefined();
+    expect(screen.getByRole("heading", { level: 1, name: "Crasto Superior 2020" })).toBeDefined();
+    expect(facts()).toEqual([
+      "Região: Douro",
+      "Castas: Touriga Nacional, Touriga Franca",
+      "Colheita: 2020",
+      "Álcool: 13,5%",
+    ]);
+    expect(screen.getByRole("heading", { name: "Notas de prova" })).toBeDefined();
+    expect(screen.getByText("Fruta vermelha madura.")).toBeDefined();
+    expect(formats()).toEqual([
+      "750 ml18,50 €",
+      "Garrafeira, 1,5 l42,00 €",
+      "Caixa de 6 x 750 ml105,00 €",
+    ]);
+    expect(screen.getByText("Preços com IVA incluído.")).toBeDefined();
+  });
+
+  it("formats its facts and formats in English for an English page", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["en"] })),
+      answer(winePath, { ...crasto, alcohol: 140 }),
+    );
+
+    await openWine("casa-ferreira", "en-GB");
+
+    expect(facts()).toEqual([
+      "Region: Douro",
+      "Grapes: Touriga Nacional, Touriga Franca",
+      "Vintage: 2020",
+      "Alcohol: 14%",
+    ]);
+    expect(formats()).toEqual([
+      "750 ml€18.50",
+      "Garrafeira, 1.5 l€42.00",
+      "Case of 6 x 750 ml€105.00",
+    ]);
+    expect(screen.getByText("Prices include VAT.")).toBeDefined();
+  });
+
+  it("asks the API for the wine in the page's language, its address and id encoded", async () => {
+    const asked: { path: string; language: string | null }[] = [];
+    api.use(
+      answer("/cellar/sellers/quinta-x", aSeller({ languages: ["en"] })),
+      http.get(`${apiUrl}/cellar/sellers/:address/wines/:wineId`, ({ request }) => {
+        asked.push({
+          path: new URL(request.url).pathname,
+          language: request.headers.get("accept-language"),
+        });
+        return HttpResponse.json(crasto);
+      }),
+    );
+
+    requestFor("quinta-x");
+    await renderPage(() =>
+      WineRoute({ params: params("quinta-x", "a/../b?c"), searchParams: Promise.resolve({}) }),
+    );
+
+    expect(asked).toEqual([
+      { path: "/cellar/sellers/quinta-x/wines/a%2F..%2Fb%3Fc", language: "en" },
+    ]);
+  });
+
+  it("links back to the catalogue, and opens the technical sheet in a new tab", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+
+    await openWine();
+
+    expect(screen.getByRole("link", { name: "Todos os vinhos" }).getAttribute("href")).toBe(
+      "/casa-ferreira",
+    );
+    const sheet = screen.getByRole("link", { name: "Ficha técnica (PDF)" });
+    expect(sheet.getAttribute("href")).toBe(crasto.sheetUrl);
+    expect(sheet.getAttribute("target")).toBe("_blank");
+  });
+
+  it("shows its photo resized for the page, loaded first", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+
+    await openWine();
+
+    const photo = document.querySelector("img");
+    expect(photo?.getAttribute("alt")).toBe("");
+    expect(photo?.getAttribute("sizes")).toBe("(min-width: 768px) 440px, 100vw");
+    expect(photo?.getAttribute("loading")).toBe("eager");
+    const src = new URL(photo?.getAttribute("src") ?? "", "http://cellar.test");
+    expect(src.pathname).toBe("/_next/image");
+    expect(src.searchParams.get("url")).toBe(crasto.photoUrl);
+  });
+
+  it("shows a bottle without a photo", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller()),
+      answer(winePath, { ...crasto, photoUrl: null }),
+    );
+
+    await openWine();
+
+    expect(document.querySelector("img")).toBeNull();
+    expect(document.querySelector("svg.lucide-bottle-wine")).not.toBeNull();
+  });
+
+  it("leaves out what it hasn't: region, grapes, vintage, notes, the sheet", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller()),
+      answer(winePath, {
+        ...crasto,
+        name: "Bruto",
+        vintage: null,
+        region: null,
+        grapes: [],
+        notes: null,
+        sheetUrl: null,
+      }),
+    );
+
+    await openWine();
+
+    expect(screen.getByRole("heading", { level: 1, name: "Bruto" })).toBeDefined();
+    expect(facts()).toEqual(["Álcool: 13,5%"]);
+    expect(screen.queryByRole("heading", { name: "Notas de prova" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Ficha técnica (PDF)" })).toBeNull();
+    expect(screen.queryByText(/NV/)).toBeNull();
+  });
+
+  it("is a 404 when the wine isn't published, or the seller is gone by its call", async () => {
+    for (const code of ["cellar.wine.not_found", "cellar.seller.not_found"]) {
+      api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), refuse(winePath, 404, code));
+
+      await expect(
+        WineRoute({ params: params("casa-ferreira"), searchParams: Promise.resolve({}) }),
+      ).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+    }
+  });
+
+  it("throws the API's failure, for the error page", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller()),
+      refuse(winePath, 500, "server.error"),
+    );
+
+    await expect(
+      WineRoute({ params: params("casa-ferreira"), searchParams: Promise.resolve({}) }),
+    ).rejects.toMatchObject({ status: 500 });
+  });
+});
+
+describe("Ask on WhatsApp", () => {
+  it("opens a message to the seller about the wine", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller({ whatsapp: "+351 912 345 678" })),
+      answer(winePath, crasto),
+    );
+
+    await openWine();
+
+    const ask = screen.getByRole("link", { name: "Perguntar por WhatsApp" });
+    expect(ask.getAttribute("href")).toBe(
+      `https://wa.me/351912345678?text=${encodeURIComponent(
+        "Olá Casa Ferreira, gostaria de perguntar sobre o Quinta do Crasto Crasto Superior 2020.",
+      )}`,
+    );
+    expect(ask.getAttribute("target")).toBe("_blank");
+  });
+
+  it("writes the message in English for a seller whose main language is English", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["en", "pt"] })),
+      answer(winePath, { ...crasto, vintage: null }),
+    );
+
+    await openWine();
+
+    const ask = screen.getByRole("link", { name: "Ask on WhatsApp" });
+    expect(new URL(ask.getAttribute("href") ?? "").searchParams.get("text")).toBe(
+      "Hello Casa Ferreira, I'd like to ask about Quinta do Crasto Crasto Superior.",
+    );
+  });
+
+  it("isn't there for a seller without WhatsApp", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller({ whatsapp: null })),
+      answer(winePath, crasto),
+    );
+
+    await openWine();
+
+    expect(screen.getByRole("heading", { level: 1 })).toBeDefined();
+    expect(screen.queryByRole("link", { name: /WhatsApp/ })).toBeNull();
+  });
+});
+
+describe("the title", () => {
+  for (const { wine, title } of [
+    { wine: crasto, title: "Quinta do Crasto Crasto Superior 2020 · Casa Ferreira" },
+    {
+      wine: { ...crasto, vintage: null },
+      title: "Quinta do Crasto Crasto Superior · Casa Ferreira",
+    },
+  ]) {
+    it(`is "${title}"`, async () => {
+      api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, wine));
+      requestFor("casa-ferreira");
+
+      const metadata = await generateMetadata({
+        params: params("casa-ferreira"),
+        searchParams: Promise.resolve({}),
+      });
+
+      expect(metadata.title).toBe(title);
+    });
+  }
+});

@@ -11,13 +11,15 @@ import { EmptyState } from "@/ui/empty-state";
 const eagerCards = 8;
 
 type Props = {
+  /** The seller's address, which their wines' pages are under. */
+  address: string;
   seller: Seller;
   contactLink: string | undefined;
   wines: Wine[];
 };
 
 /** A seller's catalogue, under their header: who they are, and their published wines. */
-function Catalogue({ seller, contactLink, wines }: Props) {
+function Catalogue({ address, seller, contactLink, wines }: Props) {
   const t = useTranslations("catalogue");
   return (
     <>
@@ -31,7 +33,7 @@ function Catalogue({ seller, contactLink, wines }: Props) {
       ) : (
         <CardGrid>
           {wines.map((wine, index) => (
-            <WineCard key={wine.id} wine={wine} eager={index < eagerCards} />
+            <WineCard key={wine.id} address={address} wine={wine} eager={index < eagerCards} />
           ))}
         </CardGrid>
       )}

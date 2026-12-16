@@ -13,7 +13,8 @@
 
 A page's test renders it as a request would: `next/headers` mocked with the request's headers,
 `app/i18n.ts`'s config for its language and messages, then its layout and page, awaited, inside
-`NextIntlClientProvider`; `test/api.ts` answers as the API, with MSW, and fails a test whose call it
+`NextIntlClientProvider`, through `test/app/request.tsx`, which also answers next-intl's server
+entry from that config; `test/api.ts` answers as the API, with MSW, and fails a test whose call it
 doesn't answer. The timeout's test takes the client's settings from `platform/api/`, with its
 retries, under fake timers.
 

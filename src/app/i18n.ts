@@ -3,6 +3,7 @@ import type {} from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 import { catalogueMessages } from "@/features/catalogue";
 import { getSeller, mainLanguageOf, shopMessages } from "@/features/shop";
+import { wineMessages } from "@/features/wine";
 import { addressHeader } from "@/platform/i18n/address";
 import { type Language, languageAsked } from "@/platform/i18n/language";
 import { messages } from "@/platform/i18n/messages";
@@ -33,6 +34,7 @@ function messagesIn(language: Language) {
     ...messages[language],
     shop: shopMessages[language],
     catalogue: catalogueMessages[language],
+    wine: wineMessages[language],
   };
 }
 

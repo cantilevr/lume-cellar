@@ -1,36 +1,15 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answer, api, apiUrl, refuse, useApi } from "../api";
 import { aSeller } from "../builders/seller";
 import { aPublicWine, aWinePage } from "../builders/wine";
+import { renderPage, request, requestFor } from "./request";
 import CataloguePage, { generateMetadata } from "@/app/[address]/(shop)/page";
-import requestConfig from "@/app/i18n";
-import { addressHeader } from "@/platform/i18n/address";
 
-const request = vi.hoisted(() => ({ headers: new Headers() }));
-vi.mock("next/headers", () => ({ headers: async () => request.headers }));
-// next-intl's server entry refuses outside a Server Component: its calls are answered from i18n.ts's
-// config for the request, as on the server.
-vi.mock("next-intl/server", async () => {
-  const { createTranslator } = await import("next-intl");
-  const config = async () => {
-    const { default: i18n } = await import("@/app/i18n");
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- a required parameter, unused by i18n.ts
-    return i18n({ requestLocale: Promise.resolve(undefined) });
-  };
-  return {
-    getRequestConfig: <Config,>(c: Config) => c,
-    getLocale: async () => (await config()).locale,
-    getTranslations: async (namespace: string) => {
-      const { locale, messages } = await config();
-      if (!messages) throw new Error("i18n.ts gave no messages");
-      return createTranslator({ locale, messages, namespace });
-    },
-  };
-});
+vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
+vi.mock("next-intl/server", async () => (await import("./request")).nextIntlServer);
 
 useApi();
 
@@ -44,14 +23,9 @@ const params = (address: string) => Promise.resolve({ address });
 
 /** Renders the catalogue as a request for it would, in the language i18n.ts picks. */
 async function openCatalogue(address: string, acceptLanguage = "pt-PT") {
-  request.headers = new Headers({ [addressHeader]: address, "accept-language": acceptLanguage });
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- a required parameter, unused by i18n.ts
-  const { locale, messages } = await requestConfig({ requestLocale: Promise.resolve(undefined) });
-  const page = await CataloguePage({ params: params(address), searchParams: Promise.resolve({}) });
-  render(
-    <NextIntlClientProvider locale={locale} messages={messages}>
-      {page}
-    </NextIntlClientProvider>,
+  requestFor(address, acceptLanguage);
+  await renderPage(() =>
+    CataloguePage({ params: params(address), searchParams: Promise.resolve({}) }),
   );
 }
 
@@ -143,7 +117,20 @@ describe("the wines", () => {
       "Quinta do CrastoCrasto Superior 2020Douro",
       "NiepoortRedoma",
     ]);
-    expect(screen.queryByRole("link", { name: /Crasto/ })).toBeNull();
+  });
+
+  it("opens each wine from its card", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
+    answerWines(
+      "casa-ferreira",
+      aWinePage([aPublicWine({ id: "0190a4c2-0000-7000-8000-00000000000a", name: "Redoma" })]),
+    );
+
+    await openCatalogue("casa-ferreira");
+
+    expect(screen.getByRole("link", { name: /Redoma/ }).getAttribute("href")).toBe(
+      "/casa-ferreira/0190a4c2-0000-7000-8000-00000000000a",
+    );
   });
 
   it("shows a photo resized for the card, and a bottle without one", async () => {
@@ -220,7 +207,7 @@ describe("the title", () => {
   ]) {
     it(`is "${title}"`, async () => {
       api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: [...languages] })));
-      request.headers = new Headers({ [addressHeader]: "casa-ferreira" });
+      requestFor("casa-ferreira");
 
       const metadata = await generateMetadata({
         params: params("casa-ferreira"),

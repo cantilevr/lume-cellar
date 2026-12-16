@@ -1,0 +1,14 @@
+{
+  "backToCatalogue": "Todos os vinhos",
+  "region": "Região",
+  "grapes": "Castas",
+  "vintage": "Colheita",
+  "alcohol": "Álcool",
+  "notes": "Notas de prova",
+  "formats": "Formatos",
+  "caseOf": "Caixa de {units} x {size}",
+  "vatIncluded": "Preços com IVA incluído.",
+  "sheet": "Ficha técnica (PDF)",
+  "ask": "Perguntar por WhatsApp",
+  "askMessage": "Olá {seller}, gostaria de perguntar sobre o {wine}."
+}
