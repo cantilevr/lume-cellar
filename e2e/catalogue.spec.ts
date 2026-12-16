@@ -1,6 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
-import { test } from "./support/seed";
+import { type Seller, test } from "./support/seed";
+
+/** Publishes 25 wines, one more than a page holds, named in the API's order: Produtor 01 to 25. */
+async function publishAPageAndOne(seller: Seller) {
+  await Promise.all(
+    Array.from({ length: 25 }, async (_, index) => {
+      const producer = `Produtor ${String(index + 1).padStart(2, "0")}`;
+      await seller.publishWine(await seller.addWine({ producer }));
+    }),
+  );
+}
 
 test("a seller's catalogue shows their published wines, and not their drafts", async ({
   page,
@@ -74,6 +84,31 @@ test("filters that match nothing say so, with Clear filters", async ({ page, sel
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
 });
 
+test("more wines load as the buyer scrolls to the grid's end", async ({ page, seller }) => {
+  await publishAPageAndOne(seller);
+  await page.goto(`/${seller.address}`);
+  const wines = page.getByRole("main").getByRole("listitem");
+  await expect(wines).toHaveCount(24);
+  await expect(page.getByRole("link", { name: "Mais vinhos" })).toHaveCount(0);
+
+  await wines.last().scrollIntoViewIfNeeded();
+
+  await expect(wines).toHaveCount(25);
+  await expect(wines.last()).toContainText("Produtor 25");
+});
+
+test("a cursor the API refuses redirects to the first page, keeping the filters", async ({
+  page,
+  seller,
+}) => {
+  await seller.publishWine(await seller.addWine({ producer: "Niepoort" }));
+
+  await page.goto(`/${seller.address}?producer=Niepoort&after=damaged`);
+
+  await expect(page).toHaveURL(`/${seller.address}?producer=Niepoort`);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -90,5 +125,24 @@ test.describe("without JavaScript", () => {
     await expect(wines).toHaveCount(1);
     await expect(wines).toContainText("Quinta do Crasto");
     await expect(page.getByRole("combobox", { name: "Região" })).toHaveValue("Dão");
+  });
+
+  test("More wines opens the next 24 on a page of their own, noindex, follow", async ({
+    page,
+    seller,
+  }) => {
+    await publishAPageAndOne(seller);
+    await page.goto(`/${seller.address}`);
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(24);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+
+    await page.getByRole("link", { name: "Mais vinhos" }).click();
+
+    await expect(page).toHaveURL(/[?&]after=/);
+    const wines = page.getByRole("main").getByRole("listitem");
+    await expect(wines).toHaveCount(1);
+    await expect(wines).toContainText("Produtor 25");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
+    await expect(page.getByRole("link", { name: "Mais vinhos" })).toHaveCount(0);
   });
 });
