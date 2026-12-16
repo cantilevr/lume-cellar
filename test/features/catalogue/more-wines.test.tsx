@@ -9,16 +9,15 @@ import type { Filters } from "@/features/catalogue/model/filters";
 import type { Wine, WinePage } from "@/features/catalogue/model/wine";
 import type { Language } from "@/platform/i18n/language";
 
-watchIntersections();
-
 beforeEach(() => {
+  watchIntersections();
   observers.length = 0;
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
-  vi.stubGlobal("navigation", undefined);
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   sessionStorage.clear();
 });
@@ -249,9 +248,14 @@ for (const { after, next } of [
 describe("back to the same place", () => {
   const key = "lume.catalogue:quinta-x:en:region=Douro";
 
-  /** The page on the history entry `entry`, as the Navigation API says. */
-  function onEntry(entry: string) {
-    vi.stubGlobal("navigation", { currentEntry: { key: entry } });
+  const place = { wines: [aWine(25)], next: "cursor-2", scrollY: 1200 };
+
+  /** The page on the history entry `entry`, with `history` the entries the browser holds. */
+  function onEntry(entry: string, history = ["entry-1", "entry-2", "entry-3"]) {
+    vi.stubGlobal("navigation", {
+      currentEntry: { key: entry },
+      entries: () => history.map((key) => ({ key })),
+    });
   }
 
   function kept() {
@@ -259,10 +263,7 @@ describe("back to the same place", () => {
   }
 
   function keep(entry: string) {
-    sessionStorage.setItem(
-      key,
-      JSON.stringify({ entry, wines: [aWine(25)], next: "cursor-2", scrollY: 1200 }),
-    );
+    sessionStorage.setItem(key, JSON.stringify({ [entry]: place }));
   }
 
   it("keeps, as the buyer leaves, the wines appended, the cursor and where the page was", async () => {
@@ -276,10 +277,7 @@ describe("back to the same place", () => {
     unmount();
 
     expect(kept()).toEqual({
-      entry: "entry-1",
-      wines: [aWine(25)],
-      next: "cursor-2",
-      scrollY: 900,
+      "entry-1": { wines: [aWine(25)], next: "cursor-2", scrollY: 900 },
     });
   });
 
@@ -315,6 +313,29 @@ describe("back to the same place", () => {
     renderGrid(aLoad().load);
 
     expect(kept()).toBeNull();
+  });
+
+  it("keeps each entry's place: a later visit with the same filters doesn't lose an earlier one", () => {
+    onEntry("entry-3");
+    keep("entry-1");
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(0);
+    renderGrid(aLoad().load).unmount();
+
+    onEntry("entry-1");
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    renderGrid(aLoad().load);
+
+    expect(cards()).toEqual(["Quinta do CrastoWine 25"]);
+  });
+
+  it("drops the places of entries no longer in the history", () => {
+    onEntry("entry-3", ["entry-3"]);
+    keep("entry-1");
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(0);
+
+    renderGrid(aLoad().load).unmount();
+
+    expect(kept()).toEqual({ "entry-3": { wines: [], next: "cursor-1", scrollY: 0 } });
   });
 
   it("any other arrival starts from the first 24", () => {
@@ -380,11 +401,6 @@ describe("back to the same place", () => {
 
     expect(cards()).toEqual([]);
     unmount();
-    expect(kept()).toEqual({
-      entry: "entry-1",
-      wines: [aWine(25)],
-      next: "cursor-2",
-      scrollY: 1200,
-    });
+    expect(kept()).toEqual({ "entry-1": place });
   });
 });

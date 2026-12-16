@@ -5,8 +5,8 @@ import type { Language } from "@/platform/i18n/language";
 /** Where a buyer left a catalogue: the wines appended after the first 24, the cursor, the scroll. */
 type Place = { wines: Wine[]; next: string | null; scrollY: number };
 
-/** A catalogue's place in `sessionStorage`, with the history entry it was left from. */
-type Kept = Place & { entry: string };
+/** A catalogue's places in `sessionStorage`, one for each history entry it was left from. */
+type Kept = Record<string, Place>;
 
 function storageKey(address: string, filters: Filters, language: Language) {
   return `lume.catalogue:${address}:${language}:${new URLSearchParams(filters)}`;
@@ -18,21 +18,36 @@ function storageKey(address: string, filters: Filters, language: Language) {
  * every arrival starts again.
  */
 function currentEntry() {
-  return typeof navigation === "undefined"
-    ? undefined
-    : (navigation.currentEntry?.key ?? undefined);
+  return typeof navigation === "undefined" ? undefined : navigation.currentEntry?.key;
+}
+
+function read(key: string): Kept {
+  return (JSON.parse(sessionStorage.getItem(key) ?? "null") as Kept | null) ?? {};
 }
 
 /**
- * The place kept for this catalogue if the browser came back to the entry it was left from, taken
+ * Keeps the places of the entries still in the history, so they don't pile up, and none once there
+ * are none.
+ */
+function write(key: string, kept: Kept) {
+  const inHistory = new Set(navigation.entries().map((entry) => entry.key));
+  const places = Object.entries(kept).filter(([entry]) => inHistory.has(entry));
+  if (places.length === 0) sessionStorage.removeItem(key);
+  else sessionStorage.setItem(key, JSON.stringify(Object.fromEntries(places)));
+}
+
+/**
+ * The place kept for this catalogue if the browser came back to an entry it was left from, taken
  * out of storage so that a reload, or a later arrival, starts again.
  */
 function takePlace(key: string, entry: string): Place | undefined {
   try {
-    const kept = JSON.parse(sessionStorage.getItem(key) ?? "null") as Kept | null;
-    if (kept?.entry !== entry) return undefined;
-    sessionStorage.removeItem(key);
-    return { wines: kept.wines, next: kept.next, scrollY: kept.scrollY };
+    const kept = read(key);
+    const place = kept[entry];
+    if (!place) return undefined;
+    delete kept[entry];
+    write(key, kept);
+    return place;
   } catch {
     // Storage the browser refuses, or what isn't ours: starting again is all a buyer loses.
     return undefined;
@@ -41,7 +56,7 @@ function takePlace(key: string, entry: string): Place | undefined {
 
 function keepPlace(key: string, entry: string, place: Place) {
   try {
-    sessionStorage.setItem(key, JSON.stringify({ ...place, entry } satisfies Kept));
+    write(key, { ...read(key), [entry]: place });
   } catch {
     // Full or refused storage: a back starts again.
   }
