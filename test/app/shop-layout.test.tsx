@@ -15,6 +15,15 @@ import { type Language, languageHeader } from "@/platform/i18n/language";
 
 const request = vi.hoisted(() => ({ headers: new Headers() }));
 vi.mock("next/headers", () => ({ headers: async () => request.headers }));
+// The browser's address, which the language switch reads: the request's, as on a first load.
+vi.mock("next/navigation", async (importOriginal) => {
+  const browserUrl = () => new URL(request.headers.get(urlHeader) ?? "/", "http://localhost");
+  return {
+    ...(await importOriginal<typeof import("next/navigation")>()),
+    usePathname: () => browserUrl().pathname,
+    useSearchParams: () => browserUrl().searchParams,
+  };
+});
 // Outside a Server Component, next-intl's server entry refuses; on the server it's the identity.
 vi.mock("next-intl/server", () => ({ getRequestConfig: <Config,>(config: Config) => config }));
 
@@ -79,6 +88,48 @@ describe("a seller's header", () => {
     expect(within(header).getByText("CF")).toBeDefined();
     expect(within(header).getByText("Casa Ferreira")).toBeDefined();
   });
+});
+
+describe("the language switch", () => {
+  it("shows PT and EN for a seller with two languages, the page's marked", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"] })));
+
+    await openSellerPage("quinta-x", "en");
+
+    const languages = within(screen.getByRole("banner")).getByRole("navigation", {
+      name: "Language",
+    });
+    const [pt, en] = within(languages).getAllByRole("link");
+    expect(pt?.textContent).toBe("PT");
+    expect(en?.textContent).toBe("EN");
+    expect(pt?.getAttribute("aria-current")).toBeNull();
+    expect(en?.getAttribute("aria-current")).toBe("true");
+    for (const link of [pt, en]) expect(link?.getAttribute("rel")).toBe("nofollow");
+  });
+
+  it("links each to the same address, with ?lang= and choose=1, keeping its query", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["en", "pt"] })));
+
+    await openSellerPage("quinta-x", "pt", "/quinta-x/0190a4c2?grape=Baga&lang=pt");
+
+    const languages = screen.getByRole("navigation", { name: "Idioma" });
+    expect(within(languages).getByRole("link", { name: "PT" }).getAttribute("href")).toBe(
+      "/quinta-x/0190a4c2?grape=Baga&lang=pt&choose=1",
+    );
+    expect(within(languages).getByRole("link", { name: "EN" }).getAttribute("href")).toBe(
+      "/quinta-x/0190a4c2?grape=Baga&lang=en&choose=1",
+    );
+  });
+
+  for (const languages of [["pt"], ["en"]] as const) {
+    it(`isn't there for a seller with ${languages[0]} alone`, async () => {
+      api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: [...languages] })));
+
+      await openSellerPage("quinta-x", "en");
+
+      expect(screen.queryByRole("navigation")).toBeNull();
+    });
+  }
 });
 
 describe("a seller's footer", () => {

@@ -26,14 +26,22 @@ not-found and error pages, are in the language asked.
   it, from the shop's layout. Not 301 or 308: browsers keep those, and the seller may add the language
   later.
 - **The switch,** in the header, shows only when the seller has two languages, and only on a seller's
-  pages. It's two links, `PT` and `EN`, `rel="nofollow"`, to the same address with `?lang=` and
-  `choose=1`. The proxy, seeing `choose=1`, sets `lume_lang` to that language for 6 months, and
-  redirects, 307, to the address without `choose`. That's the only way the cookie is set: following a
-  link with `?lang=`, shared or from a search engine, shows that language and keeps nothing, and a
-  page never sets a cookie while it renders, which App Router doesn't allow.
+  pages. It's two links, `PT` and `EN`, `rel="nofollow"`, the page's language marked with
+  `aria-current`, to the same address with `?lang=` and `choose=1`, keeping the rest of its query:
+  the browser's address, which `LanguageChoice` reads (see `layout.md`).
+  They're plain links, not Next.js's `Link`: a prefetch would follow one, and keep a language the
+  buyer didn't choose, and a full load is what changes `<html lang>`. The proxy, seeing `choose=1`,
+  sets `lume_lang` to that language for 6 months, and redirects, 307, to the address without
+  `choose`. With no `?lang=`, or one naming neither language, it still drops `choose`, and sets no
+  cookie. The cookie is `Path=/`, `Max-Age` 180 days, `HttpOnly`, as only the server reads it,
+  `Secure` and `SameSite=Lax`, so it's sent when a buyer arrives from a link in WhatsApp. That's the
+  only way the cookie is set: following a link with `?lang=`, shared or from a search engine, shows
+  that language and keeps nothing, and a page never sets a cookie while it renders, which App Router
+  doesn't allow.
 - **Links inside a seller's pages carry `?lang=`** when the page isn't in the seller's main language,
   so a page reached from an English page is English too, for buyers without the cookie and for search
-  engines.
+  engines. `shop`'s `sellerPath` adds it: a card's link to its wine, "All wines", and a wine's
+  not-found page's "See the catalogue".
 - **Pages vary by language,** and each language has its own address for search engines (see
   `search.md`). They're never stored, `Cache-Control: private, no-store` (see `rendering.md`), so no
   cache can serve one language for another, and they send no `Vary` of their own: Next.js sets a

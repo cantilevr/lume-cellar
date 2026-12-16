@@ -6,6 +6,18 @@ const languageHeader = "x-lume-language";
 /** The cookie that keeps the language a buyer chose with the switch. */
 const languageCookie = "lume_lang";
 
+/**
+ * The `lume_lang` cookie's attributes: kept 180 days, read only by the server, sent only over HTTPS,
+ * and on a link from another site, as a buyer arriving from WhatsApp follows.
+ */
+const languageCookieOptions = {
+  path: "/",
+  maxAge: 180 * 24 * 60 * 60,
+  httpOnly: true,
+  secure: true,
+  sameSite: "lax",
+} as const;
+
 const htmlLangs: Record<Language, string> = { pt: "pt-PT", en: "en-GB" };
 
 type Asked = {
@@ -54,16 +66,32 @@ function languageOf(tag: string): Language | undefined {
   return undefined;
 }
 
+/**
+ * The language switch's link to a path and query in a language: the same address, with `?lang=`
+ * and `choose=1`, which the proxy turns into the `lume_lang` cookie. `/quinta-x?grape=Baga` in
+ * English is `/quinta-x?grape=Baga&lang=en&choose=1`.
+ */
+function choiceUrl(pathAndQuery: string, language: Language) {
+  const start = pathAndQuery.indexOf("?");
+  const path = start === -1 ? pathAndQuery : pathAndQuery.slice(0, start);
+  const query = new URLSearchParams(start === -1 ? "" : pathAndQuery.slice(start));
+  query.set("lang", language);
+  query.set("choose", "1");
+  return `${path}?${query.toString()}`;
+}
+
 function htmlLangOf(language: Language) {
   return htmlLangs[language];
 }
 
 export {
+  choiceUrl,
   htmlLangOf,
   type Language,
   languageAccepted,
   languageAsked,
   languageCookie,
+  languageCookieOptions,
   languageHeader,
   languageNamed,
 };

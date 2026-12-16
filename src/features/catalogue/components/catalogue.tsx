@@ -1,9 +1,9 @@
 import { Wine as WineIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { SellerIntro } from "./seller-intro";
 import { WineCard } from "./wine-card";
 import type { Wine } from "@/features/catalogue/model/wine";
-import type { Seller } from "@/features/shop";
+import { type Seller, sellerPath } from "@/features/shop";
 import { CardGrid } from "@/ui/card-grid";
 import { EmptyState } from "@/ui/empty-state";
 
@@ -21,6 +21,7 @@ type Props = {
 /** A seller's catalogue, under their header: who they are, and their published wines. */
 function Catalogue({ address, seller, contactLink, wines }: Props) {
   const t = useTranslations("catalogue");
+  const language = useLocale();
   return (
     <>
       <SellerIntro seller={seller} contactLink={contactLink} />
@@ -33,7 +34,12 @@ function Catalogue({ address, seller, contactLink, wines }: Props) {
       ) : (
         <CardGrid>
           {wines.map((wine, index) => (
-            <WineCard key={wine.id} address={address} wine={wine} eager={index < eagerCards} />
+            <WineCard
+              key={wine.id}
+              href={sellerPath(seller, language, `/${address}/${wine.id}`)}
+              wine={wine}
+              eager={index < eagerCards}
+            />
           ))}
         </CardGrid>
       )}

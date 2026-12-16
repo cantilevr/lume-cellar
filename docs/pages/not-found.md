@@ -15,8 +15,10 @@
   to every 404. `app/not-found.tsx` sets the title with `generateMetadata`; Next.js ignores the
   metadata of a not-found page below the root, so the catalogue's and the wine's render it through
   `ui/`'s `PageHead`, without its `noindex`.
-- Every one is `noindex`, without the language switch, in the language `language.md`'s table picks;
-  none has the seller's header, except the wine's, whose seller exists, in the seller's language.
+- Every one is `noindex`, in the language `language.md`'s table picks; none has the seller's header,
+  except the wine's, whose seller exists: it's in the page's language, one the seller has, under
+  their whole header, with the language switch when they have two, which opens the same address in
+  the other language.
 - The catalogue's and the wine's need JavaScript: their 404 comes from a `notFound()` thrown while
   the page renders, which Next.js answers with its bare document, the status and `noindex` only, and
   the browser draws the page from it. `app/not-found.tsx`, for an address no route matches, is drawn

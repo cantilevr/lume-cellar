@@ -25,6 +25,8 @@ WhatsApp", and `SiteFooter`.
   the seller's language, as the cart's message is; `{wine}` is the producer, the name and the vintage
   when there is one, as the title has them, with the name in the page's language, since a name is
   rarely translated. It's built in `wine`'s `ask.ts` (see `layout.md`).
+- **"All wines"** and the not-found page's "See the catalogue" carry `?lang=` when the page isn't in
+  the seller's main language (see `language.md`).
 - A `wineId` that isn't a UUID answers 404 without calling the API.
 - The title is "{producer} {name} {vintage} · {seller}".
 
