@@ -19,7 +19,9 @@ src/
       (shop)/
         layout.tsx            loads the seller, or notFound(); the header and the footer, from shop
         page.tsx              the catalogue
+        opengraph-image.tsx   the catalogue's link preview, the seller's logo (see search.md)
         [wineId]/page.tsx     a wine
+        [wineId]/opengraph-image.tsx  a wine's link preview, its photo or the seller's logo
         [wineId]/not-found.tsx  "This wine is no longer in the catalogue", inside the seller's header
         cart/page.tsx         the cart
     error.tsx                 the error page
@@ -29,12 +31,13 @@ src/
   features/                   what a buyer does, one folder each
     shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer; the `wa.me` link, `whatsAppLink`, for the catalogue, a wine and the cart
     catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts; the Server Action moreWines, in more-wines.ts; the place kept for a back, in components/place.ts
-    wine/                     a wine's page and its not-found; "Ask on WhatsApp"'s link, in ask.ts
+    wine/                     a wine's page and its not-found; "Ask on WhatsApp"'s link, in ask.ts; its link preview's description, in preview.ts
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes
     i18n/                     the language's choice, the address's header, the formats (money, sizes, alcohol), platform's own messages
     observability/            the log lines, the request's id, Sentry's settings, SentryInit and the browser's Sentry, loaded by it
+    preview/                  a link preview's image: a photo or a logo fetched, turned into PNG with sharp, drawn by ImageResponse (see search.md)
     security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
 ```
@@ -125,6 +128,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `NativeSelect` | shadcn's native select, `--control-height` high, which works without JavaScript, as Radix's `Select` doesn't |
 | `ButtonLink` | A link within the site, styled as an outline button, "See the catalogue", or a ghost one, the filters' "Clear filters" |
 | `Document` | `<html>` and `<body>`, with the tokens' and Tailwind's CSS, for the root layout |
+| `PreviewImage` | A link preview's picture, drawn by `ImageResponse`, in inline styles, the only ones it takes: an image fitted whole, centred on the tokens' muted colour, or the colour alone |
 
 ## Text on every page
 

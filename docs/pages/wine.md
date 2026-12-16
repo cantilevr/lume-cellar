@@ -31,6 +31,8 @@ WhatsApp", and `SiteFooter`.
 - The title is "{producer} {name} {vintage} · {seller}". Its canonical address is
   `/{address}/{wineId}`, the id as the API answers it, in lowercase, with `?lang=` and its
   alternates for a seller with two languages (see `search.md`).
+- A shared link's preview is the wine's full name, its region and cheapest format ("Douro · From
+  €18.50, 750 ml"), and its photo, or the seller's logo; with neither, no image (see `search.md`).
 
 ## States
 

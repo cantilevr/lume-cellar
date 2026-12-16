@@ -16,6 +16,7 @@ rendered, public app differs.
 | next-intl | Messages in Portuguese and English (see `patterns/language.md`) |
 | Sentry, `@sentry/nextjs` | Errors from the server and the browser, in its EU region, with no buyer's IP address, cookie or header (see Running). Without `withSentryConfig`, its build wrapper: no source maps are uploaded, and the build needs no Sentry token |
 | `lucide-react` | Icons, as in Console |
+| `sharp` | A link preview's photo or logo, turned into PNG for `ImageResponse` (see `patterns/search.md`) |
 | Vitest, Testing Library, MSW, Playwright | The tests (see `patterns/testing.md`) |
 | ESLint, Prettier, commitlint | As in Console (see Rules lint enforces), with Next.js's own plugin, `@next/eslint-plugin-next` |
 

@@ -16,7 +16,9 @@ import { alternatesOf, getSeller } from "@/features/shop";
  * The title; the canonical address and its alternates, the catalogue's own, without the filters or
  * the cursor, so neither a filtered view nor a later page is indexed as a page of its own; and on a
  * later page, `?after=`, `noindex, follow`: search engines follow it to the wines, and don't index
- * a page that changes as wines are published.
+ * a page that changes as wines are published. Its link preview's tags: the seller's name, "Wines from
+ * {seller}" and the canonical address; and, without a logo, no image, which leaves out the segment's
+ * `opengraph-image`.
  */
 export async function generateMetadata({
   params,
@@ -30,9 +32,17 @@ export async function generateMetadata({
     getLocale(),
   ]);
   if (!seller) return {};
+  const alternates = alternatesOf(seller, language, `/${address}`);
   return {
     title: `${seller.name} · ${t("wines")}`,
-    alternates: alternatesOf(seller, language, `/${address}`),
+    alternates,
+    openGraph: {
+      type: "website",
+      url: alternates.canonical,
+      title: seller.name,
+      description: t("ogCatalogue", { seller: seller.name }),
+      ...(!seller.logoUrl && { images: [] }),
+    },
     ...(later && { robots: { index: false, follow: true } }),
   };
 }

@@ -77,6 +77,8 @@ of `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
 - The title is "{seller} · Wines" ("{seller} · Vinhos"). Its canonical address is `/{address}`, with
   `?lang=` and its alternates for a seller with two languages, never the filters or `?after=` (see
   `search.md`).
+- A shared link's preview is the seller's name, "Wines from {seller}", and the seller's logo; with no
+  logo, no image (see `search.md`).
 
 ## States
 

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { PublicOfferResponse } from "@cantilevr/lume-api-client";
 import { cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -418,5 +419,73 @@ describe("the canonical address", () => {
     });
 
     expect(metadata.alternates).toEqual({ canonical: `/casa-ferreira/${wineId}` });
+  });
+});
+
+describe("the link preview's tags", () => {
+  const logoUrl = "https://files.lumeserve.com/accounts/1/logo.png";
+
+  /** The wine's page's `openGraph`, for the seller and the wine given, in the language asked. */
+  async function openGraphOf(
+    seller: Parameters<typeof aSeller>[0],
+    wine: Parameters<typeof aPublicWine>[0],
+    language: Language = "pt",
+  ) {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller(seller)),
+      answer(winePath, aPublicWine({ ...crasto, ...wine })),
+    );
+    requestFor("casa-ferreira", language);
+    const metadata = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({}),
+    });
+    return metadata.openGraph;
+  }
+
+  it("are the wine's full name, its region and cheapest format, and the canonical address", async () => {
+    expect(await openGraphOf({ languages: ["pt", "en"] }, {}, "en")).toEqual({
+      type: "website",
+      url: `/casa-ferreira/${wineId}?lang=en`,
+      title: "Quinta do Crasto Crasto Superior 2020",
+      description: "Douro · From €18.50, 750 ml",
+    });
+  });
+
+  it("are in Portuguese on a Portuguese page", async () => {
+    expect(await openGraphOf({}, {})).toMatchObject({
+      description: "Douro · Desde 18,50 €, 750 ml",
+    });
+  });
+
+  it("leave out the region when the wine has none", async () => {
+    expect(await openGraphOf({ languages: ["en"] }, { region: null }, "en")).toMatchObject({
+      description: "From €18.50, 750 ml",
+    });
+  });
+
+  it("name a case by its bottles, and leave out the format's label", async () => {
+    const offers: PublicOfferResponse[] = [
+      {
+        id: "o1",
+        label: "Caixa",
+        units: 6,
+        volumeMl: 750,
+        price: { cents: 9000, currency: "EUR" },
+      },
+      { id: "o2", label: null, units: 1, volumeMl: 1500, price: { cents: 9000, currency: "EUR" } },
+    ];
+    expect(await openGraphOf({ languages: ["en"] }, { offers }, "en")).toMatchObject({
+      description: "Douro · From €90.00, Case of 6 x 750 ml",
+    });
+  });
+
+  it("name the segment's image for a wine with a photo, or with the seller's logo", async () => {
+    expect(await openGraphOf({ logoUrl: null }, {})).not.toHaveProperty("images");
+    expect(await openGraphOf({ logoUrl }, { photoUrl: null })).not.toHaveProperty("images");
+  });
+
+  it("name no image for a wine with neither a photo nor the seller's logo", async () => {
+    expect(await openGraphOf({ logoUrl: null }, { photoUrl: null })).toMatchObject({ images: [] });
   });
 });

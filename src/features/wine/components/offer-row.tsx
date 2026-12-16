@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
+import { offerSizeOf } from "./offer-size";
 import type { Offer } from "@/features/wine/model/wine";
-import { formatMoney, formatSize } from "@/platform/i18n/format";
+import { formatMoney } from "@/platform/i18n/format";
 import { OfferItem } from "@/ui/offer-list";
 
 type Props = {
@@ -14,8 +15,7 @@ type Props = {
 function OfferRow({ offer }: Props) {
   const t = useTranslations("wine");
   const language = useLocale();
-  const size = formatSize(offer.volumeMl, language);
-  const format = offer.units > 1 ? t("caseOf", { units: offer.units, size }) : size;
+  const format = offerSizeOf(offer, language, (units, size) => t("caseOf", { units, size }));
   return (
     <OfferItem
       label={offer.label ? `${offer.label}, ${format}` : format}
