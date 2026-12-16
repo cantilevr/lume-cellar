@@ -403,10 +403,8 @@ describe("the canonical address", () => {
 
     expect(metadata.alternates).toEqual({ canonical: `/casa-ferreira/${wineId}` });
   });
-});
 
-describe("the canonical address, for a wine's id typed in uppercase", () => {
-  it("has the id as the API answers it", async () => {
+  it("has the wine's id as the API answers it, for one typed in uppercase", async () => {
     const upper = wineId.toUpperCase();
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
