@@ -1,32 +1,12 @@
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/ui/empty";
+import { Message } from "@/ui/message";
 
-type Props = {
-  title: string;
-  icon?: React.ReactNode;
-  description?: string;
-  action?: React.ReactNode;
-};
+type Props = React.ComponentProps<typeof Message>;
 
-function PageMessage({ title, icon, description, action }: Props) {
+/** A page that's only a message, filling the screen: the not-found and error pages with no header. */
+function PageMessage(props: Props) {
   return (
     <main className="flex min-h-svh">
-      <Empty>
-        <EmptyHeader>
-          {icon && <EmptyMedia variant="icon">{icon}</EmptyMedia>}
-          <EmptyTitle>
-            <h1>{title}</h1>
-          </EmptyTitle>
-          {description && <EmptyDescription>{description}</EmptyDescription>}
-        </EmptyHeader>
-        {action && <EmptyContent>{action}</EmptyContent>}
-      </Empty>
+      <Message {...props} />
     </main>
   );
 }

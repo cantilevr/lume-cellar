@@ -10,5 +10,7 @@
   "vatIncluded": "Preços com IVA incluído.",
   "sheet": "Ficha técnica (PDF)",
   "ask": "Perguntar por WhatsApp",
-  "askMessage": "Olá {seller}, gostaria de perguntar sobre o {wine}."
+  "askMessage": "Olá {seller}, gostaria de perguntar sobre o {wine}.",
+  "wineGone": "Este vinho já não está no catálogo.",
+  "seeCatalogue": "Ver o catálogo"
 }

@@ -59,7 +59,8 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   segment that threw it, and a layout's own segment is not above it. So the seller is loaded in
   `(shop)/layout.tsx`, a route group, and a missing seller lands in `[address]/not-found.tsx`; a missing
   wine, thrown by its page, lands in `[wineId]/not-found.tsx`, under the seller's header; any other
-  address lands in `app/not-found.tsx`.
+  address lands in `app/not-found.tsx`. A not-found page takes no params, so the wine's reads the
+  seller's address, for "See the catalogue", from the proxy's `x-lume-address` header.
 - **`<html lang>`** is the root layout's, which can't read `[address]`. The proxy passes the address,
   the path's first segment when it's shaped as an address (the API's own pattern, from the client),
   and the language asked (see `language.md`) in the request's headers,
@@ -108,9 +109,11 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
 | `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab |
 | `EmptyState` | An icon, a title, a line and an action |
-| `PageMessage` | A page that's only a message, its title centred, with an icon, a line and an action where given: the not-found and error pages |
+| `Message` | A message in place of a page's content, its title the page's heading, centred, with an icon, a line and an action where given: a wine's not-found, under the seller's header |
+| `PageMessage` | A page that's only a `Message`, filling the screen: the not-found and error pages with no header |
 | `PageHead` | A page's `<title>`, and `noindex` where asked, for a page that can't export metadata: the error page, a Client Component, and the not-found pages below the root, whose 404 Next.js already makes `noindex` |
 | `Button` | shadcn's button, `--control-height` high |
+| `ButtonLink` | A link within the site, styled as an outline button: "See the catalogue" |
 | `Document` | `<html>` and `<body>`, with the tokens' and Tailwind's CSS, for the root layout |
 
 ## Text on every page
