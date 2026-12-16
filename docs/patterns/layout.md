@@ -46,7 +46,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `index.ts` | What `app/` and other features import from it; nothing else is imported from outside |
 | `model/` | lume-cellar's own types for what the feature shows, and pure functions on them: `shop`'s `Seller`, `catalogue`'s `Wine`. The contract between `api/` and `components/`; it imports only models |
 | `api/` | One file per call to the API, on the server, mapping its answer into the feature's model: `shop`'s `get-seller.ts`, `catalogue`'s `list-wines.ts`, `wine`'s `get-wine.ts`, `cart`'s `list-wines-by-ids.ts` |
-| `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`... |
+| `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`...; and the browser-side helpers its components use, which aren't components: `catalogue`'s `place.ts`, the place `MoreWines` keeps for a back |
 | `messages/` | Its words, `pt.json` and `en.json`, exported by its `index.ts` for `app/i18n.ts`, under the feature's name (see language.md) |
 
 - **Words in the seller's language,** where the page may be in the other one, such as a message to the
