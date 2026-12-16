@@ -18,7 +18,8 @@ export default async function CataloguePage({ params }: PageProps<"/[address]">)
   const { address } = await params;
   const language = await getLocale();
   const seller = await getSeller(address);
+  if (!seller) notFound();
   const wines = await listWines(address, language);
-  if (!seller || !wines) notFound();
+  if (!wines) notFound();
   return <Catalogue seller={seller} contactLink={contactLink(seller)} wines={wines} />;
 }
