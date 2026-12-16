@@ -1,8 +1,8 @@
 import { defineConfig } from "@playwright/test";
+import { apiUrl } from "./e2e/support/services";
 
 const port = 3100;
 const sentryPort = 3101;
-const apiPort = 3102;
 
 export default defineConfig({
   testDir: "e2e",
@@ -17,16 +17,10 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: "node e2e/api-stub.ts",
-      env: { PORT: String(apiPort) },
-      url: `http://localhost:${apiPort}/_health`,
-      reuseExistingServer: !process.env.CI,
-    },
-    {
       command: "pnpm start",
       env: {
         PORT: String(port),
-        LUME_API_URL: `http://localhost:${apiPort}`,
+        LUME_API_URL: apiUrl,
         LUME_TEST_FAILURES: "1",
         SENTRY_DSN: `http://public@localhost:${sentryPort}/1`,
         SENTRY_ENVIRONMENT: "test",
