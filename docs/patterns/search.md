@@ -16,8 +16,11 @@ shows a preview.
 - **A catalogue's later pages,** `?after=`, reached by the link without JavaScript (see
   `pages/catalogue.md`), say `noindex, follow`: search engines follow them to the wines, and don't
   index a page that changes as wines are published.
-- **An address typed in another case,** `Quinta-X`, is redirected by the proxy, 308, to its lowercase
-  form.
+- **An address typed in another form,** in another case, percent-encoded or with spaces around it
+  (`Quinta-X`, `quinta%2Dx`, `%20quinta-x`), is redirected by the proxy, 308, in one redirect, to its
+  normal form: decoded, trimmed and in lowercase, `quinta-x`, keeping the rest of the path and the
+  query. A first segment whose encoding isn't valid, `/%E0`, answers "Page not found" (see
+  `pages/not-found.md`).
 - **A changed address:** the old one answers 404, as the API does; a seller who changes it shares the
   new link again (Console warns of it).
 

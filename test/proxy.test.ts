@@ -121,13 +121,48 @@ describe("proxy's address in another case", () => {
     expect(lines()).toEqual([expect.objectContaining({ path: "/QUINTA-X" })]);
   });
 
-  for (const path of ["/quinta-x", "/_Fail", "/Favicon.ico"]) {
+  for (const path of ["/quinta-x", "/_Fail", "/Favicon.ico", "/%5Ffail"]) {
     it(`doesn't redirect ${path}`, () => {
       const response = proxy(new NextRequest(`http://localhost${path}`));
 
       expect(response.headers.get("location")).toBeNull();
     });
   }
+});
+
+describe("proxy's address, percent-encoded", () => {
+  it("redirects 308 to its decoded form, keeping the rest of the path and the query", () => {
+    const response = proxy(new NextRequest("http://localhost/casa%2Dferreira/x?lang=en"));
+
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("http://localhost/casa-ferreira/x?lang=en");
+  });
+
+  for (const [path, location] of [
+    ["/Casa%2DFerreira", "/casa-ferreira"],
+    ["/%20Quinta-X%20/x", "/quinta-x/x"],
+  ]) {
+    it(`reaches its normal form in one redirect: ${path} to ${location}`, () => {
+      const response = proxy(new NextRequest(`http://localhost${path}`));
+
+      expect(response.status).toBe(308);
+      expect(response.headers.get("location")).toBe(`http://localhost${location}`);
+    });
+  }
+
+  it("rewrites a first segment whose encoding isn't valid to /, which has no page", () => {
+    const response = proxy(
+      new NextRequest("http://localhost/%E0/x", {
+        headers: { "accept-language": "en-GB", "x-lume-address": "forged" },
+      }),
+    );
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-rewrite")).toBe("http://localhost/");
+    expect(response.headers.get("x-middleware-request-x-lume-address")).toBeNull();
+    expect(response.headers.get("x-middleware-request-x-lume-language")).toBe("en");
+    expect(response.headers.get("content-security-policy")).toContain("'nonce-");
+  });
 });
 
 describe("proxy's language", () => {

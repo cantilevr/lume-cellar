@@ -18,7 +18,7 @@ for (const { locale, lang, title, catalogue } of [
   test.describe(`in ${locale}`, () => {
     test.use({ locale });
 
-    for (const path of ["/", "/quinta-x/a-wine/more"]) {
+    for (const path of ["/", "/quinta-x/a-wine/more", "/%E0"]) {
       test(`${path} answers 404 "${title}", noindex`, async ({ page }) => {
         const response = await page.goto(path);
 
@@ -64,6 +64,13 @@ test.describe("without JavaScript", () => {
 
 test("an address in another case redirects 308 to its lowercase form", async ({ request }) => {
   const response = await request.get("/Quinta-X?lang=en", { maxRedirects: 0 });
+
+  expect(response.status()).toBe(308);
+  expect(response.headers()["location"]).toBe("/quinta-x?lang=en");
+});
+
+test("a percent-encoded address redirects 308 to its normal form", async ({ request }) => {
+  const response = await request.get("/Quinta%2DX?lang=en", { maxRedirects: 0 });
 
   expect(response.status()).toBe(308);
   expect(response.headers()["location"]).toBe("/quinta-x?lang=en");

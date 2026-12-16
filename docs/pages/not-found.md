@@ -4,11 +4,13 @@
 |---|---|---|---|
 | [The catalogue's not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#catalogue-not-found) | The address is no seller's, or the seller has Cellar off | 404 | "This catalogue doesn't exist", "Check the link you were sent." |
 | [A wine not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-gone) | The wine isn't published, isn't this seller's, or its id isn't a UUID | 404 | See `wine.md`: `[wineId]/not-found.tsx`, under the seller's header |
-| [Not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-not-found) | `/`, or any other address | 404 | "Page not found" |
+| [Not found](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#page-not-found) | `/`, or any other address, `/%E0` included | 404 | "Page not found" |
 | [The error page](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#error) | The API doesn't answer, answers a 5xx or a 429 | 500, as `error.tsx` can't set another (see `patterns/rendering.md`) | "Something went wrong", "Try again in a moment.", with "Try again", which asks the server for the page again (Next.js's `retry()`) |
 
 - Where each is caught is in `patterns/layout.md`: a missing seller in `[address]/not-found.tsx`, any
   other address in `app/not-found.tsx`.
+- An address whose first segment's encoding isn't valid, `/%E0`, would get a 400 of Next.js's own;
+  the proxy rewrites it to `/`, which has no page, so it's "Page not found".
 - Each not-found page's `<title>` is its heading, and its `noindex` is Next.js's own, which it adds
   to every 404. `app/not-found.tsx` sets the title with `generateMetadata`; Next.js ignores the
   metadata of a not-found page below the root, so the catalogue's and the wine's render it through
