@@ -15,8 +15,12 @@ type Props = {
   loading: string | undefined;
   /** A failed load: its line, and "Try again". */
   failure: { message: string; retry: string; onRetry: () => void } | undefined;
-  /** Without JavaScript, the link to the rest, on a page of its own. */
-  more: { href: string; label: string };
+  /**
+   * The rest, while there is more: watched for, and without JavaScript a link to it, on a page of
+   * its own. None once the list is whole: the end stays, so focus on it isn't lost, and watches
+   * nothing.
+   */
+  more: { href: string; label: string } | undefined;
 };
 
 /**
@@ -27,9 +31,12 @@ type Props = {
  */
 function LoadMore({ onNearChange, loading, failure, more }: Props) {
   const place = useRef<HTMLDivElement>(null);
+  const rest = more?.href;
+  // Watched afresh for each rest: once more is in, the new observer's first report says where the
+  // end is now, so each approach loads once.
   useEffect(() => {
     const target = place.current;
-    if (!target) return;
+    if (!target || !rest) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry) onNearChange(entry.isIntersecting);
@@ -38,7 +45,7 @@ function LoadMore({ onNearChange, loading, failure, more }: Props) {
     );
     observer.observe(target);
     return () => observer.disconnect();
-  }, [onNearChange]);
+  }, [onNearChange, rest]);
   return (
     <div
       ref={place}
@@ -48,7 +55,7 @@ function LoadMore({ onNearChange, loading, failure, more }: Props) {
       <div role="status" className="flex flex-col items-center">
         {loading && (
           <>
-            <Spinner role="presentation" aria-hidden aria-label={undefined} className="size-6" />
+            <Spinner className="size-6" />
             <span className="sr-only">{loading}</span>
           </>
         )}
@@ -71,9 +78,11 @@ function LoadMore({ onNearChange, loading, failure, more }: Props) {
           </Button>
         </>
       )}
-      <noscript>
-        <ButtonLink href={more.href}>{more.label}</ButtonLink>
-      </noscript>
+      {more && (
+        <noscript>
+          <ButtonLink href={more.href}>{more.label}</ButtonLink>
+        </noscript>
+      )}
     </div>
   );
 }

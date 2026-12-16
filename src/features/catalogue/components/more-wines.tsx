@@ -83,14 +83,12 @@ function MoreWines({ children, address, filters, language, lang, next, load, wor
           />
         ))}
       </CardGrid>
-      {cursor && (
+      {next && (
         <LoadMore
-          // A new observer for each cursor: its first report says where the end is now.
-          key={cursor}
           onNearChange={setNear}
           loading={status === "loading" ? words.loadingMore : undefined}
           failure={
-            status === "failed"
+            status === "failed" && cursor
               ? {
                   message: words.loadMoreFailed,
                   retry: words.tryAgain,
@@ -98,7 +96,11 @@ function MoreWines({ children, address, filters, language, lang, next, load, wor
                 }
               : undefined
           }
-          more={{ href: cataloguePath(address, filters, lang, cursor), label: words.moreWines }}
+          more={
+            cursor
+              ? { href: cataloguePath(address, filters, lang, cursor), label: words.moreWines }
+              : undefined
+          }
         />
       )}
     </>

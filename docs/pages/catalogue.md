@@ -34,9 +34,11 @@ of `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
   `IntersectionObserver`; 600px before it shows, `MoreWines` calls `moreWines`, which reads the next
   24 from the API on the server, and appends them, and calls again while the grid's end is still
   that near (once the new cards are in, `LoadMore` watches the end's new place afresh, and calls
-  again only when it reports it near), until the API answers no cursor. One call at a time; a filter's change starts again from
-  the first 24 (the page keys `MoreWines` by the filters). A call that takes 300 ms shows the spinner;
-  a quicker one shows none. `MoreWines`'s words come as props from the page, as `FilterBar`'s do.
+  again only when it reports it near), until the API answers no cursor. One call at a time; a
+  filter's change starts again from the first 24 (the page keys `MoreWines` by the filters). A call
+  that takes 300 ms shows the spinner, its label in a `status` region; a quicker one shows none.
+  "Try again" keeps focus at the grid's end. `MoreWines`'s words come as props from the page, as
+  `FilterBar`'s do.
 - **`moreWines(address, filters, language, after)`**, passed to `MoreWines` by the page, answers
   data, not markup: `{ wines, next }`, each wine what a card shows, `{ id, producer, name, vintage,
   region, photoUrl }`, and `next` the API's cursor, or none at the end. `MoreWines` renders each as a

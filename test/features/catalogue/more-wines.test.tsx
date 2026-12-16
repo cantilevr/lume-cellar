@@ -220,17 +220,23 @@ it('says a failure, with "Try again", which loads the same wines again; those lo
   expect(cards()).toHaveLength(2);
 });
 
-it('keeps focus at the end of the grid when "Try again" is used, as the button goes', async () => {
-  const { load, fail } = aLoad();
-  renderGrid(load);
-  act(() => nearScreen());
-  await fail();
-  const retry = screen.getByRole("button", { name: "Try again" });
-  retry.focus();
+for (const { after, next } of [
+  { after: "more to come", next: "cursor-2" },
+  { after: "the last wines", next: null },
+]) {
+  it(`keeps focus at the grid's end when "Try again" loads ${after}`, async () => {
+    const { load, fail, answer } = aLoad();
+    renderGrid(load);
+    act(() => nearScreen());
+    await fail();
+    const retry = screen.getByRole("button", { name: "Try again" });
+    retry.focus();
 
-  fireEvent.click(retry);
+    fireEvent.click(retry);
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    await answer({ wines: [aWine(1)], next });
 
-  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
-  expect(document.activeElement).not.toBe(document.body);
-  expect(document.activeElement?.contains(screen.getByRole("status"))).toBe(true);
-});
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement?.contains(screen.getByRole("status"))).toBe(true);
+  });
+}
