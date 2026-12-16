@@ -12,7 +12,7 @@ of `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
 | Call | When |
 |---|---|
 | `GET /cellar/sellers/{address}`, `getSeller` | Every request: the header, the filters' values |
-| `GET /cellar/sellers/{address}/wines?limit=24`, with the filters, `listWines` | Every request: the first 24 |
+| `GET /cellar/sellers/{address}/wines?limit=24`, with the filters, `listWines` | Every request: the first 24, or on `?after=` the 24 after the cursor |
 | The Server Action `moreWines`: `listWines` with the filters and `after` | Scrolling near the grid's end |
 | `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds` | When the cart holds something: the header's count of what's still offered |
 
@@ -33,7 +33,8 @@ of `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
   ones it appends, in one list. Under it, `ui/`'s `LoadMore` watches its own place with an
   `IntersectionObserver`; 600px before it shows, `MoreWines` calls `moreWines`, which reads the next
   24 from the API on the server, and appends them, and calls again while the grid's end is still
-  that near, until the API answers no cursor. One call at a time; a filter's change starts again from
+  that near (once the new cards are in, `LoadMore` watches the end's new place afresh, and calls
+  again only when it reports it near), until the API answers no cursor. One call at a time; a filter's change starts again from
   the first 24 (the page keys `MoreWines` by the filters). A call that takes 300 ms shows the spinner;
   a quicker one shows none. `MoreWines`'s words come as props from the page, as `FilterBar`'s do.
 - **`moreWines(address, filters, language, after)`**, passed to `MoreWines` by the page, answers

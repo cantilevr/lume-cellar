@@ -21,8 +21,9 @@ type Props = {
 
 /**
  * The end of a list that loads more as the buyer scrolls, centred under it: it watches its own
- * place, and shows a spinner while loading, or a failed load's line with "Try again". Without
- * JavaScript, it's a link to the rest, in `noscript`.
+ * place, and shows a spinner while loading, in a `status` region that's always there, so a screen
+ * reader hears its label, or a failed load's line with "Try again". Without JavaScript, it's a link
+ * to the rest, in `noscript`.
  */
 function LoadMore({ onNearChange, loading, failure, more }: Props) {
   const place = useRef<HTMLDivElement>(null);
@@ -39,14 +40,33 @@ function LoadMore({ onNearChange, loading, failure, more }: Props) {
     return () => observer.disconnect();
   }, [onNearChange]);
   return (
-    <div ref={place} className="flex flex-col items-center gap-2 text-sm">
-      {loading && <Spinner className="size-6" aria-label={loading} />}
+    <div
+      ref={place}
+      tabIndex={-1}
+      className="flex flex-col items-center gap-2 text-sm outline-none"
+    >
+      <div role="status" className="flex flex-col items-center">
+        {loading && (
+          <>
+            <Spinner role="presentation" aria-hidden aria-label={undefined} className="size-6" />
+            <span className="sr-only">{loading}</span>
+          </>
+        )}
+      </div>
       {failure && (
         <>
           <span role="alert" className="text-muted-foreground">
             {failure.message}
           </span>
-          <Button variant="outline" size="sm" onClick={failure.onRetry}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              // The button goes as the load starts: focus stays at the grid's end, not the page's top.
+              place.current?.focus();
+              failure.onRetry();
+            }}
+          >
             {failure.retry}
           </Button>
         </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { WineCard } from "./wine-card";
 import { cataloguePath, winePath } from "@/features/catalogue/model/address";
 import type { Filters } from "@/features/catalogue/model/filters";
@@ -11,6 +11,14 @@ import { LoadMore } from "@/ui/load-more";
 
 /** How long a load runs before the spinner shows: a quicker one shows none. */
 const spinnerDelay = 300;
+
+/** The Server Action `moreWines`, as the grid calls it: the page after the cursor `after`. */
+type LoadWines = (
+  address: string,
+  filters: Filters,
+  language: Language,
+  after: string,
+) => Promise<WinePage>;
 
 type Props = {
   /** The page's own cards, the first 24, drawn on the server. */
@@ -25,7 +33,7 @@ type Props = {
   /** The cursor to the wines after the page's own; none when they're all there. */
   next: string | null;
   /** The Server Action `moreWines`, passed by the page. */
-  load: (address: string, filters: Filters, language: Language, after: string) => Promise<WinePage>;
+  load: LoadWines;
   words: { moreWines: string; loadingMore: string; loadMoreFailed: string; tryAgain: string };
 };
 
@@ -40,23 +48,21 @@ function MoreWines({ children, address, filters, language, lang, next, load, wor
   const [cursor, setCursor] = useState(next);
   const [status, setStatus] = useState<"ready" | "waiting" | "loading" | "failed">("ready");
   const [near, setNear] = useState(false);
-  const calling = useRef(false);
 
   async function loadMore(after: string) {
-    if (calling.current) return;
-    calling.current = true;
     setStatus("waiting");
     const spinner = setTimeout(() => setStatus("loading"), spinnerDelay);
     try {
       const page = await load(address, filters, language, after);
       setWines((loaded) => [...loaded, ...page.wines]);
       setCursor(page.next);
+      // Near until LoadMore's new observer, watching the end the new cards moved, says it still is.
+      setNear(false);
       setStatus("ready");
     } catch {
       setStatus("failed");
     } finally {
       clearTimeout(spinner);
-      calling.current = false;
     }
   }
 
@@ -79,6 +85,8 @@ function MoreWines({ children, address, filters, language, lang, next, load, wor
       </CardGrid>
       {cursor && (
         <LoadMore
+          // A new observer for each cursor: its first report says where the end is now.
+          key={cursor}
           onNearChange={setNear}
           loading={status === "loading" ? words.loadingMore : undefined}
           failure={
@@ -97,4 +105,4 @@ function MoreWines({ children, address, filters, language, lang, next, load, wor
   );
 }
 
-export { MoreWines };
+export { type LoadWines, MoreWines };

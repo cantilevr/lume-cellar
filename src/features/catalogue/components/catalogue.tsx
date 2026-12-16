@@ -1,6 +1,6 @@
 import { SearchX, Wine as WineIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { MoreWines } from "./more-wines";
+import { type LoadWines, MoreWines } from "./more-wines";
 import { SellerIntro } from "./seller-intro";
 import { WineCard } from "./wine-card";
 import { WineFilters } from "./wine-filters";
@@ -8,7 +8,6 @@ import { winePath } from "@/features/catalogue/model/address";
 import { type Filters, hasFilters } from "@/features/catalogue/model/filters";
 import type { WinePage } from "@/features/catalogue/model/wine";
 import { langParam, type Seller, sellerPath } from "@/features/shop";
-import type { Language } from "@/platform/i18n/language";
 import { ButtonLink } from "@/ui/button-link";
 import { EmptyState } from "@/ui/empty-state";
 
@@ -25,12 +24,7 @@ type Props = {
   /** The page's wines, the first 24 or the 24 after `?after=`, and the cursor to the next. */
   page: WinePage;
   /** The Server Action `moreWines`, for the grid to load the next wines with. */
-  moreWines: (
-    address: string,
-    filters: Filters,
-    language: Language,
-    after: string,
-  ) => Promise<WinePage>;
+  moreWines: LoadWines;
 };
 
 /**

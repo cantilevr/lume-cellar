@@ -118,12 +118,25 @@ it("makes one call at a time", async () => {
   expect(load).toHaveBeenCalledTimes(1);
 });
 
+it("loads 24 for each approach: once they're in, it waits for the end's new place to be reported", async () => {
+  const { load, answer } = aLoad();
+  renderGrid(load);
+
+  act(() => nearScreen());
+  await answer({ wines: [aWine(1)], next: "cursor-2" });
+
+  expect(load).toHaveBeenCalledTimes(1);
+  expect(observers).toHaveLength(2);
+});
+
 it("loads again with the next cursor while the grid's end is still near, until there's none", async () => {
   const { load, answer } = aLoad();
   renderGrid(load);
 
   act(() => nearScreen());
   await answer({ wines: [aWine(1)], next: "cursor-2" });
+  // The new observer's first report: the end is still near.
+  act(() => nearScreen());
   expect(load).toHaveBeenLastCalledWith("quinta-x", { region: "Douro" }, "en", "cursor-2");
   await answer({ wines: [aWine(2)], next: null });
 
@@ -161,12 +174,13 @@ it("shows a spinner once a call has taken 300 ms, and not before", async () => {
 
   act(() => nearScreen());
   act(() => vi.advanceTimersByTime(299));
-  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByRole("status").textContent).toBe("");
   act(() => vi.advanceTimersByTime(1));
-  expect(screen.getByRole("status", { name: "Loading more wines" })).toBeDefined();
+  expect(screen.getByRole("status").textContent).toBe("Loading more wines");
 
-  await answer({ wines: [aWine(1)], next: null });
-  expect(screen.queryByRole("status")).toBeNull();
+  act(() => nearScreen(false));
+  await answer({ wines: [aWine(1)], next: "cursor-2" });
+  expect(screen.getByRole("status").textContent).toBe("");
 });
 
 it("shows no spinner for a call answered within 300 ms", async () => {
@@ -182,7 +196,7 @@ it("shows no spinner for a call answered within 300 ms", async () => {
 
   expect(load).toHaveBeenCalledTimes(1);
 
-  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByRole("status").textContent).toBe("");
 });
 
 it('says a failure, with "Try again", which loads the same wines again; those loaded stay', async () => {
@@ -191,6 +205,7 @@ it('says a failure, with "Try again", which loads the same wines again; those lo
 
   act(() => nearScreen());
   await answer({ wines: [aWine(1)], next: "cursor-2" });
+  act(() => nearScreen());
   await fail();
 
   expect(screen.getByRole("alert").textContent).toBe("Couldn't load more wines.");
@@ -203,4 +218,19 @@ it('says a failure, with "Try again", which loads the same wines again; those lo
   await answer({ wines: [aWine(2)], next: null });
 
   expect(cards()).toHaveLength(2);
+});
+
+it('keeps focus at the end of the grid when "Try again" is used, as the button goes', async () => {
+  const { load, fail } = aLoad();
+  renderGrid(load);
+  act(() => nearScreen());
+  await fail();
+  const retry = screen.getByRole("button", { name: "Try again" });
+  retry.focus();
+
+  fireEvent.click(retry);
+
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  expect(document.activeElement).not.toBe(document.body);
+  expect(document.activeElement?.contains(screen.getByRole("status"))).toBe(true);
 });
