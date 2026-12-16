@@ -31,7 +31,10 @@ sequenceDiagram
 - **A page's calls wait for the seller:** they're asked in the page's language, which the seller
   decides (see `language.md`), so the seller's call, shared through React's `cache`, comes first.
 - **Server Actions call the API too,** on the server, as a page does: the cart's, and `moreWines`, the
-  catalogue's next wines as the buyer scrolls. The browser never calls the API.
+  catalogue's next wines as the buyer scrolls. The browser never calls the API. An action's
+  arguments come from the browser, whatever their types say, so it reads them as a page reads its
+  address. `moreWines` throws a failure, so `onRequestError` logs it and Sentry has it, as a page's;
+  the browser shows its own message for it (see `pages/catalogue.md`).
 - **Nothing streams before the page is known:** no `loading.tsx` and no `Suspense` around the API's
   calls, so the status, a 404 or a 500, is decided before anything is sent.
 - **The API's answers, as pages:**
@@ -41,6 +44,7 @@ sequenceDiagram
   | 404 `cellar.seller.not_found` | 404, the catalogue's not-found page, which the browser draws (see `pages/not-found.md`) |
   | 404 `cellar.wine.not_found`, on a wine | 404, "This wine is no longer in the catalogue", with a link to the catalogue, which the browser draws (see `pages/not-found.md`) |
   | 422 `request.invalid` on `after`, `paging.cursor.invalid` | The catalogue's first page: a redirect, 307, to the same address without `after`, keeping the filters |
+  | No wines after `?after=`, a cursor past the last wine | The same redirect |
   | No answer, a 5xx, a 429 | 500, the error page, with "Try again", and the error in Sentry |
 
   A filter's value the seller's wines don't have isn't refused: it matches nothing, and the page shows

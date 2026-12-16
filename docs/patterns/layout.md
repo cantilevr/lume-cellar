@@ -28,7 +28,7 @@ src/
     not-found.tsx             any other address
   features/                   what a buyer does, one folder each
     shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer; the `wa.me` link, `whatsAppLink`, for the catalogue, a wine and the cart
-    catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts
+    catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts; the Server Action moreWines, in more-wines.ts
     wine/                     a wine's page and its not-found; "Ask on WhatsApp"'s link, in ask.ts
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
@@ -102,6 +102,8 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `ShopPage` | A seller's page: the header, the page's own content in the column, and the footer at the bottom |
 | `SellerMark` | The seller's logo, through `next/image`, or their initials without one, as Console's `initialsOf` makes them; drawn on the server, so it shows without JavaScript, which shadcn's `Avatar` needs |
 | `PageIntro` | A page's title, with an action beside it, or under it on phones: the catalogue's `SellerIntro` |
+| `LoadMore` | The end of a list that loads more as the buyer scrolls, centred under it: it watches its own place with an `IntersectionObserver`, 600px ahead of the screen, and shows a `Spinner` while loading, or a failed load's line with "Try again", an outline `Button`; without JavaScript, a link to the rest, an outline `ButtonLink` in `noscript`. A Client Component. The catalogue's `MoreWines` is made of it |
+| `Spinner` | shadcn's spinner, lucide's `Loader2` turning, `role="status"` with its label |
 | `CardGrid`, `ProductCard` | A grid of cards, two a row on phones and four from `md`, each a link to what it shows: a photo, a line above the title and one under it, with no price; the photo fitted whole on a muted background, or lucide's `BottleWine` without one, loaded eagerly where asked. `WineCard`, in `catalogue`'s components, is made of it |
 | `FilterBar` | Three filters as native selects in Next.js's `Form`, a GET, each "All" first and a value not among its options shown selected; Apply in `noscript`, since JavaScript sends the form on a change; "Clear filters" beside them, a ghost `ButtonLink`, where given. A Client Component, for the change; each select keeps its element, and focus, as the address changes |
 | `BackLink` | A quiet link back, with an arrow, above a page's content: "All wines" |

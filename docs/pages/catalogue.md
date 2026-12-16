@@ -4,8 +4,8 @@
 opens from the link the seller shares.
 
 Made of `SiteHeader` (the seller's logo and name, the cart's count, the language switch when the seller has two), `SellerIntro` (the
-name again as the page's title, and "Contact on WhatsApp"), `WineFilters`, a `CardGrid` of
-`WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
+name again as the page's title, and "Contact on WhatsApp"), `WineFilters`, `MoreWines`, a `CardGrid`
+of `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
 
 ## Calls
 
@@ -28,24 +28,34 @@ name again as the page's title, and "Contact on WhatsApp"), `WineFilters`, a `Ca
   and says "No wines here yet" whatever the address's filters. So does a page with no filter set
   whose wines' call answers none, as when the last wine is unpublished between the seller's call and
   the wines'.
-- **Infinite scroll:** the page comes with the first 24 wines. `MoreWines`, a client component under
-  the grid, watches its own place with an `IntersectionObserver`; 600px before it shows, it calls
-  `moreWines`, which reads the next 24 from the API on the server, and appends them, until the API
-  answers no cursor. One call at a time; a filter's change starts again from the first 24.
-- **`moreWines(address, filters, language, after)`** answers data, not markup: `{ wines, next }`,
-  each wine what a card shows, `{ id, producer, name, vintage, region, photoUrl }`, and `next` the
-  API's cursor, or none at the end. `MoreWines` renders each as a `WineCard`, a Client Component, with
-  the card's words passed by `NextIntlClientProvider`. A refusal or no answer shows "Couldn't load
-  more wines."
+- **Infinite scroll:** the page comes with the first 24 wines. `MoreWines`, a Client Component,
+  renders the grid: the page's 24 cards, drawn on the server and passed as its children, then the
+  ones it appends, in one list. Under it, `ui/`'s `LoadMore` watches its own place with an
+  `IntersectionObserver`; 600px before it shows, `MoreWines` calls `moreWines`, which reads the next
+  24 from the API on the server, and appends them, and calls again while the grid's end is still
+  that near, until the API answers no cursor. One call at a time; a filter's change starts again from
+  the first 24 (the page keys `MoreWines` by the filters). A call that takes 300 ms shows the spinner;
+  a quicker one shows none. `MoreWines`'s words come as props from the page, as `FilterBar`'s do.
+- **`moreWines(address, filters, language, after)`**, passed to `MoreWines` by the page, answers
+  data, not markup: `{ wines, next }`, each wine what a card shows, `{ id, producer, name, vintage,
+  region, photoUrl }`, and `next` the API's cursor, or none at the end. `MoreWines` renders each as a
+  `WineCard`, a Client Component, its photo loaded lazily. Its arguments come from the browser, so
+  it reads the filters as the page does, and refuses a language that's neither `pt` nor `en`. A
+  refusal or no answer is thrown, so it's logged and in Sentry as a page's failure is, and
+  `MoreWines` shows "Couldn't load more wines.", as it does when the call itself fails; "Try again"
+  calls again with the same cursor.
 - **Back from a wine** returns to the same place. After each load, `MoreWines` keeps in
   `sessionStorage`, under `lume.catalogue:{address}:{language}:{the filters' query string}`,
   `{ wines, next, scrollY }`: the wines it appended, the cursor and where the page was. Coming back
   through the browser's back, it renders them after the first 24 and scrolls there; any other arrival
   ignores it and starts again.
 - **Without JavaScript,** and for search engines, `MoreWines` is a link, in `noscript`, to the same
-  address with `?after=` the cursor: the next 24 on a page of their own, which says `noindex, follow`
-  (see `search.md`). With JavaScript, the buyer never sees it. A cursor the API refuses redirects to
-  the first page, keeping the filters.
+  address with `?after=` the cursor, keeping the filters and `?lang=`: the next 24 on a page of their
+  own, the whole catalogue with the same title, which says `noindex, follow` (see `search.md`), and
+  has "More wines" again while there are more. With JavaScript, the buyer never sees it, and the
+  page loads more from there as the first does. A cursor the API refuses, or one past the last wine,
+  as when wines were unpublished since the link was made, redirects, 307, to the first page: the same
+  address without `after`, keeping the filters and `?lang=`.
 - **Links** to the wines carry `?lang=` when the page isn't in the seller's main language (see
   `language.md`).
 - **A card** shows the photo, the producer, the name and vintage, and the region; no price, which the
