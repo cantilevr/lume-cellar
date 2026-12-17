@@ -1,3 +1,4 @@
+import { breakpoint } from "@cantilevr/lume-tokens";
 import { BottleWine } from "lucide-react";
 import Image from "next/image";
 
@@ -19,7 +20,7 @@ function Gallery({ photoUrl }: Props) {
           src={photoUrl}
           alt=""
           fill
-          sizes="(min-width: 768px) 440px, 100vw"
+          sizes={`(min-width: ${breakpoint.md}) 440px, 100vw`}
           loading="eager"
           fetchPriority="high"
           className="object-contain"
