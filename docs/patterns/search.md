@@ -101,9 +101,9 @@ A wine's page carries schema.org `Product` as JSON-LD, built by `wine`'s `produc
   `image`, not the seller's logo, which isn't the wine.
 - **`offers`:** an `Offer` per format, with `price` in euros, VAT included (`"18.50"`), and
   `priceCurrency` `EUR`; the bottles in it as its `eligibleQuantity`, a `QuantitativeValue` in
-  pieces (`H87`), and an `itemOffered`, a `Product` with the full name and their size as its `size`, a
-  `QuantitativeValue` in millilitres (`MLT`). It has no `availability`: lume doesn't keep stock, and the seller confirms what's
-  available on WhatsApp.
+  pieces (`H87`), and an `itemOffered`, a `Product` with the full name and their size as its
+  `size`, a `QuantitativeValue` in millilitres (`MLT`). It has no `availability`: lume doesn't keep
+  stock, and the seller confirms what's available on WhatsApp.
 - **Written** as Next.js's JSON-LD guide says, a `<script type="application/ld+json">` in the page,
   `<` escaped as `\u003c`, so a name can't close the script. A data block isn't run, so it carries no
   nonce, and the Content Security Policy doesn't apply to it.
