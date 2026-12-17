@@ -47,7 +47,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | In a feature | Holds |
 |---|---|
 | `index.ts` | What `app/` and other features import from it; nothing else is imported from outside |
-| `model/` | lume-cellar's own types for what the feature shows, and pure functions on them: `shop`'s `Seller`, `catalogue`'s `Wine`. The contract between `api/` and `components/`; it imports only models |
+| `model/` | lume-cellar's own types for what the feature shows, and pure functions on them: `shop`'s `Seller`, `catalogue`'s `Wine`; `wine`'s `productOf`, the wine as schema.org's `Product`. The contract between `api/` and `components/`; it imports only models |
 | `api/` | One file per call to the API, on the server, mapping its answer into the feature's model: `shop`'s `get-seller.ts`, `catalogue`'s `list-wines.ts`, `wine`'s `get-wine.ts`, `cart`'s `list-wines-by-ids.ts` |
 | `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`...; and the helpers its components use, which aren't components: `catalogue`'s `place.ts`, the place `MoreWines` keeps for a back; `wine`'s `offer-size.ts`, a format's size, which `OfferRow` and the link preview's description, at the feature's root, both write |
 | `messages/` | Its words, `pt.json` and `en.json`, exported by its `index.ts` for `app/i18n.ts`, under the feature's name (see language.md) |
@@ -124,6 +124,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `Message` | A message in place of a page's content, its title the page's heading, centred, with an icon, a line and an action where given: a wine's not-found, under the seller's header |
 | `PageMessage` | A page that's only a `Message`, filling the screen: the not-found and error pages with no header |
 | `PageHead` | A page's `<title>`, and `noindex` where asked, for a page that can't export metadata: the error page, a Client Component, and the not-found pages below the root, whose 404 Next.js already makes `noindex` |
+| `StructuredData` | A page's schema.org data as JSON-LD, `<` escaped: a wine's `Product` (see `search.md`) |
 | `Button` | shadcn's button, `--control-height` high |
 | `NativeSelect` | shadcn's native select, `--control-height` high, which works without JavaScript, as Radix's `Select` doesn't |
 | `ButtonLink` | A link within the site, styled as an outline button, "See the catalogue", or a ghost one, the filters' "Clear filters" |

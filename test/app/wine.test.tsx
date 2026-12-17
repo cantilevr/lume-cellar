@@ -339,6 +339,71 @@ describe("Ask on WhatsApp", () => {
   });
 });
 
+describe("the structured data", () => {
+  /** The page's JSON-LD, parsed, and its script's text as written. */
+  function structuredData() {
+    const script = document.querySelector('script[type="application/ld+json"]');
+    return {
+      data: JSON.parse(script?.textContent ?? "null") as unknown,
+      text: script?.textContent,
+    };
+  }
+
+  it("is a Product with an Offer per format, its price in euros, without availability", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+
+    await openWine();
+
+    const name = "Quinta do Crasto Crasto Superior 2020";
+    const offer = (price: string, units: number, volumeMl: number) => ({
+      "@type": "Offer",
+      price,
+      priceCurrency: "EUR",
+      eligibleQuantity: { "@type": "QuantitativeValue", value: units, unitCode: "H87" },
+      itemOffered: {
+        "@type": "Product",
+        name,
+        size: { "@type": "QuantitativeValue", value: volumeMl, unitCode: "MLT" },
+      },
+    });
+    expect(structuredData().data).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name,
+      brand: { "@type": "Brand", name: "Quinta do Crasto" },
+      image: crasto.photoUrl,
+      offers: [offer("18.50", 1, 750), offer("42.00", 1, 1500), offer("105.00", 6, 750)],
+    });
+  });
+
+  it("has no image without a photo, not even the seller's logo", async () => {
+    api.use(
+      answer(
+        "/cellar/sellers/casa-ferreira",
+        aSeller({ logoUrl: "https://files.lumeserve.com/logo.png" }),
+      ),
+      answer(winePath, { ...crasto, photoUrl: null }),
+    );
+
+    await openWine();
+
+    expect(structuredData().data).not.toHaveProperty("image");
+  });
+
+  it("escapes <, so a name can't close its script", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller()),
+      answer(winePath, { ...crasto, name: "</script><b>Bruto</b>" }),
+    );
+
+    await openWine();
+
+    const { data, text } = structuredData();
+    expect(text).not.toContain("<");
+    expect(data).toMatchObject({ name: "Quinta do Crasto </script><b>Bruto</b> 2020" });
+  });
+});
+
 describe("the title", () => {
   it("isn't asked for the wine when no seller has the address", async () => {
     api.use(refuse("/cellar/sellers/quinta-x", 404, "cellar.seller.not_found"));
