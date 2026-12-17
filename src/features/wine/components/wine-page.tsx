@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { OfferRow } from "./offer-row";
+import { productOf } from "@/features/wine/model/structured-data";
 import { titleOf, type Wine } from "@/features/wine/model/wine";
 import { formatAlcohol } from "@/platform/i18n/format";
 import { BackLink } from "@/ui/back-link";
@@ -9,6 +10,7 @@ import { Gallery } from "@/ui/gallery";
 import { OfferList } from "@/ui/offer-list";
 import { ProductLayout } from "@/ui/product-layout";
 import { ProductTitle } from "@/ui/product-title";
+import { StructuredData } from "@/ui/structured-data";
 import { TextSection } from "@/ui/text-section";
 import { WhatsAppButton } from "@/ui/whatsapp-button";
 
@@ -22,7 +24,8 @@ type Props = {
 
 /**
  * A published wine, under the seller's header: its photo, its facts, the notes, each format with
- * its price, the technical sheet, and "Ask on WhatsApp". Each part only when the wine has it.
+ * its price, the technical sheet, and "Ask on WhatsApp". Each part only when the wine has it. And
+ * the wine as schema.org's `Product`, for search engines.
  */
 function WinePage({ wine, catalogueHref, askLink }: Props) {
   const t = useTranslations("wine");
@@ -35,6 +38,7 @@ function WinePage({ wine, catalogueHref, askLink }: Props) {
   ].filter((fact): fact is { term: string; value: string } => fact.value !== null);
   return (
     <>
+      <StructuredData data={productOf(wine)} />
       <BackLink href={catalogueHref}>{t("backToCatalogue")}</BackLink>
       <ProductLayout
         media={<Gallery photoUrl={wine.photoUrl} />}
