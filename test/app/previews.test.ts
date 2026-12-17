@@ -144,6 +144,7 @@ describe("a wine's preview", () => {
       answer(winePath, aPublicWine({ photoUrl })),
       serve(photoUrl, null, 403),
     );
+    const setTag = vi.spyOn(Sentry.Scope.prototype, "setTag");
 
     const image = await read(await winePreview());
 
@@ -160,6 +161,8 @@ describe("a wine's preview", () => {
     expect(Sentry.captureException).toHaveBeenCalledWith(
       new Error(`The preview's image answered 403: ${photoUrl}`),
     );
+    expect(setTag).toHaveBeenCalledWith("request_id", "8f1c2a-LIS");
+    setTag.mockRestore();
   });
 
   it("answers 404 for a wine with neither a photo nor the seller's logo", async () => {
