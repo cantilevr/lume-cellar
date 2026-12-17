@@ -1,4 +1,5 @@
 type Props = {
+  /** With its `@context`, which this doesn't add. */
   data: Record<string, unknown>;
 };
 

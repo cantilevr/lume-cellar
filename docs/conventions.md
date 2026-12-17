@@ -69,8 +69,8 @@ As doc-7 (Comments) says, and kept by review, not lint:
   a measured reason for an unusual choice, a pointer to the doc that explains it, or a script's
   usage. A doc comment (TSDoc) is held to the same rule: one that restates its name, or narrates
   what the code does, isn't written.
-- No narrating, no comment that restates the line below it, none on where a value came from or why
-  a change was made, and no section banners: that belongs in these docs or the pull request. Long
+- No narrating, no comment that restates the line below it, no doc block added for its own sake,
+  none on where a value came from or why a change was made, and no section banners: that belongs in these docs or the pull request. Long
   reasoning goes in a doc, and the comment points to it.
 - Directives aren't comments in this sense, and stay: `eslint-disable` with its reason,
   `@vitest-environment`, the `Dockerfile`'s `syntax`. Generated code (`*.gen.*`) is left as it is.

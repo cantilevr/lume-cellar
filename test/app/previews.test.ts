@@ -64,7 +64,7 @@ async function read(response: Response) {
   return { format, width, height, at };
 }
 
-/** WebP and JPEG are lossy. */
+/** Within 4 of each channel: WebP and JPEG are lossy. */
 function near({ r, g, b }: typeof red) {
   return { r: expect.closeTo(r, -0.9), g: expect.closeTo(g, -0.9), b: expect.closeTo(b, -0.9) };
 }
