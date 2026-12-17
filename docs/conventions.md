@@ -98,13 +98,15 @@ Console's are.
 - The `Dockerfile` installs and builds inside Docker, on `node:24-slim`, with pnpm from Corepack as
   `package.json` names it. `PACKAGES_READ_TOKEN` reaches `pnpm install` as a BuildKit secret,
   `packages_token`, so it's in no layer. The image holds only the `standalone` output, run as uid
-  1000, which owns it, so Next.js can write its image cache in `.next/cache`. It listens on port
-  3000 on every interface: its command sets `HOSTNAME=0.0.0.0`, since Kubernetes sets `HOSTNAME` to
-  the pod's name, over the image's, and Next.js's server binds to it. It carries its Sentry
-  release, `lume-cellar@<version>`, as `SENTRY_RELEASE`, from the `VERSION` build argument.
+  1000, which owns it, so Next.js can write its image cache, and the sitemap index's data cache, in
+  `.next/cache`. It listens on port 3000 on every interface: its command sets `HOSTNAME=0.0.0.0`,
+  since Kubernetes sets `HOSTNAME` to the pod's name, over the image's, and Next.js's server binds
+  to it. It carries its Sentry release, `lume-cellar@<version>`, as `SENTRY_RELEASE`, from the
+  `VERSION` build argument.
 - It calls the API inside the cluster, at its service's address (`LUME_API_URL`), never through
   Cloudflare, so a page's calls stay on the cluster's network.
-- One replica: the pages are rendered per request and hold nothing between requests.
+- One replica: the pages are rendered per request and hold nothing between requests; only the
+  sitemap index's calls to the API are kept, for an hour (see `patterns/search.md`, Sitemaps).
 - Each merge into the integration branch is a version, as Console's (doc-6, Versions): a patch on
   every merge, 0.1.0 first, computed by `scripts/version.sh`. `version.yml` comments the version a
   pull request releases; `release.yml`, once it merges, builds the arm64 image on an arm64 runner,

@@ -32,14 +32,21 @@ shows a preview.
 
 - **Each seller has a sitemap,** `/{address}/sitemap.xml`, a Route Handler: the catalogue, and every
   published wine, read on the server by paging `GET /cellar/sellers/{address}/wines` 200 at a
-  time, the API's largest limit, up to 50,000 addresses. With two languages, each entry is the
-  `?lang=` address of the main language, with the other as an `xhtml:link` alternate. It isn't cached,
-  as pages aren't.
+  time, the API's largest limit, up to 50,000 addresses, the catalogue and 49,999 wines. With two
+  languages, each entry is the `?lang=` address of the main language, with the page's alternates as
+  `xhtml:link`s, `pt`, `en` and `x-default`, itself included, as the page names them (`alternatesOf`);
+  with one, the plain address. It isn't cached, as pages aren't, and answers 404 when no seller has
+  the address.
 - **The sitemap index,** `/sitemap.xml`, a Route Handler named in `robots.txt`, is how search engines
   find each seller's sitemap: one entry per seller with a published wine, read on the server by paging
   `GET /cellar/sellers` 200 at a time until `next` is empty (a page can hold fewer, or none). It's
-  cached for an hour (`revalidate = 3600`), so crawlers don't page the API on every visit. An index
-  holds 50,000 sitemaps; past that it splits.
+  cached for an hour, so crawlers don't page the API on every visit: each call is made with
+  `next: { revalidate: 3600 }`, kept in Next.js's data cache on the pod's disk, lost on a restart. Not
+  with the route's own `revalidate = 3600`, which would have Next.js render it at build, where the API
+  can't be reached. An index holds 50,000 sitemaps: it lists the first 50,000 sellers, and splitting
+  it past that isn't built.
+- **Both, and `robots.ts`, render on request,** never at build (`connection()`, and `robots.ts`'s
+  `dynamic = 'force-dynamic'`), so their addresses are absolute from `SITE_URL` as the server has it.
 
 ## Link previews
 
