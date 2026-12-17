@@ -13,7 +13,6 @@ type Props = {
   retry: () => void;
 };
 
-/** The error page, for error.tsx and global-error.tsx. */
 function ErrorMessage({ error, retry }: Props) {
   const t = useTranslations();
   useEffect(() => {

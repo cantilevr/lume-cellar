@@ -7,13 +7,10 @@ type Props = {
   searchParams: Promise<{ in?: string }>;
 };
 
-/**
- * A failure on purpose, for the end-to-end tests alone: a 404 unless LUME_TEST_FAILURES is 1. The
- * request's id makes each failure its own, so Sentry's Dedupe drops none of them.
- */
 export default async function Fail({ searchParams }: Props) {
   if (process.env.LUME_TEST_FAILURES !== "1") notFound();
   if ((await searchParams).in === "browser") return <BrowserFailure />;
   const id = (await headers()).get(requestIdHeader);
+  // The request's id makes each failure its own, so Sentry's Dedupe drops none of them.
   throw new Error(`A failure on the server, for the tests: ${id}`);
 }

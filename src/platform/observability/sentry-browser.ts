@@ -11,10 +11,10 @@ import {
 } from "@sentry/nextjs";
 import { sentryOptions, type SentrySettings } from "./sentry";
 
-/** The browser's Sentry, with no tracing, replay or sessions: only errors. */
 function startSentry(settings: SentrySettings, requestId: string) {
   init({
     ...sentryOptions(settings),
+    // Errors alone: no tracing, replay or sessions, which would ask Sentry to keep the buyer's IP.
     defaultIntegrations: false,
     integrations: [
       eventFiltersIntegration(),

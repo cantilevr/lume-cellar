@@ -27,7 +27,9 @@ sequenceDiagram
   `@cantilevr/lume-api-client` as `platform/api/` configures it, with `LUME_API_URL`, each in the
   page's language (see `language.md`). The seller's call is the exception: its answer holds nothing in
   a language, and decides the page's, so it's asked in none. It's made once per request and shared by
-  `app/i18n.ts`, the layout and the page, with React's `cache`.
+  `app/i18n.ts`, the layout and the page, with React's `cache`. The seller's address is
+  percent-encoded into each call's path, since Next.js has decoded it: `..%2Fx` would otherwise call
+  another of the API's paths.
 - **A page's calls wait for the seller:** they're asked in the page's language, which the seller
   decides (see `language.md`), so the seller's call, shared through React's `cache`, comes first.
 - **Server Actions call the API too,** on the server, as a page does: the cart's, and `moreWines`, the

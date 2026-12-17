@@ -27,13 +27,11 @@ const wineId = "0190a4c2-0000-7000-8000-000000000001";
 const winePath = `/cellar/sellers/casa-ferreira/wines/${wineId}`;
 const params = (address: string, id = wineId) => Promise.resolve({ address, wineId: id });
 
-/** Renders a wine's page as a request for it would, in the language i18n.ts picks. */
 async function openWine(address = "casa-ferreira", language: Language = "pt") {
   requestFor(address, language);
   await renderPage(() => WineRoute({ params: params(address), searchParams: Promise.resolve({}) }));
 }
 
-/** A wine with everything a page shows. */
 const crasto = aPublicWine({
   id: wineId,
   producer: "Quinta do Crasto",
@@ -58,7 +56,6 @@ const crasto = aPublicWine({
   ],
 });
 
-/** The facts, as each term and its value. */
 function facts() {
   const list = document.querySelector("dl");
   return [...(list?.querySelectorAll("dt") ?? [])].map(
@@ -66,7 +63,7 @@ function facts() {
   );
 }
 
-/** The formats, as each one's text; `Intl`'s no-break spaces as spaces. */
+/** `Intl`'s no-break spaces as spaces. */
 function formats() {
   const list = screen.getByRole("heading", { name: /Formatos|Formats/ }).nextElementSibling;
   return within(list as HTMLElement)
@@ -289,7 +286,6 @@ describe("a wine not found, on a page in the seller's other language", () => {
   });
 });
 
-/** Renders a wine's not-found page as the request that threw it would, asked in Portuguese. */
 async function openNotFound(language: Language = "pt") {
   requestFor("casa-ferreira", language);
   await renderPage(() => WineNotFound());
@@ -341,7 +337,6 @@ describe("Ask on WhatsApp", () => {
 });
 
 describe("the structured data", () => {
-  /** The page's JSON-LD, parsed, and its script's text as written. */
   function structuredData() {
     const script = document.querySelector('script[type="application/ld+json"]');
     return {
@@ -491,7 +486,6 @@ describe("the canonical address", () => {
 describe("the link preview's tags", () => {
   const logoUrl = "https://files.lumeserve.com/accounts/1/logo.png";
 
-  /** The wine's page's `openGraph`, for the seller and the wine given, in the language asked. */
   async function openGraphOf(
     seller: Parameters<typeof aSeller>[0],
     wine: Parameters<typeof aPublicWine>[0],

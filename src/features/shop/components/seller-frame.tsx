@@ -8,7 +8,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** Every page of a seller's: their header, the page, and the footer. */
 function SellerFrame({ seller, children }: Props) {
   return (
     <ShopPage header={<SellerHeader seller={seller} />} footer={<SellerFooter />}>

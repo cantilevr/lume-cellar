@@ -9,7 +9,6 @@ function requestIdOf(headers: Headers) {
   return headers.get("cf-ray") ?? crypto.randomUUID();
 }
 
-/** The proxy's line for a request: the path without its query, and the language asked. */
 function logRequest(id: string, request: { method: string; nextUrl: URL }, language: Language) {
   if (unlogged.has(request.nextUrl.pathname)) return;
   log("info", {

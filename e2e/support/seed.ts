@@ -17,21 +17,16 @@ import { adminKey, apiUrl } from "./services";
 
 const run = promisify(execFile);
 
-/**
- * A seller with Cellar on, an address of their own and WhatsApp, the catalogue's main state, and
- * what their owner does in Console.
- */
 export type Seller = {
   name: string;
   address: string;
   addWine(wine?: Partial<AddWineRequest>): Promise<WineResponse>;
   publishWine(wine: WineResponse): Promise<WineResponse>;
   unpublishWine(wine: WineResponse): Promise<WineResponse>;
-  /** Sets the seller's languages, the main one first, as Settings does. */
+  /** The main one first. */
   changeLanguages(languages: ChangeLanguagesRequest["languages"]): Promise<void>;
 };
 
-/** Each test that asks for `seller` gets one of its own, seeded through the API. */
 export const test = base.extend<{ seller: Seller }>({
   // Playwright reads a fixture's dependencies from its first parameter, which must be a pattern.
   // eslint-disable-next-line no-empty-pattern
@@ -83,7 +78,6 @@ export const test = base.extend<{ seller: Seller }>({
   },
 });
 
-/** A wine complete enough to publish; a test names only what it checks. */
 function aWine(wine: Partial<AddWineRequest> = {}): AddWineRequest {
   return {
     producer: "Niepoort",
@@ -97,7 +91,6 @@ function aWine(wine: Partial<AddWineRequest> = {}): AddWineRequest {
   };
 }
 
-/** Invites the owner with lume-cli, as lume's staff do, and answers their new account's id. */
 async function inviteOwner(email: string, accountName: string): Promise<string> {
   const { stdout } = await run(
     "pnpm",
@@ -120,7 +113,6 @@ async function inviteOwner(email: string, accountName: string): Promise<string> 
   return (JSON.parse(stdout) as { account: string }).account;
 }
 
-/** Signs the owner in with the link the invitation emailed, and calls the API as them. */
 async function signIn(email: string): Promise<APIRequestContext> {
   const token = await signInTokenFor(email);
   const anonymous = await request.newContext({ baseURL: apiUrl });

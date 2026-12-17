@@ -20,7 +20,6 @@ function readSettings(): SentrySettings | undefined {
 const settings = readSettings();
 const origin = settings && new URL(settings.dsn).origin;
 
-/** Read once by each server bundle, as it loads; undefined without a DSN, or with one that isn't one. */
 function sentrySettings() {
   return settings;
 }

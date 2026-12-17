@@ -25,10 +25,6 @@ afterEach(cleanup);
 
 const params = (address: string) => Promise.resolve({ address });
 
-/**
- * Renders the catalogue as a request for it would, in the language i18n.ts picks, with the query
- * given.
- */
 async function openCatalogue(
   address: string,
   language: Language = "pt",
@@ -40,7 +36,6 @@ async function openCatalogue(
   );
 }
 
-/** Answers the seller's wines, and keeps each call's query and Accept-Language. */
 function answerWines(address: string, body: ReturnType<typeof aWinePage>) {
   const calls: { query: URLSearchParams; language: string | null }[] = [];
   api.use(
@@ -256,7 +251,6 @@ describe("the filters", () => {
     grapes: ["Baga", "Touriga Nacional"],
   };
 
-  /** Each select's options, by its label. */
   function optionsOf(label: string) {
     const select = screen.getByRole<HTMLSelectElement>("combobox", { name: label });
     return [...select.options].map((option) => option.text);

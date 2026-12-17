@@ -47,7 +47,6 @@ type Load = (
   after: string,
 ) => Promise<WinePage>;
 
-/** A load whose answers the test gives, each when it chooses. */
 function aLoad() {
   const pending: { resolve: (page: WinePage) => void; reject: (error: Error) => void }[] = [];
   const load = vi.fn<Load>(
@@ -55,7 +54,6 @@ function aLoad() {
   );
   return {
     load,
-    /** Answers the oldest call still waiting. */
     answer: async (page: WinePage) => {
       await act(async () => pending.shift()?.resolve(page));
     },
@@ -250,7 +248,6 @@ describe("back to the same place", () => {
 
   const place = { wines: [aWine(25)], next: "cursor-2", scrollY: 1200 };
 
-  /** The page on the history entry `entry`, with `history` the entries the browser holds. */
   function onEntry(entry: string, history = ["entry-1", "entry-2", "entry-3"]) {
     vi.stubGlobal("navigation", {
       currentEntry: { key: entry },

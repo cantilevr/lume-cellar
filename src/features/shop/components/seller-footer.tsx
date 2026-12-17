@@ -3,7 +3,6 @@ import { SiteFooter } from "@/ui/site-footer";
 
 const site = "https://lumeserve.com";
 
-/** "Made with lume" and "Privacy", to lume's site in the page's language, and the notice on minors. */
 function SellerFooter() {
   const t = useTranslations("shop");
   const language = useLocale();

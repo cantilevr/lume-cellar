@@ -7,7 +7,6 @@ type Props = {
   seller: Seller;
 };
 
-/** The seller's logo and name, and, when they write in two languages, PT and EN. */
 function SellerHeader({ seller }: Props) {
   const t = useTranslations("shop");
   const language = useLocale();

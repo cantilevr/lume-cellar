@@ -1,12 +1,10 @@
 import { FileText } from "lucide-react";
 
 type Props = {
-  /** The document, a PDF. */
   href: string;
   children: React.ReactNode;
 };
 
-/** A link to a document, with a file's icon, opening in a new tab. */
 function DocumentLink({ href, children }: Props) {
   return (
     <a

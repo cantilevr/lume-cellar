@@ -3,11 +3,9 @@ import { SellerMark } from "@/ui/seller-mark";
 type Props = {
   name: string;
   logoUrl: string | null;
-  /** The language switch, on the right; none for a seller with one language. */
   language?: React.ReactNode;
 };
 
-/** The bar on a seller's every page: their logo or initials, their name, and the language. */
 function SiteHeader({ name, logoUrl, language }: Props) {
   return (
     <header className="border-b">

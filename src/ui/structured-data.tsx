@@ -1,11 +1,11 @@
 type Props = {
-  /** A schema.org thing, with its `@context`. */
+  /** With its `@context`, which this doesn't add. */
   data: Record<string, unknown>;
 };
 
 /**
- * A page's structured data, as JSON-LD, for search engines. `<` is escaped, so a value that writes
- * `</script>` can't close the tag. A data block isn't run, so it needs no nonce.
+ * `<` is escaped, so a value that writes `</script>` can't close the tag. A data block isn't run, so
+ * it needs no nonce.
  */
 function StructuredData({ data }: Props) {
   return (

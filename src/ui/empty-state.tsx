@@ -11,11 +11,9 @@ type Props = {
   icon: React.ReactNode;
   title: string;
   description?: string;
-  /** What the buyer can do about it: "Clear filters". */
   action?: React.ReactNode;
 };
 
-/** In place of a list with nothing in it: an icon, a title, a line and an action, where given. */
 function EmptyState({ icon, title, description, action }: Props) {
   return (
     <Empty className="border">
