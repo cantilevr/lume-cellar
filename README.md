@@ -4,7 +4,7 @@ Cellar's public catalogues: the link a wine seller shares with buyers, at
 `cellar.lumeserve.com/<seller>`, in React and Next.js. What Cellar does is in `lume-backlog` (the
 Cellar document); this repo holds its code and its own docs, under `docs/`.
 
-- Node 24 and pnpm, as `package.json` names them.
+- Node 26 and pnpm, as `package.json` names them.
 - `@cantilevr/lume-tokens` comes from GitHub Packages: `.npmrc` names the registry, and a token with
   `read:packages` goes in your own `~/.npmrc` as `//npm.pkg.github.com/:_authToken=<token>`.
 - `git config core.hooksPath .githooks` once, so commitlint checks every commit message.

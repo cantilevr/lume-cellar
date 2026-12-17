@@ -18,7 +18,7 @@
   },
   "packageManager": "pnpm@12.23.0",
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   },
   "dependencies": {
     "@cantilevr/lume-api-client": "4.15.0",
@@ -45,7 +45,7 @@
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "10.15.0",
