@@ -1,3 +1,4 @@
+import { breakpoint } from "@cantilevr/lume-tokens";
 import { BottleWine } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -34,7 +35,7 @@ function ProductCard({ href, photoUrl, eager, overline, title, detail }: Props) 
               src={photoUrl}
               alt=""
               fill
-              sizes="(min-width: 768px) 256px, 50vw"
+              sizes={`(min-width: ${breakpoint.md}) 256px, 50vw`}
               loading={eager ? "eager" : "lazy"}
               className="object-contain"
             />

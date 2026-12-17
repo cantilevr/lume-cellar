@@ -11,7 +11,7 @@ rendered, public app differs.
 | TypeScript, strict | Everything |
 | Next.js, its App Router | Pages rendered on the server, Server Actions for the cart and a catalogue's next wines (see `patterns/rendering.md`) |
 | `@cantilevr/lume-api-client` | The API's public endpoints, typed from its `public` spec, called from the server only |
-| `@cantilevr/lume-tokens` | The design tokens, as CSS variables |
+| `@cantilevr/lume-tokens` | The design tokens: CSS variables, the breakpoints as a Tailwind plugin, and the same values in a TypeScript module for the images' `sizes` |
 | Tailwind, shadcn | The components in `src/ui/`, as in Console |
 | next-intl | Messages in Portuguese and English (see `patterns/language.md`) |
 | Sentry, `@sentry/nextjs` | Errors from the server and the browser, in its EU region, with no buyer's IP address, cookie or header (see Running). Without `withSentryConfig`, its build wrapper: no source maps are uploaded, and the build needs no Sentry token |

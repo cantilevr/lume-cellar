@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { breakpoint } from "@cantilevr/lume-tokens";
 import { act, cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -194,7 +195,7 @@ describe("the wines", () => {
     const [withPhoto, withoutPhoto] = within(screen.getByRole("list")).getAllByRole("listitem");
     const photo = withPhoto.querySelector("img");
     expect(photo?.getAttribute("alt")).toBe("");
-    expect(photo?.getAttribute("sizes")).toBe("(min-width: 768px) 256px, 50vw");
+    expect(photo?.getAttribute("sizes")).toBe(`(min-width: ${breakpoint.md}) 256px, 50vw`);
     const src = new URL(photo?.getAttribute("src") ?? "", "http://cellar.test");
     expect(src.pathname).toBe("/_next/image");
     expect(src.searchParams.get("url")).toBe(photoUrl);

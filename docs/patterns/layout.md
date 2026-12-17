@@ -79,8 +79,12 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   `useSearchParams`, which the server renders too, so it works without JavaScript.
 - A page, and a feature's component, are made of components, `ui/`'s, their feature's own and other
   features' exported ones, with no HTML elements and no `className` or `style`, as in Console (see
-  `conventions.md`, Rules lint enforces); `ui/` takes every value from `lume-tokens`. The root
-  layout's `<html>` and `<body>` come from `ui/`'s `Document`.
+  `conventions.md`, Rules lint enforces). `ui/` takes every value from `lume-tokens`: its variables,
+  set on `:root` outside Tailwind's layers, which Tailwind's utilities read; the breakpoints, from its
+  Tailwind plugin, `@plugin "@cantilevr/lume-tokens/tailwind"` in `ui/index.css`, since Tailwind
+  writes `md:` when it compiles and reads no variable there; and an image's `sizes`, from its
+  TypeScript module, `(min-width: ${breakpoint.md})`. The root layout's `<html>` and `<body>` come
+  from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
   for what needs the browser: the error page, `SentryInit`, the cart's quantity stepper,
   `FilterBar`, `MoreWines`, `shop`'s `LanguageChoice`, the switch's links, and `WineCard`, which

@@ -189,8 +189,8 @@ importers:
         specifier: 4.15.0
         version: 4.15.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@cantilevr/lume-tokens':
-        specifier: 0.4.0
-        version: 0.4.0
+        specifier: 0.5.0
+        version: 0.5.0
       '@fontsource-variable/geist':
         specifier: 5.3.0
         version: 5.3.0
@@ -483,8 +483,8 @@ packages:
     engines: {node: '>=24'}
     hasBin: true
 
-  '@cantilevr/lume-tokens@0.4.0':
-    resolution: {integrity: sha512-OLUgaO432Xwbag0rgVBeA4vvZ8HrDjtFTRjDkZKBDIZOz1jIAmIZEHT5Hwli19FvpLrU7TSaxkxKWmV691Kqdw==, tarball: https://npm.pkg.github.com/download/@cantilevr/lume-tokens/0.4.0/79f0ae6f277b10fb50e4083d207bdef2034aa2f2}
+  '@cantilevr/lume-tokens@0.5.0':
+    resolution: {integrity: sha512-YE4esDVF2LicDiZ5DkDlzsQEQs1a+0R7135uFYoGI4zROQLHjkDyzWC1D26bz/w41a52A9y5CHsgXICOOwE8JQ==, tarball: https://npm.pkg.github.com/download/@cantilevr/lume-tokens/0.5.0/261f64f25f0d1eda042121b178c7f9d6e7376df7}
     engines: {node: '>=24'}
 
   '@dotenvx/dotenvx@1.75.1':
@@ -4648,7 +4648,7 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@cantilevr/lume-tokens@0.4.0': {}
+  '@cantilevr/lume-tokens@0.5.0': {}
 
   '@dotenvx/dotenvx@1.75.1':
     dependencies:
