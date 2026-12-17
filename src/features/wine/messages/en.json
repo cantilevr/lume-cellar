@@ -12,5 +12,7 @@
   "ask": "Ask on WhatsApp",
   "askMessage": "Hello {seller}, I'd like to ask about {wine}.",
   "wineGone": "This wine is no longer in the catalogue.",
-  "seeCatalogue": "See the catalogue"
+  "seeCatalogue": "See the catalogue",
+  "ogWine": "{region} · From {price}, {size}",
+  "ogWineNoRegion": "From {price}, {size}"
 }

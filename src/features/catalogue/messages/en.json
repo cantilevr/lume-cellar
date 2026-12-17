@@ -14,5 +14,6 @@
   "moreWines": "More wines",
   "loadingMore": "Loading more wines",
   "loadMoreFailed": "Couldn't load more wines.",
-  "tryAgain": "Try again"
+  "tryAgain": "Try again",
+  "ogCatalogue": "Wines from {seller}"
 }

@@ -558,3 +558,48 @@ describe("the canonical address", () => {
     expect(metadata.alternates).toMatchObject({ canonical: "/casa-ferreira?lang=pt" });
   });
 });
+
+describe("the link preview's tags", () => {
+  const logoUrl = "https://files.lumeserve.com/accounts/1/logo.png";
+
+  it("are the seller's name, \"Wines from {seller}\" in the page's language, and the canonical address", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"], logoUrl })));
+    requestFor("casa-ferreira", "en");
+
+    const metadata = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({ grape: "Baga" }),
+    });
+
+    expect(metadata.openGraph).toEqual({
+      type: "website",
+      url: "/casa-ferreira?lang=en",
+      title: "Casa Ferreira",
+      description: "Wines from Casa Ferreira",
+    });
+  });
+
+  it('say "Vinhos de {seller}" in Portuguese', async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl })));
+    requestFor("casa-ferreira", "pt");
+
+    const metadata = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(metadata.openGraph).toMatchObject({ description: "Vinhos de Casa Ferreira" });
+  });
+
+  it("name no image for a seller with no logo", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl: null })));
+    requestFor("casa-ferreira");
+
+    const metadata = await generateMetadata({
+      params: params("casa-ferreira"),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(metadata.openGraph).toMatchObject({ images: [] });
+  });
+});

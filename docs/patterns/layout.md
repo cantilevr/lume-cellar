@@ -19,7 +19,9 @@ src/
       (shop)/
         layout.tsx            loads the seller, or notFound(); the header and the footer, from shop
         page.tsx              the catalogue
+        opengraph-image.tsx   the catalogue's link preview, the seller's logo (see search.md)
         [wineId]/page.tsx     a wine
+        [wineId]/opengraph-image.tsx  a wine's link preview, its photo or the seller's logo
         [wineId]/not-found.tsx  "This wine is no longer in the catalogue", inside the seller's header
         cart/page.tsx         the cart
     error.tsx                 the error page
@@ -29,12 +31,13 @@ src/
   features/                   what a buyer does, one folder each
     shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer; the `wa.me` link, `whatsAppLink`, for the catalogue, a wine and the cart
     catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts; the Server Action moreWines, in more-wines.ts; the place kept for a back, in components/place.ts
-    wine/                     a wine's page and its not-found; "Ask on WhatsApp"'s link, in ask.ts
+    wine/                     a wine's page and its not-found; "Ask on WhatsApp"'s link, in ask.ts; its link preview's description, in preview.ts
     cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes but the sitemap index's, which keeps its own for an hour
     i18n/                     the language's choice, the address's header, the formats (money, sizes, alcohol), platform's own messages
     observability/            the log lines, the request's id, Sentry's settings, SentryInit and the browser's Sentry, loaded by it
+    preview/                  a link preview's image: a photo or a logo fetched and drawn with sharp on the muted background, as a PNG (see search.md)
     security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
 ```
@@ -46,7 +49,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `index.ts` | What `app/` and other features import from it; nothing else is imported from outside |
 | `model/` | lume-cellar's own types for what the feature shows, and pure functions on them: `shop`'s `Seller`, `catalogue`'s `Wine`. The contract between `api/` and `components/`; it imports only models |
 | `api/` | One file per call to the API, on the server, mapping its answer into the feature's model: `shop`'s `get-seller.ts`, `catalogue`'s `list-wines.ts`, `wine`'s `get-wine.ts`, `cart`'s `list-wines-by-ids.ts` |
-| `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`...; and the browser-side helpers its components use, which aren't components: `catalogue`'s `place.ts`, the place `MoreWines` keeps for a back |
+| `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`...; and the helpers its components use, which aren't components: `catalogue`'s `place.ts`, the place `MoreWines` keeps for a back; `wine`'s `offer-size.ts`, a format's size, which `OfferRow` and the link preview's description, at the feature's root, both write |
 | `messages/` | Its words, `pt.json` and `en.json`, exported by its `index.ts` for `app/i18n.ts`, under the feature's name (see language.md) |
 
 - **Words in the seller's language,** where the page may be in the other one, such as a message to the

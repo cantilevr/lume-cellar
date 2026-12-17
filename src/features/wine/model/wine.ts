@@ -35,4 +35,14 @@ function fullNameOf(wine: Wine) {
   return `${wine.producer} ${titleOf(wine)}`;
 }
 
-export { fullNameOf, type Offer, titleOf, type Wine };
+/**
+ * The format with the lowest price, the first of them on a tie. A published wine has one at least,
+ * as publishing requires.
+ */
+function cheapestOfferOf(wine: Wine) {
+  return wine.offers.reduce((cheapest, offer) =>
+    offer.price.cents < cheapest.price.cents ? offer : cheapest,
+  );
+}
+
+export { cheapestOfferOf, fullNameOf, type Offer, titleOf, type Wine };
