@@ -7,7 +7,7 @@ rendered, public app differs.
 
 | Tool | For |
 |---|---|
-| Node 24, pnpm | As `package.json` names them |
+| Node 26, pnpm | As `package.json` names them |
 | TypeScript, strict | Everything |
 | Next.js, its App Router | Pages rendered on the server, Server Actions for the cart and a catalogue's next wines (see `patterns/rendering.md`) |
 | `@cantilevr/lume-api-client` | The API's public endpoints, typed from its `public` spec, called from the server only |
@@ -95,8 +95,9 @@ Console's are.
 - An image, Next.js's `standalone` output on Node, built by CI and pushed to GitHub's registry;
   `lume-infra` runs it on the cluster with its own Helm chart, `charts/lume-cellar`, behind the
   Cloudflare Tunnel, as it does the API.
-- The `Dockerfile` installs and builds inside Docker, on `node:24-slim`, with pnpm from Corepack as
-  `package.json` names it. `PACKAGES_READ_TOKEN` reaches `pnpm install` as a BuildKit secret,
+- The `Dockerfile` installs and builds inside Docker, on `node:26-slim`, with pnpm from Corepack as
+  `package.json` names it; Node 26 ships no Corepack, so the `Dockerfile` installs it from npm, at a
+  pinned version. `PACKAGES_READ_TOKEN` reaches `pnpm install` as a BuildKit secret,
   `packages_token`, so it's in no layer. The image holds only the `standalone` output, run as uid
   1000, which owns it, so Next.js can write its image cache, and the sitemap index's data cache, in
   `.next/cache`. It listens on port 3000 on every interface: its command sets `HOSTNAME=0.0.0.0`,
