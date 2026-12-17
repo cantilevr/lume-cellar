@@ -16,7 +16,7 @@ rendered, public app differs.
 | next-intl | Messages in Portuguese and English (see `patterns/language.md`) |
 | Sentry, `@sentry/nextjs` | Errors from the server and the browser, in its EU region, with no buyer's IP address, cookie or header (see Running). Without `withSentryConfig`, its build wrapper: no source maps are uploaded, and the build needs no Sentry token |
 | `lucide-react` | Icons, as in Console |
-| `sharp` | A link preview's photo or logo, turned into PNG for `ImageResponse` (see `patterns/search.md`) |
+| `sharp` | A link preview's image, drawn from the photo or logo (see `patterns/search.md`) |
 | Vitest, Testing Library, MSW, Playwright | The tests (see `patterns/testing.md`) |
 | ESLint, Prettier, commitlint | As in Console (see Rules lint enforces), with Next.js's own plugin, `@next/eslint-plugin-next` |
 
@@ -174,7 +174,8 @@ environment is read on the server when it starts, never built in.
   `CF-Ray`, or a new one without it, passed to the page as `x-request-id` and to Sentry as a tag. A
   failure adds a line, `{ time, level: "error", id, method, path, error }`, with the same id and the
   error's message, from `instrumentation.ts`'s `onRequestError`; Next.js also writes its own, not
-  JSON, on standard error. The health path and Next.js's own files
+  JSON, on standard error. A link preview's image that can't be read adds its own error line (see
+  `patterns/search.md`). The health path and Next.js's own files
   (`/_next/static`, `/_next/image`) log nothing. The status isn't logged: Next.js's proxy runs before
   the page, and a failure has its own line.
 - **No metrics:** the API's metrics already show each call lume-cellar makes.

@@ -50,21 +50,28 @@ shows a preview.
 
 - **`{size}`** is the format's size as its row on the wine's page writes it, a case named by its
   bottles ("750 ml", "Case of 6 x 750 ml"), without the seller's label.
-- **A wine's preview image** is `opengraph-image.tsx` in its segment: a 1200 × 630 PNG made with
-  Next.js's `ImageResponse`, the wine's photo fitted whole on a muted background, or the seller's logo
-  when there's no photo. A wine with neither has no `og:image`, as a catalogue without a logo hasn't. A photo can be 5 MB, more than WhatsApp shows, and `/_next/image` answers WebP,
-  which not every app's preview reads; the PNG is always small and always read. Its address is
-  absolute, from `SITE_URL`, as `og:image` needs.
+- **A wine's preview image** is `opengraph-image.tsx` in its segment: a 1200 × 630 PNG of the
+  wine's photo fitted whole and centred on a muted background, or of the seller's logo when there's
+  no photo. A wine with neither has no `og:image`, as a catalogue without a logo hasn't. A photo can
+  be 5 MB, more than WhatsApp shows, and `/_next/image` answers WebP, which not every app's preview
+  reads. Its address is absolute, from `SITE_URL`, as `og:image` needs.
 - **A catalogue's preview image** is the same, `opengraph-image.tsx` in `(shop)`: the seller's logo,
   fitted whole, 1200 × 630; a seller with no logo has no `og:image`.
-- **A photo or logo,** in any format, is read from `files.lumeserve.com`, uncached and given 10
-  seconds as an API call is, then shrunk to fit 1200 × 630 and turned into PNG with `sharp`, before
-  `ImageResponse` draws it: `ImageResponse` reads only PNG and JPEG, and never decodes a 5 MB photo.
-  `sharp` is a dependency of lume-cellar's own, at the version Next.js brings, and its `standalone`
-  output carries it. A photo that can't be fetched or read draws the muted background alone.
+- **Drawn with `sharp`,** in `platform/preview/`: the photo or logo, in any format, is read from
+  `files.lumeserve.com`, uncached and given 10 seconds as an API call is, shrunk to fit 1200 × 630,
+  and put on the muted background, written as a palette PNG, near 100 KB for a photo, under what
+  chat apps take. Not Next.js's `ImageResponse`, which would decode the image a second time and write
+  a full-colour PNG of 400 to 500 KB. `sharp` is a dependency of lume-cellar's own, at the version
+  Next.js brings, and its `standalone` output carries it.
+- **A photo that can't be fetched or read** draws the muted background alone, still answering 200,
+  so it's an error line, `{ time, level: "error", id, error, image }`, with the request's id and the
+  image's address, and an event in Sentry.
 - **Where there's no image,** the page's `generateMetadata` sets `openGraph.images` to `[]`, which
   keeps its segment's `opengraph-image` out of the tags, and the image's own address answers 404, as
-  it does for an address no seller has and a wine that isn't published.
+  it does for an address no seller has and a wine that isn't published. A page that answers 404 still
+  names its segment's image, which answers 404 too: Next.js adds a segment's `opengraph-image` to its
+  not-found page, which can't take it away, as any Next.js app's does. A dead link's preview then
+  has no picture.
 - Both are rendered on request, as pages are, since their calls aren't cached. Next.js writes
   `twitter:` tags from the same title, description and image.
 - `og:type` is `website`, and `og:url` the canonical address. WhatsApp reads them from the HTML, which

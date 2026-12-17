@@ -37,7 +37,7 @@ src/
     api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes
     i18n/                     the language's choice, the address's header, the formats (money, sizes, alcohol), platform's own messages
     observability/            the log lines, the request's id, Sentry's settings, SentryInit and the browser's Sentry, loaded by it
-    preview/                  a link preview's image: a photo or a logo fetched, turned into PNG with sharp, drawn by ImageResponse (see search.md)
+    preview/                  a link preview's image: a photo or a logo fetched and drawn with sharp on the muted background, as a PNG (see search.md)
     security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
 ```
@@ -49,7 +49,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `index.ts` | What `app/` and other features import from it; nothing else is imported from outside |
 | `model/` | lume-cellar's own types for what the feature shows, and pure functions on them: `shop`'s `Seller`, `catalogue`'s `Wine`. The contract between `api/` and `components/`; it imports only models |
 | `api/` | One file per call to the API, on the server, mapping its answer into the feature's model: `shop`'s `get-seller.ts`, `catalogue`'s `list-wines.ts`, `wine`'s `get-wine.ts`, `cart`'s `list-wines-by-ids.ts` |
-| `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`...; and the browser-side helpers its components use, which aren't components: `catalogue`'s `place.ts`, the place `MoreWines` keeps for a back |
+| `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`...; and the helpers its components use, which aren't components: `catalogue`'s `place.ts`, the place `MoreWines` keeps for a back; `wine`'s `offer-size.ts`, a format's size, which `OfferRow` and the link preview's description, at the feature's root, both write |
 | `messages/` | Its words, `pt.json` and `en.json`, exported by its `index.ts` for `app/i18n.ts`, under the feature's name (see language.md) |
 
 - **Words in the seller's language,** where the page may be in the other one, such as a message to the
@@ -128,7 +128,6 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `NativeSelect` | shadcn's native select, `--control-height` high, which works without JavaScript, as Radix's `Select` doesn't |
 | `ButtonLink` | A link within the site, styled as an outline button, "See the catalogue", or a ghost one, the filters' "Clear filters" |
 | `Document` | `<html>` and `<body>`, with the tokens' and Tailwind's CSS, for the root layout |
-| `PreviewImage` | A link preview's picture, drawn by `ImageResponse`, in inline styles, the only ones it takes: an image fitted whole, centred on the tokens' muted colour, or the colour alone |
 
 ## Text on every page
 

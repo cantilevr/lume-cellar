@@ -1,13 +1,35 @@
+import * as Sentry from "@sentry/nextjs";
 import { http, HttpResponse } from "msw";
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
 import { answer, api, refuse, useApi } from "../api";
 import { aSeller } from "../builders/seller";
 import { aPublicWine } from "../builders/wine";
+import { request } from "./request";
 import WinePreview from "@/app/[address]/(shop)/[wineId]/opengraph-image";
 import CataloguePreview from "@/app/[address]/(shop)/opengraph-image";
 
+vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
+vi.mock("@sentry/nextjs", { spy: true });
+
 useApi();
+
+let stdout: MockInstance<typeof console.log>;
+
+beforeEach(() => {
+  request.headers = new Headers({ "x-request-id": "8f1c2a-LIS" });
+  stdout = vi.spyOn(console, "log").mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  stdout.mockRestore();
+  vi.mocked(Sentry.captureException).mockClear();
+});
+
+/** The log lines written. */
+function logLines() {
+  return stdout.mock.calls.map(([line]) => JSON.parse(String(line)) as unknown);
+}
 
 const wineId = "0190a4c2-0000-7000-8000-000000000001";
 const winePath = `/cellar/sellers/casa-ferreira/wines/${wineId}`;
@@ -70,6 +92,7 @@ describe("a wine's preview", () => {
       expect(response.headers.get("content-type")).toBe("image/png");
       const image = await read(response);
       expect(image).toMatchObject({ format: "png", width: 1200, height: 630 });
+      expect(logLines()).toEqual([]);
       // A 2:3 photo fitted to 630 high is 420 wide, centred: muted on each side.
       expect(image.at(600, 315)).toEqual(near(red));
       expect(image.at(10, 315)).toEqual(muted);
@@ -90,29 +113,53 @@ describe("a wine's preview", () => {
     expect(image.at(600, 315)).toEqual(near(blue));
   });
 
-  it("is the muted background alone when the photo can't be read", async () => {
+  it("is the muted background alone when the photo can't be read, logged and sent to Sentry", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
       answer(winePath, aPublicWine({ photoUrl })),
       serve(photoUrl, new TextEncoder().encode("not an image")),
     );
 
-    const image = await read(await winePreview());
+    const response = await winePreview();
 
+    expect(response.status).toBe(200);
+    const image = await read(response);
     expect(image).toMatchObject({ width: 1200, height: 630 });
     expect(image.at(600, 315)).toEqual(muted);
+    expect(logLines()).toEqual([
+      {
+        time: expect.any(String),
+        level: "error",
+        id: "8f1c2a-LIS",
+        error: expect.any(String),
+        image: photoUrl,
+      },
+    ]);
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
   });
 
-  it("is the muted background alone when the photo can't be fetched", async () => {
+  it("is the muted background alone when the photo can't be fetched, logged with its status", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
       answer(winePath, aPublicWine({ photoUrl })),
-      serve(photoUrl, null, 404),
+      serve(photoUrl, null, 403),
     );
 
     const image = await read(await winePreview());
 
     expect(image.at(600, 315)).toEqual(muted);
+    expect(logLines()).toEqual([
+      {
+        time: expect.any(String),
+        level: "error",
+        id: "8f1c2a-LIS",
+        error: `The preview's image answered 403: ${photoUrl}`,
+        image: photoUrl,
+      },
+    ]);
+    expect(Sentry.captureException).toHaveBeenCalledWith(
+      new Error(`The preview's image answered 403: ${photoUrl}`),
+    );
   });
 
   it("answers 404 for a wine with neither a photo nor the seller's logo", async () => {

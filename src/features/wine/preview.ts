@@ -12,7 +12,7 @@ async function previewDescriptionOf(wine: Wine, language: Language) {
   const t = await getTranslations("wine");
   const offer = cheapestOfferOf(wine);
   const price = formatMoney(offer.price.cents, offer.price.currency, language);
-  const size = offerSizeOf(offer, language, (units, size) => t("caseOf", { units, size }));
+  const size = offerSizeOf(offer, language, t);
   return wine.region
     ? t("ogWine", { region: wine.region, price, size })
     : t("ogWineNoRegion", { price, size });
