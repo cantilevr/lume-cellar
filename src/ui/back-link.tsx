@@ -6,7 +6,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** A quiet link back, above a page's content, with an arrow. */
 function BackLink({ href, children }: Props) {
   return (
     <Link

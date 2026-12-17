@@ -35,13 +35,11 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-/** i18n.ts's config for the request; it reads no locale from next-intl, which still requires one. */
 function configOfRequest() {
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- a required parameter, unused by i18n.ts
   return requestConfig({ requestLocale: Promise.resolve(undefined) });
 }
 
-/** A request at an address, with the headers the proxy passes: the language asked and the URL. */
 function requestAt(address: string, language: Language = "pt", url = `/${address}`) {
   request.headers = new Headers({
     [addressHeader]: address,
@@ -50,7 +48,6 @@ function requestAt(address: string, language: Language = "pt", url = `/${address
   });
 }
 
-/** Renders a seller's page as a request for it would: its language from i18n.ts, then the layout. */
 async function openSellerPage(address: string, language: Language = "pt", url?: string) {
   requestAt(address, language, url);
   const { locale, messages } = await configOfRequest();
@@ -228,7 +225,6 @@ describe("?lang= for a language the seller hasn't", () => {
   }
 });
 
-/** Renders the catalogue's not-found page in the language i18n.ts picks for the request. */
 async function openCatalogueNotFound(address: string, language: Language) {
   requestAt(address, language);
   const { locale, messages } = await configOfRequest();

@@ -6,10 +6,7 @@ type Props = {
   logoUrl: string | null;
 };
 
-/**
- * A seller's logo, or their initials without one, drawn on the server so it shows without
- * JavaScript. Beside the name, so it says nothing more to a screen reader.
- */
+/** Hidden from screen readers: it's beside the name, and says nothing more. */
 function SellerMark({ name, logoUrl }: Props) {
   return (
     <span

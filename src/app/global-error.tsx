@@ -11,7 +11,6 @@ type Props = {
   retry: () => void;
 };
 
-/** The error page when the root layout itself fails, in the browser's language: no request to read. */
 export default function GlobalError({ error, retry }: Props) {
   const language = languageAccepted(navigator.languages.join(","));
   return (

@@ -26,7 +26,6 @@ afterEach(() => {
   vi.mocked(Sentry.captureException).mockClear();
 });
 
-/** The log lines written. */
 function logLines() {
   return stdout.mock.calls.map(([line]) => JSON.parse(String(line)) as unknown);
 }
@@ -40,7 +39,6 @@ const red = { r: 200, g: 0, b: 0 };
 const blue = { r: 0, g: 0, b: 200 };
 const muted = { r: 0xf5, g: 0xf5, b: 0xf5 };
 
-/** An image of one colour, in the format given, as `files.lumeserve.com` would serve it. */
 async function anImage(
   format: "jpeg" | "png" | "webp",
   background: typeof red,
@@ -55,7 +53,6 @@ function serve(url: string, body: Uint8Array | null, status = 200) {
   return http.get(url, () => new HttpResponse(body, { status }));
 }
 
-/** The response's image: its format, size, and the colour at a point, as `{ r, g, b }`. */
 async function read(response: Response) {
   const image = sharp(new Uint8Array(await response.arrayBuffer()));
   const { format, width, height } = await image.metadata();
@@ -67,7 +64,7 @@ async function read(response: Response) {
   return { format, width, height, at };
 }
 
-/** A colour within 4 of each channel: WebP and JPEG are lossy. */
+/** WebP and JPEG are lossy. */
 function near({ r, g, b }: typeof red) {
   return { r: expect.closeTo(r, -0.9), g: expect.closeTo(g, -0.9), b: expect.closeTo(b, -0.9) };
 }

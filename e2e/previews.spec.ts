@@ -1,7 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "./support/seed";
 
-/** The page's `og:` tags, as chat apps read them from its HTML. */
 async function openGraphOf(page: Page) {
   const tags = await page
     .locator('head meta[property^="og:"]')

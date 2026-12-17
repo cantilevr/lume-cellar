@@ -4,7 +4,6 @@ import { mailpitUrl } from "./services";
 type Search = { messages: { ID: string }[] };
 type Message = { Text: string };
 
-/** The token in the sign-in link the API emailed to the address, as Mailpit caught it. */
 export async function signInTokenFor(email: string): Promise<string> {
   let id = "";
   await expect

@@ -16,17 +16,10 @@ import { WhatsAppButton } from "@/ui/whatsapp-button";
 
 type Props = {
   wine: Wine;
-  /** The seller's catalogue, which "All wines" goes back to. */
   catalogueHref: string;
-  /** "Ask on WhatsApp"'s link; none for a seller without WhatsApp. */
   askLink: string | undefined;
 };
 
-/**
- * A published wine, under the seller's header: its photo, its facts, the notes, each format with
- * its price, the technical sheet, and "Ask on WhatsApp". Each part only when the wine has it. And
- * the wine as schema.org's `Product`, for search engines.
- */
 function WinePage({ wine, catalogueHref, askLink }: Props) {
   const t = useTranslations("wine");
   const language = useLocale();

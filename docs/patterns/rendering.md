@@ -25,7 +25,8 @@ sequenceDiagram
   change with their content.
 - **Calls go through a feature's `api/`,** one file per endpoint, made with
   `@cantilevr/lume-api-client` as `platform/api/` configures it, with `LUME_API_URL`, each in the
-  page's language (see `language.md`). The seller's call is the exception: its answer holds nothing in
+  page's language (see `language.md`). The seller's address is percent-encoded into each call's path,
+  since Next.js has decoded it: `..%2Fx` would otherwise call another of the API's paths. The seller's call is the exception: its answer holds nothing in
   a language, and decides the page's, so it's asked in none. It's made once per request and shared by
   `app/i18n.ts`, the layout and the page, with React's `cache`.
 - **A page's calls wait for the seller:** they're asked in the page's language, which the seller

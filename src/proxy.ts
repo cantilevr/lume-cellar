@@ -44,11 +44,6 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-/**
- * The language switch's choice: the same address without `choose`, 307, setting `lume_lang` to the
- * `?lang=` it came with. A `?lang=` that names neither language sets nothing, and is ignored as
- * ever. The only way the cookie is set: a page can't set one while it renders.
- */
 function chosen(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.searchParams.delete("choose");
@@ -58,7 +53,6 @@ function chosen(request: NextRequest) {
   return response;
 }
 
-/** The same page, at its address's normal form: `/Casa%2DFerreira/x` is `/casa-ferreira/x`. */
 function normalized(request: NextRequest, { typed, normal }: { typed: string; normal: string }) {
   const url = request.nextUrl.clone();
   url.pathname = `/${normal}${url.pathname.slice(typed.length + 1)}`;

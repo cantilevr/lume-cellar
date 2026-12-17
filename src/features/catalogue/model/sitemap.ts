@@ -1,10 +1,5 @@
 import { alternatesOf, mainLanguageOf, type Seller } from "@/features/shop";
 
-/**
- * A seller's sitemap: the catalogue, then each wine, absolute from `siteUrl`. A seller with one
- * language names each page's plain address; one with two, each page's main language's `?lang=`
- * address, with the page's alternates, `pt`, `en` and `x-default`, as the page itself names them.
- */
 function sellerSitemap(siteUrl: string, address: string, seller: Seller, wineIds: string[]) {
   const paths = [`/${address}`, ...wineIds.map((id) => `/${address}/${id}`)];
   const entries = paths.map((path) => {
@@ -20,7 +15,6 @@ function sellerSitemap(siteUrl: string, address: string, seller: Seller, wineIds
   );
 }
 
-/** The sitemap index: each seller's sitemap, absolute from `siteUrl`. */
 function sitemapIndex(siteUrl: string, addresses: string[]) {
   const entries = addresses.map(
     (address) => `<sitemap><loc>${siteUrl}/${address}/sitemap.xml</loc></sitemap>`,

@@ -12,14 +12,6 @@ import {
 } from "@/features/catalogue";
 import { alternatesOf, getSeller } from "@/features/shop";
 
-/**
- * The title; the canonical address and its alternates, the catalogue's own, without the filters or
- * the cursor, so neither a filtered view nor a later page is indexed as a page of its own; and on a
- * later page, `?after=`, `noindex, follow`: search engines follow it to the wines, and don't index
- * a page that changes as wines are published. Its link preview's tags: the seller's name, "Wines from
- * {seller}" and the canonical address; and, without a logo, no image, which leaves out the segment's
- * `opengraph-image`.
- */
 export async function generateMetadata({
   params,
   searchParams,
@@ -47,13 +39,6 @@ export async function generateMetadata({
   };
 }
 
-/**
- * A seller's catalogue: the seller, read once per request and shared with the layout, then the
- * wines that match the filters in the address, in the page's language, which the seller decides:
- * the first 24, or, without JavaScript, the 24 after `?after=`. A cursor the API refuses, or one
- * past the last wine, as when wines are unpublished after the link was made, redirects, 307, to the
- * first page, keeping the rest of the query.
- */
 export default async function CataloguePage({ params, searchParams }: PageProps<"/[address]">) {
   const { address } = await params;
   const query = await searchParams;

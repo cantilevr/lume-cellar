@@ -12,10 +12,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-/**
- * The address pages are served at, `SITE_URL`, read on the server as it renders: what makes a page's
- * canonical address and its alternates absolute (see `patterns/search.md`).
- */
 export function generateMetadata(): Metadata {
   return { metadataBase: process.env.SITE_URL };
 }

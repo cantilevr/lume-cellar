@@ -6,12 +6,7 @@ type Props = {
   photoUrl: string | null;
 };
 
-/**
- * A product's photo, fitted whole on a muted background, or a bottle without one: square on phones,
- * the full width; taller beside the parts wider, five twelfths of the column. It's the page's main
- * picture, so it loads first; it says nothing the title doesn't, so it has no text for a screen
- * reader.
- */
+/** The photo has no alt text: it says nothing the title doesn't. */
 function Gallery({ photoUrl }: Props) {
   return (
     <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-muted md:aspect-[3/4]">

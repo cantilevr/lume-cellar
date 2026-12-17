@@ -14,7 +14,6 @@ type Props = {
   action?: React.ReactNode;
 };
 
-/** A message in place of a page's content, its title the page's heading, centred in the space left. */
 function Message({ title, icon, description, action }: Props) {
   return (
     <Empty>

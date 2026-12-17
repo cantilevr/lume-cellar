@@ -5,11 +5,9 @@ import { Message } from "@/ui/message";
 import { PageHead } from "@/ui/page-head";
 
 type Props = {
-  /** The seller's catalogue, which "See the catalogue" opens. */
   catalogueHref: string;
 };
 
-/** A wine that isn't published, isn't the seller's, or whose id isn't one: under the seller's header. */
 function WineNotFound({ catalogueHref }: Props) {
   const t = useTranslations("wine");
   return (

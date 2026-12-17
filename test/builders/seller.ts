@@ -1,9 +1,8 @@
 import type { SellerResponse } from "@cantilevr/lume-api-client";
 
-/** The filters of a seller with nothing published. */
 const noFilters = { producers: [], regions: [], grapes: [] };
 
-/** A seller with WhatsApp, in Portuguese, who has published the builders' default wine. */
+/** Its filters are the builders' default wine's. */
 function aSeller(seller: Partial<SellerResponse> = {}): SellerResponse {
   return {
     name: "Casa Ferreira",

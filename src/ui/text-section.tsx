@@ -3,7 +3,6 @@ type Props = {
   text: string;
 };
 
-/** A titled paragraph of a page, its line breaks kept: a wine's tasting notes. */
 function TextSection({ title, text }: Props) {
   return (
     <section className="flex flex-col gap-1">

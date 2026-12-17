@@ -1,10 +1,8 @@
 type Props = {
-  /** Small, above the title. */
   overline: string;
   title: string;
 };
 
-/** A product's page title, with a line above it. */
 function ProductTitle({ overline, title }: Props) {
   return (
     <div className="flex flex-col gap-1">

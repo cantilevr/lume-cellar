@@ -1,4 +1,4 @@
-/** A name's initials, as Console shows them: the first word's and the last's. */
+/** As Console shows them. */
 function initialsOf(name: string) {
   const words = name.trim().split(/\s+/);
   const first = words[0]?.[0] ?? "";

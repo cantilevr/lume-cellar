@@ -6,7 +6,6 @@ type SentrySettings = {
   release: string | undefined;
 };
 
-/** No buyer's IP address, cookie or header, from the server or the browser. */
 function sentryOptions(settings: SentrySettings) {
   return {
     ...settings,

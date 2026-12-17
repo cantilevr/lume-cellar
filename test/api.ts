@@ -8,7 +8,6 @@ const apiUrl = "http://api.lume.test";
 
 const api = setupServer();
 
-/** Answers as the API, in this file's tests; a call no test answers fails the test. */
 function useApi() {
   const unanswered: string[] = [];
   beforeAll(() => {
@@ -30,7 +29,6 @@ function answer(path: string, body: JsonBodyType) {
   return http.get(`${apiUrl}${path}`, () => HttpResponse.json(body));
 }
 
-/** Refuses as the API does, with each field's refusal where given: `{ field: "after", code }`. */
 function refuse(
   path: string,
   status: number,

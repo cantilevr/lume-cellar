@@ -25,7 +25,6 @@ async function openSellerSitemap(address: string) {
   });
 }
 
-/** Answers pages in turn, by the cursor each call asks after, and keeps each call's query. */
 function answerPages<T>(path: string, pages: Record<string, { items: T[]; next: string | null }>) {
   const calls: URLSearchParams[] = [];
   api.use(

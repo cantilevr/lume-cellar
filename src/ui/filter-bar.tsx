@@ -7,34 +7,21 @@ import { ButtonLink } from "@/ui/button-link";
 import { NativeSelect, NativeSelectOption } from "@/ui/native-select";
 
 type Filter = {
-  /** The query's parameter: `producer`. */
   name: string;
   label: string;
-  /** The values to pick from, after "All". */
   values: string[];
-  /** The value in the address; none is "All". */
   value: string | undefined;
 };
 
 type Props = {
-  /** The path the form goes to, its query made of the filters and `hidden`. */
   action: string;
-  /** Parameters the form keeps in the query: `lang`. */
   hidden: Record<string, string>;
   filters: Filter[];
-  /** "All": each select's first option, which sends an empty value. */
   all: string;
   apply: string;
-  /** "Clear filters", to the page without them, when a filter is set. */
   clear: { href: string; label: string } | undefined;
 };
 
-/**
- * Three filters as selects in a GET form, side by side from `md`; on a phone, two a row and the
- * third alone. Without JavaScript, Apply sends the form; with it, a change sends it at once, and
- * Next.js's `Form` makes it a client-side navigation that keeps the scroll. Apply is in
- * `noscript`, so a buyer with JavaScript never sees it.
- */
 function FilterBar({ action, hidden, filters, all, apply, clear }: Props) {
   return (
     <Form
@@ -68,13 +55,10 @@ function FilterBar({ action, hidden, filters, all, apply, clear }: Props) {
   );
 }
 
-/**
- * A filter's select, sending its form on a change. It follows the address: a navigation that
- * changes the value, such as "Clear filters" or the browser's back, shows the new one, on the same
- * select, so focus stays on it. A value that isn't one of the filter's still shows, selected.
- */
 function FilterSelect({ filter, all }: { filter: Filter; all: string }) {
   const [value, setValue] = useState(filter.value ?? "");
+  // A navigation that changes the address's value, as "Clear filters" or a back, shows it on the same
+  // select, so focus stays on it.
   const [inAddress, setInAddress] = useState(filter.value);
   if (inAddress !== filter.value) {
     setInAddress(filter.value);
@@ -100,7 +84,6 @@ function FilterSelect({ filter, all }: { filter: Filter; all: string }) {
   );
 }
 
-/** The select's values, with the address's own when it isn't one of them. */
 function optionsOf({ values, value }: Filter) {
   return value === undefined || values.includes(value) ? values : [value, ...values];
 }

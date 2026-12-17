@@ -5,20 +5,13 @@ import type { Language } from "@/platform/i18n/language";
 import { FilterBar } from "@/ui/filter-bar";
 
 type Props = {
-  /** The seller's address: the catalogue the form goes to. */
   address: string;
   seller: Seller;
-  /** The page's language, kept as `?lang=` when it isn't the seller's main one. */
   language: Language;
   filters: Filters;
-  /** The catalogue without filters, in the page's language: "Clear filters". */
   catalogueHref: string;
 };
 
-/**
- * Producer, region and grape, each a select of the seller's values, with "All" first, and "Clear
- * filters" while one is set.
- */
 function WineFilters({ address, seller, language, filters, catalogueHref }: Props) {
   const lang = langParam(seller, language);
   const t = useTranslations("catalogue");

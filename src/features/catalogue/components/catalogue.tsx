@@ -15,23 +15,14 @@ import { EmptyState } from "@/ui/empty-state";
 const eagerCards = 8;
 
 type Props = {
-  /** The seller's address, which their wines' pages are under. */
   address: string;
   seller: Seller;
   contactLink: string | undefined;
-  /** The filters in the address, which `page`'s wines match. */
   filters: Filters;
-  /** The page's wines, the first 24 or the 24 after `?after=`, and the cursor to the next. */
   page: WinePage;
-  /** The Server Action `moreWines`, for the grid to load the next wines with. */
   moreWines: LoadWines;
 };
 
-/**
- * A seller's catalogue, under their header: who they are, the filters, and their published wines
- * that match them, more loading as the buyer scrolls. A seller with none published has no filters,
- * since there's nothing to narrow, and says so whatever the address asks.
- */
 function Catalogue({ address, seller, contactLink, filters, page, moreWines }: Props) {
   const t = useTranslations("catalogue");
   const language = useLocale();

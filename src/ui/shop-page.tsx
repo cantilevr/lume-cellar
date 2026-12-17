@@ -4,7 +4,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** A seller's page: the header, the page's own content, and the footer at the bottom. */
 function ShopPage({ header, footer, children }: Props) {
   return (
     <div className="flex min-h-svh flex-col">

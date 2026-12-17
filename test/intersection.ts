@@ -34,7 +34,6 @@ function watchIntersections() {
   vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
 }
 
-/** Tells every watcher that what it watches is near the screen, or isn't. */
 function nearScreen(near = true) {
   for (const { callback, target } of [...watching]) {
     if (!target) continue;

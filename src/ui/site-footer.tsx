@@ -9,7 +9,6 @@ type Props = {
   notice: string;
 };
 
-/** The small footer under a seller's every page: lume's site, its privacy policy and a notice. */
 function SiteFooter({ madeWith, privacy, notice }: Props) {
   return (
     <footer className="border-t">

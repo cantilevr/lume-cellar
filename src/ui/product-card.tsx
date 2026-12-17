@@ -4,24 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 
 type Props = {
-  /** What the card opens. */
   href: string;
   photoUrl: string | null;
-  /** Load the photo at once: a card on the first screens. Others wait until they're near. */
   eager: boolean;
-  /** Small, above the title. */
   overline: string;
   title: string;
-  /** Small, under the title. */
   detail: string | null;
 };
 
-/**
- * A card in a `CardGrid`, a link to what it shows: a photo, fitted whole on a muted background, or a
- * bottle without one, and its lines. The photo is resized for the card, which is half a phone's
- * width, or a quarter of the column from `md`; it says nothing the lines don't, so it has no text for
- * a screen reader.
- */
+/** The photo has no alt text: it says nothing the lines don't. */
 function ProductCard({ href, photoUrl, eager, overline, title, detail }: Props) {
   return (
     <li className="flex">
