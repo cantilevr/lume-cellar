@@ -73,6 +73,8 @@ check of the ruleset once it exists; a patch on every merge into the integration
   Both jobs install the `@cantilevr` packages from GitHub Packages with `PACKAGES_READ_TOKEN`, a
   repository secret holding a `read:packages` token, which also pulls the API's image.
 - `commitlint.yml` checks every commit and the pull request's title.
+- Every job that runs Node takes it with `actions/setup-node`, from `package.json`'s `engines`, so CI
+  runs the Node the image does.
 
 ## Renovate
 
