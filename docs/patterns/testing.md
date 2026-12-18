@@ -23,9 +23,10 @@ retries, under fake timers.
 The end-to-end tests run against the API's image, as Console's do: `e2e/compose.yaml`, its own
 project, `lume-cellar-e2e`, runs the latest version `e2e/api-version.sh` finds in GHCR, with
 Postgres, and Mailpit for its email, and Playwright gives it to the app as `LUME_API_URL`. No test
-reads or writes a file, so there is no storage: the API's files settings point nowhere. An address
-no seller has claimed is a 404 `cellar.seller.not_found`, so `/quinta-x` shows the catalogue's
-not-found page, which the not-found tests open.
+reads or writes a file, so there is no storage: the API's files settings point nowhere. No agent
+connects either: the API's OAuth settings are only there for it to start. An address no seller
+has claimed is a 404 `cellar.seller.not_found`, so `/quinta-x` shows the catalogue's not-found
+page, which the not-found tests open.
 
 A test that needs a seller asks for the `seller` fixture, `e2e/support/seed.ts`, which seeds one of
 its own through the API: `lume-cli`'s `lume invite` with the test admin key gives an owner an
