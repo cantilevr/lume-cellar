@@ -40,6 +40,9 @@ services:
       # No Console here: the sign-in link is only read for its token, and no browser calls the API.
       LUME_WEB_SIGNINURL: https://console.lume.test/sign-in
       LUME_WEB_ALLOWEDORIGIN: https://console.lume.test
+      # No agent connects here: the API needs the OAuth settings to start, not an agent.
+      LUME_OAUTH_ISSUER: http://localhost:8080
+      LUME_OAUTH_CONNECTURL: https://console.lume.test/connect
       # No test reads or writes a file: the API needs the settings to start, not the storage.
       LUME_FILES_BUCKET: lume-files
       LUME_FILES_ENDPOINT: https://files.lume.test
