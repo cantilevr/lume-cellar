@@ -14,7 +14,7 @@ of `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
 | `GET /cellar/sellers/{address}`, `getSeller` | Every request: the header, the filters' values |
 | `GET /cellar/sellers/{address}/wines?limit=24`, with the filters, `listWines` | Every request: the first 24, or on `?after=` the 24 after the cursor |
 | The Server Action `moreWines`: `listWines` with the filters and `after` | Scrolling near the grid's end |
-| `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds` | When the cart holds something: the header's count of what's still offered |
+| `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds` | When the cart holds something and the seller has WhatsApp: the header's count of what's still offered, from the shop's layout. A failure shows no count |
 
 - **The filters** are a form in the address, `?producer=&region=&grape=`, each a select of the
   values the seller's published wines have (`SellerResponse.filters`), with "All" first, which

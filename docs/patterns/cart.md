@@ -12,7 +12,8 @@ sequenceDiagram
   participant API as lume-api
   participant W as WhatsApp
   B->>N: Add, 6 of the 750 ml, on a wine's page (a form)
-  N->>N: Server Action: the line added to the seller's cart cookie
+  N->>API: Server Action addToCart: GET /cellar/sellers/quinta-x/wines?ids=..., the cart's wines and this one
+  N->>N: the line added to the seller's cart cookie, gone lines left out
   N-->>B: the page again, "Added", the cart's count 6
   B->>N: GET /quinta-x/cart
   N->>API: GET /cellar/sellers/quinta-x/wines?ids=..., the cart's wines, in the page's language
@@ -23,30 +24,55 @@ sequenceDiagram
 
 - **One cart per seller,** in a cookie, `lume_cart`, with `Path=/{address}`, so each seller's cart is
   its own and only its pages read it. It holds lines, a wine, an offer and a quantity, by id, nothing
-  else, for 30 days from the last change. It's written compactly, to fit 50 lines in a browser's 4 KB:
-  each id as its 16 bytes in base64url (22 characters), a line as `wine.offer.quantity`, lines joined
-  by `~`, about 48 bytes a line. A value that can't be read is an empty cart. `HttpOnly`, `Secure`, `SameSite=Lax`.
-- **Server Actions change it:** add, change a quantity, remove, empty. Each is a form, so it works
-  without JavaScript, then refreshes the page; with JavaScript, without a reload.
-- **Limits:** a quantity is 1 to 99; a cart holds 50 lines at most, what fits in the cookie with room
-  to spare. A line is a wine in one format, so "50 different wines" in the buyer's words. Adding a format
-  already in the cart adds to its quantity, up to 99.
+  else, for 30 days from the last change. It's written compactly, so its 20 lines fit a browser's 4 KB
+  with room to spare: each id as its 16 bytes in base64url (22 characters), a line as
+  `wine.offer.quantity`, lines joined by `~`, about 48 bytes a line. `HttpOnly`, `Secure`,
+  `SameSite=Lax`.
+- **The cookie is read strictly:** each id decodes to 16 bytes, a UUID; each quantity is a whole
+  number from 1 to 99; there are 20 lines at most. A value that fails any of these is an empty cart,
+  as a whole, and the next change overwrites it. Two lines for the same wine and format are one, their
+  quantities summed, up to 99. The lines keep the cookie's order: the order they were added in.
+- **Server Actions change it:** `addToCart`, `changeQuantity`, `removeLine`, `emptyCart`. Each is a
+  form, so it works without JavaScript: the action then redirects, 303, to the same page, so a reload
+  doesn't post it again. With JavaScript, there's no redirect and no reload.
+- **Each action reads the cart's wines first,** with the same `?ids=` call, and writes the cookie
+  without the gone lines; `emptyCart` reads nothing. Each loads the seller again too: for one the
+  API no longer answers, as when its Cellar is off, or one with no WhatsApp contact, it changes
+  nothing. An action's arguments come from the browser, so each is read as the cookie is:
+  - `addToCart` reads the new wine's id with the cart's, so 21 at most, and adds only a published
+    wine's format, one of its own; otherwise it does nothing. Adding a format already in the cart adds
+    to its quantity, up to 99, and the line keeps its place.
+  - `changeQuantity` takes the quantity itself, 1 to 99, not one more or one less. For a line no
+    longer in the cookie, as when another tab removed it, it does nothing: the line isn't added again.
+  - `removeLine` of a line no longer in the cookie does nothing.
+- **Limits:** a quantity is 1 to 99; a cart holds 20 lines at most, counting only the lines still
+  offered. A line is a wine in one format, so "20 different wines" in the buyer's words. The total
+  quantity has no limit: the message's link grows with the lines and their names, not the quantities.
+  A full cart's link stays near 5 KB with long Portuguese names; WhatsApp documents no limit, so the
+  Cart milestone checks a link of about 8 KB on iOS, Android and WhatsApp Web.
 - **The header's count is bottles and cases,** the sum of the quantities of the lines still offered:
-  6 after adding 6 of a 750 ml.
+  6 after adding 6 of a 750 ml. Its badge shows the count, "99+" above 99, and none at 0.
 - **The cart's wines are read afresh** on every page of the seller with something in the cart, in one
-  call, `GET /cellar/sellers/{address}/wines?ids=`, with the cart's wine ids, at most 50. It answers the
-  published ones, in the order asked, so prices are today's, and a wine no longer published, or a
-  format no longer offered, is left out everywhere: the count, the lines, the total and the message.
+  call, `GET /cellar/sellers/{address}/wines?ids=`, with the cart's wine ids, each once, and
+  `limit=50`, the API's own limit, so one page holds them all; `next` is ignored. It answers the
+  published ones in the list's order (producer, region, vintage), not the order asked, so the cart
+  orders its lines by the cookie's. Prices are today's, and a wine no longer published, or a format no
+  longer offered, is left out everywhere: the count, the lines, the total and the message. A format
+  changed in place, under the same id (a 750 ml made a Magnum), changes the buyer's line with it.
+- **On the catalogue and a wine's page, that call is for the count alone:** when it fails, whatever
+  the failure, the page shows without a count. Only the cart's own page fails, as `rendering.md` says,
+  when the API does.
 - **Gone lines leave the cookie at the next change:** a page can't write a cookie while it renders,
   so the cookie keeps them until any of the cart's Server Actions, which writes it without them. Until
   then, the cart shows "Some wines are no longer available and were removed from your cart." above
-  the lines; after that change, the note goes.
+  the lines; after that change, the note goes. When every line is gone, the cart shows its empty state,
+  the note above it, with no total and no Send.
 - **The cart shows prices and a total,** marked as including VAT and confirmed by the seller; the
   message doesn't carry them: the seller answers with theirs.
-- **The message is in the seller's language,** the first of `SellerResponse.languages`, whatever the page's: it's
-  written to the seller. When the two differ, the cart reads its wines a second time, in one more
-  `?ids=` call, in the seller's language, so the wines' names and formats' labels are the seller's
-  own:
+- **The message is wholly in the seller's language,** the first of `SellerResponse.languages`,
+  whatever the page's: it's written to the seller. When the two differ, the cart reads its wines a
+  second time, in one more `?ids=` call, in the seller's language, so the wines' names and formats'
+  labels are the seller's own, as "Ask on WhatsApp" reads its wine (see `pages/wine.md`):
 
   ```
   Olá Quinta X, gostaria de encomendar:
@@ -57,10 +83,15 @@ sequenceDiagram
 
   Each line is the quantity, the producer and name, the vintage when there is one, and the format: its
   label when there is one, then its size, and a format of several units as the wine's page names it,
-  `caseOf`, "Caixa de 6 x 750 ml", in the seller's language. It's sent as
+  `caseOf`, "Caixa de 6 x 750 ml", in the seller's language. The name is `wine`'s `fullNameOf` and
+  the size its `offerSizeOf`, given the seller's language. It's sent as
   `https://wa.me/{the seller's number, digits only}?text={the message, URL-encoded}`, opened in a new
   tab, or WhatsApp's app on a phone.
 - **After sending,** the cart stays, since lume can't know the message was sent; "Empty the cart"
   clears it.
 - **A seller with no WhatsApp contact** has no cart and no contact buttons: their catalogue is for
-  browsing only. Console warns them of it (its Wines and Shared link pages).
+  browsing only, and their cart's address redirects, 307, to the catalogue, keeping `?lang=`. Not a
+  404: `[address]/not-found.tsx` would catch it, and say the catalogue doesn't exist. Console warns
+  them of it (its Wines and Shared link pages).
+- **A page loaded before a deploy** can post an action the new build doesn't know: the browser
+  catches the failure and reloads the page (see `rendering.md`).

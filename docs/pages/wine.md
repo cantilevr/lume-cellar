@@ -11,20 +11,24 @@ WhatsApp", and `SiteFooter`.
 | Call | When |
 |---|---|
 | `GET /cellar/sellers/{address}`, `getSeller` | Every request |
-| `GET /cellar/sellers/{address}/wines/{wineId}`, `getWine` | Every request |
-| The cart's Server Action, `addToCart` | Add, on a format |
-| `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds` | When the cart holds something: the header's count of what's still offered |
+| `GET /cellar/sellers/{address}/wines/{wineId}`, `getWine` | Every request; once more in the seller's main language when the page's differs, for "Ask on WhatsApp" |
+| The cart's Server Action, `addToCart` | Add, on a format; it loads the seller again with `getSeller`, and reads the cart's wines and this one with `listWinesByIds` (see `patterns/cart.md`) |
+| `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds` | When the cart holds something and the seller has WhatsApp: the header's count of what's still offered, from the shop's layout. A failure shows no count |
 
 - **The facts:** region, grapes and vintage, each only when set, and the alcohol, which every
   published wine has, as "13,5%" (see `language.md`); "NV" isn't shown, the vintage is left out.
 - **A format,** `OfferRow`: its label and size ("Garrafeira, 750 ml", "Case of 6 x 750 ml"), its
-  price, a `QuantityStepper` from 1, and Add. Add shows "Added" and the header's count goes up by
-  the quantity. Under the formats, once: "Prices include VAT."
+  price, a `QuantityStepper` from 1, and Add. The stepper is a number, 1 to 99, which minus and plus
+  change with JavaScript. Add shows "Added" and the header's count goes up by the quantity, a line's
+  quantity going up to 99 at most. With JavaScript, the page doesn't reload, and the stepper keeps
+  the quantity it had. Without JavaScript, Add redirects, 303, to the same address, keeping `?lang=`,
+  with `?added={offerId}`, which shows "Added" beside that format.
+  Under the formats, once: "Prices include VAT."
 - **The technical sheet** opens the PDF in a new tab: "Technical sheet (PDF)".
 - **"Ask on WhatsApp"** opens `wa.me` with "Olá {seller}, gostaria de perguntar sobre o {wine}.", in
-  the seller's language, as the cart's message is; `{wine}` is the producer, the name and the vintage
-  when there is one, as the title has them, with the name in the page's language, since a name is
-  rarely translated. It's built in `wine`'s `ask.ts` (see `layout.md`).
+  the seller's language, as the cart's message is, names included; `{wine}` is the producer, the name
+  and the vintage when there is one, as the title has them, from the wine read in the seller's main
+  language. It's built in `wine`'s `ask.ts` (see `layout.md`).
 - **"All wines"** and the not-found page's "See the catalogue" carry `?lang=` when the page isn't in
   the seller's main language (see `language.md`).
 - A `wineId` that isn't a UUID answers 404 without calling the API.
@@ -43,8 +47,8 @@ WhatsApp", and `SiteFooter`.
 | [A wine](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine) | Everything it has |
 | [No photo](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-no-photo) | A bottle |
 | [No notes, no sheet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-no-notes) | Those parts aren't there |
-| [Added](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-added) | "Added" beside Add, in a polite status, and the count |
-| [Cart full](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-full) | 50 lines: Add disabled, "Your cart is full: up to 50 different wines.", unless the format is already in the cart, which Add still adds to |
+| [Added](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-added) | "Added" beside Add, in a polite status, and the count; without JavaScript, from `?added={offerId}` |
+| [Cart full](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-full) | 20 lines: Add disabled, "Your cart is full: up to 20 different wines.", unless the format is already in the cart, which Add still adds to |
 | [No longer published](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-gone) | 404, "This wine is no longer in the catalogue.", with "See the catalogue" |
 | [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-no-whatsapp) | No Add, no "Ask on WhatsApp" |
 | [One language](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-one-language) | No language switch; the page in the seller's language, whatever was asked |
@@ -64,7 +68,7 @@ WhatsApp", and `SiteFooter`.
 | `quantity` | Quantity | Quantidade |
 | `add` | Add to cart | Adicionar ao carrinho |
 | `added` | Added | Adicionado |
-| `cartFull` | Your cart is full: up to 50 different wines. | O carrinho está cheio: até 50 vinhos diferentes. |
+| `cartFull` | Your cart is full: up to 20 different wines. | O carrinho está cheio: até 20 vinhos diferentes. |
 | `vatIncluded` | Prices include VAT. | Preços com IVA incluído. |
 | `sheet` | Technical sheet (PDF) | Ficha técnica (PDF) |
 | `ask` | Ask on WhatsApp | Perguntar por WhatsApp |

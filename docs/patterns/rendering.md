@@ -36,7 +36,11 @@ sequenceDiagram
   catalogue's next wines as the buyer scrolls. The browser never calls the API. An action's
   arguments come from the browser, whatever their types say, so it reads them as a page reads its
   address. `moreWines` throws a failure, so `onRequestError` logs it and Sentry has it, as a page's;
-  the browser shows its own message for it (see `pages/catalogue.md`).
+  the browser shows its own message for it (see `pages/catalogue.md`). Without JavaScript, the
+  cart's actions redirect, 303, to the page they were posted from (see `cart.md`).
+- **A page loaded before a deploy** can post an action the new build doesn't know, by an id it no
+  longer has. With JavaScript, the browser catches that failure and reloads the page, for the cart's
+  actions and `moreWines` alike; without, the post shows the error page.
 - **Nothing streams before the page is known:** no `loading.tsx` and no `Suspense` around the API's
   calls, so the status, a 404 or a 500, is decided before anything is sent.
 - **The API's answers, as pages:**
@@ -50,7 +54,9 @@ sequenceDiagram
   | No answer, a 5xx, a 429 | 500, the error page, with "Try again", and the error in Sentry |
 
   A filter's value the seller's wines don't have isn't refused: it matches nothing, and the page shows
-  "No wines match these filters." The error page is `error.tsx`, a Client Component, which can't set
+  "No wines match these filters." The cart's wines, read on the catalogue and a wine's page for the
+  header's count alone, are the exception: any failure there, a refusal, a 5xx, a 429 or no answer,
+  shows the page without a count (see `cart.md`). The error page is `error.tsx`, a Client Component, which can't set
   its status: Next.js answers 500. Its words come with it, through
   `NextIntlClientProvider`, in the root layout. When the root layout itself fails, `global-error.tsx`
   shows the same. Next.js answers a failure with a bare 500 document, and the browser draws the
