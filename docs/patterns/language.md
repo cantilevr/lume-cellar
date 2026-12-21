@@ -40,8 +40,9 @@ not-found and error pages, are in the language asked.
   doesn't allow.
 - **Links inside a seller's pages carry `?lang=`** when the page isn't in the seller's main language,
   so a page reached from an English page is English too, for buyers without the cookie and for search
-  engines. `shop`'s `sellerPath` adds it: a card's link to its wine, "All wines", and a wine's
-  not-found page's "See the catalogue".
+  engines. `shop`'s `sellerPath` adds it: a card's link to its wine, "All wines", a wine's
+  not-found page's "See the catalogue", the header's cart, the empty cart's "See the wines", and a
+  cart line's link to its wine.
 - **Pages vary by language,** and each language has its own address for search engines (see
   `search.md`). They're never stored, `Cache-Control: private, no-store` (see `rendering.md`), so no
   cache can serve one language for another, and they send no `Vary` of their own: Next.js sets a

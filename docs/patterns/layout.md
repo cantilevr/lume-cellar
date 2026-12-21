@@ -17,22 +17,22 @@ src/
       not-found.tsx           "This catalogue doesn't exist": catches the notFound() of (shop)/layout.tsx below it
       sitemap.xml/route.ts    the seller's sitemap (see search.md)
       (shop)/
-        layout.tsx            loads the seller, or notFound(); the header and the footer, from shop
+        layout.tsx            loads the seller, or notFound(); the cart's count, from cart; the header and the footer, from shop
         page.tsx              the catalogue
         opengraph-image.tsx   the catalogue's link preview, the seller's logo (see search.md)
         [wineId]/page.tsx     a wine
         [wineId]/opengraph-image.tsx  a wine's link preview, its photo or the seller's logo
         [wineId]/not-found.tsx  "This wine is no longer in the catalogue", inside the seller's header
-        cart/page.tsx         the cart
+        cart/page.tsx         the cart, or a redirect to the catalogue for a seller without WhatsApp
     error.tsx                 the error page
     global-error.tsx          the error page, when the root layout itself fails
     error-message.tsx         what both show, and the browser's error sent to Sentry
     not-found.tsx             any other address
   features/                   what a buyer does, one folder each
-    shop/                     the seller: loading it, the header (logo, name, the cart's count, the language switch when the seller has two languages), the footer; the `wa.me` link, `whatsAppLink`, for the catalogue, a wine and the cart
+    shop/                     the seller: loading it, the header (logo, name, the cart's link and count, the language switch when the seller has two languages), the footer; the `wa.me` link, `whatsAppLink`, for the catalogue, a wine and the cart
     catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts; the Server Action moreWines, in more-wines.ts; the place kept for a back, in components/place.ts
     wine/                     a wine's page and its not-found; "Ask on WhatsApp"'s link, in ask.ts; its link preview's description, in preview.ts
-    cart/                     the cart's cookie, its Server Actions and the WhatsApp message (see cart.md)
+    cart/                     the cart's cookie, its lines read once per request, its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes but the sitemap index's, which keeps its own for an hour
     i18n/                     the language's choice, the address's header, the formats (money, sizes, alcohol), platform's own messages
@@ -49,7 +49,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `index.ts` | What `app/` and other features import from it; nothing else is imported from outside |
 | `model/` | lume-cellar's own types for what the feature shows, and pure functions on them: `shop`'s `Seller`, `catalogue`'s `Wine`; `wine`'s `productOf`, the wine as schema.org's `Product`. The contract between `api/` and `components/`; it imports only models |
 | `api/` | One file per call to the API, on the server, mapping its answer into the feature's model: `shop`'s `get-seller.ts`, `catalogue`'s `list-wines.ts`, `wine`'s `get-wine.ts`, `cart`'s `list-wines-by-ids.ts` |
-| `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`...; and the helpers its components use, which aren't components: `catalogue`'s `place.ts`, the place `MoreWines` keeps for a back; `wine`'s `offer-size.ts`, a format's size, which `OfferRow` and the link preview's description, at the feature's root, both write |
+| `components/` | Its components, made of `ui/`'s and its own, taking models, never the API's types: `SellerHeader`, `WineCard`, `WineFilters`, `OfferRow`, `CartLine`...; and the helpers its components use, which aren't components: `catalogue`'s `place.ts`, the place `MoreWines` keeps for a back; `wine`'s `offer-size.ts`, a format's size, which `OfferRow` and the link preview's description, at the feature's root, both write, and `cart`'s lines and message, through `wine`'s `index.ts`, in the language they're given |
 | `messages/` | Its words, `pt.json` and `en.json`, exported by its `index.ts` for `app/i18n.ts`, under the feature's name (see language.md) |
 
 - **Words in the seller's language,** where the page may be in the other one, such as a message to the
@@ -77,6 +77,11 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   keeps the layout as the buyer moves between a seller's pages, so the request it was drawn for may
   be another page's; `LanguageChoice` reads the browser's address, with `usePathname` and
   `useSearchParams`, which the server renders too, so it works without JavaScript.
+- **The header's count** is read by the shop's layout, through `cart`'s `index.ts`, and passed to
+  `shop`'s `SellerFrame` and `SiteHeader` as a prop, `count`, so `shop` never imports `cart`, which
+  imports `shop`. The cart's lines are read through React's `cache`, keyed by the address, the wine
+  ids and the language, so the cart's page shares the layout's call. For a seller without WhatsApp
+  the layout reads nothing, and the header has no cart.
 - A page, and a feature's component, are made of components, `ui/`'s, their feature's own and other
   features' exported ones, with no HTML elements and no `className` or `style`, as in Console (see
   `conventions.md`, Rules lint enforces). `ui/` takes every value from `lume-tokens`: its variables,
@@ -104,7 +109,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 
 | In `ui/` | For |
 |---|---|
-| `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors |
+| `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors. The cart is a link to `/{address}/cart`, keeping `?lang=`, with a badge of the count, "99+" above 99, and none at 0; its name says the count, "Cart, 6", or "Cart" alone at 0. There's none for a seller without WhatsApp |
 | `LanguageSwitch` | The page's languages as plain links in a `<nav>`, `rel="nofollow"`, the page's own marked with `aria-current`, `--control-height` high: the header's `PT` and `EN` (see `language.md`) |
 | `ShopPage` | A seller's page: the header, the page's own content in the column, Tailwind's own `max-w-6xl` as the design has it, not a lume-tokens value, and the footer at the bottom |
 | `SellerMark` | The seller's logo, through `next/image`, or their initials without one, as Console's `initialsOf` makes them; drawn on the server, so it shows without JavaScript, which shadcn's `Avatar` needs |
@@ -121,7 +126,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `TextSection` | A titled paragraph, its line breaks kept: the tasting notes |
 | `OfferList`, `OfferItem` | A product's offers under a title, each its label and price, with a line under them once: "Prices include VAT." `OfferRow`, in `wine`'s components, is made of `OfferItem` |
 | `DocumentLink` | A link to a document, with a file's icon, opening in a new tab: the technical sheet |
-| `QuantityStepper` | A number with minus and plus, inside a form |
+| `QuantityStepper` | A native number input, `name="quantity"`, 1 to 99, with minus and plus, inside a form. On a wine's page, minus and plus change the number with JavaScript; on the cart, they're submit buttons sending the new quantity, the minus disabled at 1, and the input has an "Update" button in `noscript` |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
 | `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab |
 | `EmptyState` | An icon, a title, and a line and an action where given |
@@ -139,6 +144,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | Key | English | Portuguese |
 |---|---|---|
 | `cart` | Cart | Carrinho |
+| `cartLink`, the cart's name with something in it | Cart, {count} | Carrinho, {count} |
 | `language`, the switch's label | Language | Idioma |
 | `madeWith` | Made with lume | Feito com lume |
 | `privacy` | Privacy | Privacidade |
