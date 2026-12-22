@@ -17,13 +17,18 @@ function OfferList({ title, footnote, children }: Props) {
 type ItemProps = {
   size: string;
   price: string;
+  /** Under the size and price on phones, beside them from `md`. */
+  action?: React.ReactNode;
 };
 
-function OfferItem({ size, price }: ItemProps) {
+function OfferItem({ size, price, action }: ItemProps) {
   return (
-    <li className="flex items-baseline justify-between gap-3 p-3 text-sm">
-      <span>{size}</span>
-      <span className="font-medium tabular-nums">{price}</span>
+    <li className="flex flex-col gap-3 p-3 md:flex-row md:items-center">
+      <div className="flex flex-1 items-baseline justify-between gap-3 text-sm">
+        <span>{size}</span>
+        <span className="font-medium tabular-nums">{price}</span>
+      </div>
+      {action}
     </li>
   );
 }

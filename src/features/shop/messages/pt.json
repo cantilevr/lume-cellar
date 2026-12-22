@@ -4,5 +4,7 @@
   "privacy": "Privacidade",
   "minors": "Não é permitida a venda de bebidas alcoólicas a menores de 18 anos.",
   "catalogueNotFound": "Este catálogo não existe",
-  "checkLink": "Confirme o link que recebeu."
+  "checkLink": "Confirme o link que recebeu.",
+  "decrease": "Menos um",
+  "increase": "Mais um"
 }

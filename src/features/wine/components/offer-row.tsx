@@ -1,20 +1,41 @@
 import { useLocale, useTranslations } from "next-intl";
+import { AddToCart } from "./add-to-cart";
 import { offerSizeOf } from "./offer-size";
+import type { AddFormat } from "@/features/wine/model/add";
 import type { Offer } from "@/features/wine/model/wine";
 import { formatMoney } from "@/platform/i18n/format";
 import { OfferItem } from "@/ui/offer-list";
 
 type Props = {
+  wineId: string;
   offer: Offer;
+  /** None for a seller without WhatsApp, who has no cart. */
+  addToCart: AddFormat | undefined;
 };
 
-function OfferRow({ offer }: Props) {
+function OfferRow({ wineId, offer, addToCart }: Props) {
   const t = useTranslations("wine");
+  const shop = useTranslations("shop");
   const language = useLocale();
   return (
     <OfferItem
       size={offerSizeOf(offer, language, t)}
       price={formatMoney(offer.price.cents, offer.price.currency, language)}
+      action={
+        addToCart && (
+          <AddToCart
+            format={{ wineId, volumeMl: offer.volumeMl, units: offer.units }}
+            addToCart={addToCart}
+            words={{
+              quantity: t("quantity"),
+              decrease: shop("decrease"),
+              increase: shop("increase"),
+              add: t("add"),
+              added: t("added"),
+            }}
+          />
+        )
+      }
     />
   );
 }

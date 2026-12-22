@@ -20,10 +20,14 @@ WhatsApp", and `SiteFooter`.
 - **A format,** `OfferRow`: its size ("750 ml", "1,5 l", "Case of 6 x 750 ml"), its price, a
   `QuantityStepper` from 1, and Add. A format has no label and no id: a wine's formats are told apart
   by their size and units, and Add names its format by the wine, the size and the units. The stepper
-  is a number, 1 to 99, which minus and plus change. Add shows "Added" and the header's count goes up
-  by the quantity, a line's quantity going up to 99 at most. The page doesn't reload, and the stepper
-  keeps the quantity it had. An Add that changes nothing shows no "Added" (see `patterns/cart.md`).
-  Under the formats, once: "Prices include VAT."
+  is a number, 1 to 99, which minus and plus change, the plus disabled at 99. Add is disabled while it
+  adds, so one press adds once. Add shows "Added", in a polite status, for 3 seconds, and the header's
+  count goes up by the quantity, a line's quantity going up to 99 at most. The page doesn't reload,
+  and the stepper keeps the quantity it had. An Add that changes nothing shows no "Added" (see
+  `patterns/cart.md`). For a seller without WhatsApp, a format is its size and price alone. Under
+  the formats, once: "Prices include VAT." Add is `wine`'s `AddToCart`, given `cart`'s `addToCart`,
+  bound to the seller's address, by the route, as the catalogue's route gives it `moreWines`: `cart`
+  imports `wine`, so `wine` can't import it.
 - **The technical sheet** opens the PDF in a new tab: "Technical sheet (PDF)".
 - **"Ask on WhatsApp"** opens `wa.me` with "Olá {seller}, gostaria de perguntar sobre o {wine}.", in
   the seller's language, as the cart's message is, names included; `{wine}` is the producer, the name
