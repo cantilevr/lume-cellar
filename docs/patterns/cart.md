@@ -45,17 +45,19 @@ sequenceDiagram
   answers, as when its Cellar is off, or one with no WhatsApp contact, it changes nothing. `emptyCart`
   calls nothing: it only clears that seller's own cookie. An action's arguments come from the browser, so each is read as the cookie is:
   - `addToCart` reads the new wine's id with the cart's, so 21 at most, and adds only a published
-    wine's format, one of its own; otherwise it does nothing, and the page shows the wine as it is
-    now, without "Added": "Cart full" for a full cart, the formats without a gone one, or the wine's
-    not-found page once it's unpublished. Adding a format already in the cart adds
-    to its quantity, up to 99, and the line keeps its place; to a line already at 99 it does
-    nothing, without "Added".
+    wine's format, one of its own; otherwise it does nothing, and renders the page again, with
+    `next/cache`'s `refresh()`, so it shows the wine as it is now, without "Added": "Cart full" for
+    a full cart, the formats without a gone one, or the wine's not-found page once it's
+    unpublished. Adding a format already in the cart adds to its quantity, up to 99, and the line
+    keeps its place; to a line already at 99 it does nothing, without "Added".
   - `changeQuantity` takes the quantity itself, 1 to 99, not one more or one less. For a line no
     longer in the cookie, as when another tab removed it, it does nothing: the line isn't added again.
   - `removeLine` of a line no longer in the cookie does nothing.
 - **When an action can't read the API,** whatever the failure, it changes nothing, and the format on
   a wine's page, or the line on the cart, says "Couldn't update the cart. Try again." (`cartFailed`),
-  until the next try. `emptyCart` calls nothing, so it doesn't fail this way.
+  until the next try. The action throws, so `onRequestError` logs it and Sentry has it, as
+  `moreWines`'s; the form catches any failure of its action, one the server never answered too.
+  `emptyCart` calls nothing, so it doesn't fail this way.
 - **Limits:** a quantity is 1 to 99; a cart holds 20 lines at most, counting only the lines still
   offered. A line is a wine in one format, so "20 different wines" in the buyer's words. The total
   quantity has no limit: the message's link grows with the lines and their names, not the quantities.

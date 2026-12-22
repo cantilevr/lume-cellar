@@ -10,6 +10,7 @@
   "quantity": "Quantidade",
   "add": "Adicionar ao carrinho",
   "added": "Adicionado",
+  "cartFailed": "Não foi possível atualizar o carrinho. Tente novamente.",
   "vatIncluded": "Preços com IVA incluído.",
   "sheet": "Ficha técnica (PDF)",
   "ask": "Perguntar por WhatsApp",

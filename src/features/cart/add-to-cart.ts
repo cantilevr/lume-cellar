@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { listWinesByIds } from "./api/list-wines-by-ids";
 import { cookieName, cookieOptions } from "./cookie";
@@ -40,9 +41,16 @@ function lineAsked(format: Format, quantity: number): Line | undefined {
 
 /**
  * Adds a published wine's format to the seller's cart, writing it without the lines no longer
- * offered. Anything else changes nothing.
+ * offered. Anything else changes nothing, and renders the page again, so it shows the wine as it is
+ * now: an Add that adds renders it by setting the cookie. A failed call throws, changing nothing.
  */
 async function addToCart(address: string, format: Format, quantity: number): Promise<AddAnswer> {
+  const answer = await add(address, format, quantity);
+  if (answer === "unchanged") refresh();
+  return answer;
+}
+
+async function add(address: string, format: Format, quantity: number): Promise<AddAnswer> {
   const line = lineAsked(format, quantity);
   if (!line || !isAddress(address)) return "unchanged";
   const seller = await getSeller(address);

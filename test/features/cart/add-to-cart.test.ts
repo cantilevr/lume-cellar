@@ -11,6 +11,10 @@ type Set = { name: string; value: string; options: Record<string, unknown> };
 
 const jar = { value: undefined as string | undefined, set: [] as Set[] };
 
+const refresh = vi.hoisted(() => vi.fn());
+
+vi.mock("next/cache", () => ({ refresh }));
+
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) =>
@@ -26,6 +30,7 @@ useApi();
 beforeEach(() => {
   jar.value = undefined;
   jar.set = [];
+  refresh.mockClear();
 });
 
 const crasto = "0190a4c2-0000-7000-8000-000000000001";
@@ -56,6 +61,12 @@ function published(...wines: PublicWineResponse[]) {
   return asked;
 }
 
+/** Nothing written, and the page rendered again, to show the wine as it is now. */
+function unchanged() {
+  expect(jar.set).toEqual([]);
+  expect(refresh).toHaveBeenCalledOnce();
+}
+
 function written() {
   expect(jar.set).toHaveLength(1);
   return linesOf(jar.set[0]?.value);
@@ -73,6 +84,8 @@ describe("adding a format", () => {
     );
 
     expect(written()).toEqual([aLine({ quantity: 6 })]);
+    // Setting the cookie renders the page again.
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it("writes the cart for that seller's pages only, for 30 days, out of the browser's scripts", async () => {
@@ -178,7 +191,7 @@ describe("an Add that changes nothing", () => {
     expect(await addToCart("quinta-x", { wineId: crasto, volumeMl: 750, units: 6 }, 1)).toBe(
       "unchanged",
     );
-    expect(jar.set).toEqual([]);
+    unchanged();
   });
 
   it("is a format already at 99 in the cart, the cookie left as it is", async () => {
@@ -188,7 +201,7 @@ describe("an Add that changes nothing", () => {
     expect(await addToCart("quinta-x", { wineId: crasto, volumeMl: 750, units: 1 }, 1)).toBe(
       "unchanged",
     );
-    expect(jar.set).toEqual([]);
+    unchanged();
   });
 
   it("is a wine no longer published", async () => {
@@ -197,7 +210,7 @@ describe("an Add that changes nothing", () => {
     expect(await addToCart("quinta-x", { wineId: crasto, volumeMl: 750, units: 1 }, 1)).toBe(
       "unchanged",
     );
-    expect(jar.set).toEqual([]);
+    unchanged();
   });
 
   it("is a new line when 20 still offered are in the cart", async () => {
@@ -211,7 +224,7 @@ describe("an Add that changes nothing", () => {
     expect(await addToCart("quinta-x", { wineId: crasto, volumeMl: 750, units: 1 }, 1)).toBe(
       "unchanged",
     );
-    expect(jar.set).toEqual([]);
+    unchanged();
   });
 
   it("is a seller without WhatsApp, reading no wines", async () => {
@@ -220,7 +233,7 @@ describe("an Add that changes nothing", () => {
     expect(await addToCart("quinta-x", { wineId: crasto, volumeMl: 750, units: 1 }, 1)).toBe(
       "unchanged",
     );
-    expect(jar.set).toEqual([]);
+    unchanged();
   });
 
   it("is a seller the API no longer answers, as when its Cellar is off", async () => {
@@ -229,7 +242,7 @@ describe("an Add that changes nothing", () => {
     expect(await addToCart("quinta-x", { wineId: crasto, volumeMl: 750, units: 1 }, 1)).toBe(
       "unchanged",
     );
-    expect(jar.set).toEqual([]);
+    unchanged();
   });
 
   // The arguments come from the browser, whatever their types say: each is refused calling nothing.
@@ -259,7 +272,32 @@ describe("an Add that changes nothing", () => {
       expect(
         await addToCart(address, format as unknown as Parameters<typeof addToCart>[1], quantity),
       ).toBe("unchanged");
-      expect(jar.set).toEqual([]);
+      unchanged();
     });
   }
+});
+
+describe("an Add when the API can't be read", () => {
+  it("throws, changing nothing, when the seller can't be read", async () => {
+    api.use(refuse("/cellar/sellers/quinta-x", 503, "unavailable"));
+    inCart(aLine());
+
+    await expect(
+      addToCart("quinta-x", { wineId: crasto, volumeMl: 750, units: 1 }, 1),
+    ).rejects.toThrow();
+    expect(jar.set).toEqual([]);
+  });
+
+  it("throws, changing nothing, when the cart's wines can't be read", async () => {
+    api.use(
+      answer("/cellar/sellers/quinta-x", aSeller()),
+      refuse("/cellar/sellers/quinta-x/wines", 500, "internal"),
+    );
+    inCart(aLine());
+
+    await expect(
+      addToCart("quinta-x", { wineId: crasto, volumeMl: 750, units: 1 }, 1),
+    ).rejects.toThrow();
+    expect(jar.set).toEqual([]);
+  });
 });

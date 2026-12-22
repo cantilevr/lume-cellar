@@ -106,3 +106,22 @@ test("Add puts the quantity in the seller's cart, says Added, and keeps the quan
   await expect(bottle.getByRole("status")).toHaveText("Adicionado");
   await expect(bottle.getByRole("status")).toHaveText("", { timeout: 5000 });
 });
+
+test("Add on a wine unpublished since the page loaded adds nothing and shows it's gone", async ({
+  page,
+  context,
+  seller,
+}) => {
+  const wine = await seller.publishWine(await seller.addWine());
+  await page.goto(`/${seller.address}/${wine.id}`);
+  await expect(page.getByRole("button", { name: "Adicionar ao carrinho" })).toBeVisible();
+
+  await seller.unpublishWine(wine);
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Este vinho já não está no catálogo." }),
+  ).toBeVisible();
+  await expect(page.getByText("Adicionado")).toHaveCount(0);
+  expect((await context.cookies()).filter(({ name }) => name === "lume_cart")).toEqual([]);
+});

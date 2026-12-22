@@ -17,6 +17,7 @@ const words = {
   increase: "One more",
   add: "Add to cart",
   added: "Added",
+  failed: "Couldn't update the cart. Try again.",
 };
 
 function renderAdd(addToCart: AddFormat) {
@@ -89,6 +90,45 @@ describe("Add", () => {
     expect(screen.getByRole("status")).toHaveProperty("textContent", "");
     await act(async () => finish());
     expect(screen.getByRole("status")).toHaveProperty("textContent", "Added");
+  });
+
+  it('says it couldn\'t update the cart when the action fails, without "Added"', async () => {
+    const answers: (() => Promise<AddAnswer>)[] = [
+      async () => "added",
+      async () => {
+        throw new Error("failed");
+      },
+    ];
+    renderAdd(() => (answers.shift() ?? (async () => "unchanged"))());
+
+    await add();
+    await add();
+
+    expect(screen.getByRole("status")).toHaveProperty(
+      "textContent",
+      "Couldn't update the cart. Try again.",
+    );
+  });
+
+  it("says it until the next try, which clears it", async () => {
+    let finish = () => {};
+    const answers: (() => Promise<AddAnswer>)[] = [
+      async () => {
+        throw new Error("failed");
+      },
+      () => new Promise((resolve) => (finish = () => resolve("unchanged"))),
+    ];
+    renderAdd(() => (answers.shift() ?? (async () => "unchanged"))());
+
+    await add();
+    expect(screen.getByRole("status")).toHaveProperty(
+      "textContent",
+      "Couldn't update the cart. Try again.",
+    );
+    await add();
+    await act(async () => finish());
+
+    expect(screen.getByRole("status")).toHaveProperty("textContent", "");
   });
 
   it("is disabled while it adds, so one press adds once", async () => {
