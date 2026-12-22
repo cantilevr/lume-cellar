@@ -33,7 +33,8 @@ sequenceDiagram
 - **The cookie is read strictly:** each wine's id decodes to 16 bytes, a UUID; the millilitres and
   the units are whole numbers above zero; each quantity is a whole number from 1 to 99; there are 20
   lines at most. A value that fails any of these is an empty cart, as a whole, and the next change
-  overwrites it. Two lines for the same wine and format are one, their quantities summed, up to 99. The lines keep the cookie's order: the order they were added in.
+  overwrites it. Two lines for the same wine and format are one, their quantities summed, up to 99.
+  The lines keep the cookie's order: the order they were added in.
 - **Server Actions change it:** `addToCart`, `changeQuantity`, `removeLine`, `emptyCart`. Each is a
   form's action, so a submit made before the page hydrates is sent once it has; there's no redirect
   and no reload.
