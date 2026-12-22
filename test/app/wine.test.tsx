@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { OfferResponse } from "@cantilevr/lume-api-client";
 import { breakpoint } from "@cantilevr/lume-tokens";
-import { cleanup, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answer, api, apiUrl, refuse, useApi } from "../api";
@@ -354,6 +354,30 @@ describe("Add", () => {
     expect(screen.queryByRole("spinbutton")).toBeNull();
     expect(screen.queryByRole("button", { name: "Adicionar ao carrinho" })).toBeNull();
   });
+
+  for (const [language, add, failed] of [
+    ["pt", "Adicionar ao carrinho", "Não foi possível atualizar o carrinho. Tente novamente."],
+    ["en", "Add to cart", "Couldn't update the cart. Try again."],
+  ] as const) {
+    it(`says "${failed}" on its format when the API can't be read`, async () => {
+      api.use(
+        answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
+        answer(winePath, crasto),
+      );
+      await openWine("casa-ferreira", language);
+      api.use(refuse("/cellar/sellers/casa-ferreira", 503, "unavailable"));
+      const [bottle] = formatItems();
+
+      await act(async () => {
+        fireEvent.click(within(bottle as HTMLElement).getByRole("button", { name: add }));
+      });
+
+      expect(within(bottle as HTMLElement).getByRole("status")).toHaveProperty(
+        "textContent",
+        failed,
+      );
+    });
+  }
 });
 
 describe("the structured data", () => {
