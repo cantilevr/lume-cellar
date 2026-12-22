@@ -12,18 +12,18 @@ of `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
 | Call | When |
 |---|---|
 | `GET /cellar/sellers/{address}`, `getSeller` | Every request: the header, the filters' values |
-| `GET /cellar/sellers/{address}/wines?limit=24`, with the filters, `listWines` | Every request: the first 24, or on `?after=` the 24 after the cursor |
+| `GET /cellar/sellers/{address}/wines?limit=24`, with the filters, `listWines` | Every request: the first 24 |
 | The Server Action `moreWines`: `listWines` with the filters and `after` | Scrolling near the grid's end |
 | `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds` | When the cart holds something and the seller has WhatsApp: the header's count of what's still offered, from the shop's layout. A failure shows no count |
 
 - **The filters** are a form in the address, `?producer=&region=&grape=`, each a select of the
   values the seller's published wines have (`SellerResponse.filters`), with "All" first, which
   sends an empty value, read as none; a repeated parameter counts once, its first value. The form
-  keeps `?lang=` when the page isn't in the seller's main language. Without JavaScript, Apply sends
-  the form; with JavaScript, Apply isn't there (it's in `noscript`) and a change applies at once,
-  through Next.js's `Form`, a client-side navigation that keeps the scroll. While a filter is set,
-  "Clear filters" sits beside the selects, a link to the catalogue without filters. A value that
-  isn't one of the seller's shows in its select, selected, and shows no wines, with "Clear filters".
+  keeps `?lang=` when the page isn't in the seller's main language. A change applies at once,
+  through Next.js's `Form`, a client-side navigation that keeps the scroll; there's no Apply. While a
+  filter is set, "Clear filters" sits beside the selects, a link to the catalogue without filters. A
+  value that isn't one of the seller's shows in its select, selected, and shows no wines, with "Clear
+  filters".
   A seller with no published wines (none has a producer, which publishing requires) has no filters,
   and says "No wines here yet" whatever the address's filters. So does a page with no filter set
   whose wines' call answers none, as when the last wine is unpublished between the seller's call and
@@ -62,20 +62,15 @@ of `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
   after a reload of the wine, shows the first 24, then the place once the page hydrates. Taken out,
   a place is used once, so a reload starts again. In a browser without the Navigation API, nothing
   is kept and every arrival starts again.
-- **Without JavaScript,** and for search engines, `MoreWines` is a link, in `noscript`, to the same
-  address with `?after=` the cursor, keeping the filters and `?lang=`: the next 24 on a page of their
-  own, the whole catalogue with the same title, which says `noindex, follow` (see `search.md`), and
-  has "More wines" again while there are more. With JavaScript, the buyer never sees it, and the
-  page loads more from there as the first does. A cursor the API refuses, or one past the last wine,
-  as when wines were unpublished since the link was made, redirects, 307, to the first page: the same
-  address without `after`, keeping the filters and `?lang=`.
+- **`?after=` is ignored:** the address is the first page, with its filters. Search engines reach
+  every wine through the seller's sitemap (see `search.md`).
 - **Links** to the wines carry `?lang=` when the page isn't in the seller's main language (see
   `language.md`).
 - **A card** shows the photo, the producer, the name and vintage, and the region; no price, which the
   wine's page shows. It opens the wine.
 - The order is the API's: producer, region, vintage, empty values last.
 - The title is "{seller} · Wines" ("{seller} · Vinhos"). Its canonical address is `/{address}`, with
-  `?lang=` and its alternates for a seller with two languages, never the filters or `?after=` (see
+  `?lang=` and its alternates for a seller with two languages, never the filters (see
   `search.md`).
 - A shared link's preview is the seller's name, "Wines from {seller}", and the seller's logo; with no
   logo, no image (see `search.md`).
@@ -104,9 +99,7 @@ of `WineCard`s that loads more as the buyer scrolls, and `SiteFooter`.
 | `region` | Region | Região |
 | `grape` | Grape | Casta |
 | `all` | All | Todos |
-| `apply` | Apply | Aplicar |
 | `clearFilters` | Clear filters | Limpar filtros |
-| `moreWines`, without JavaScript | More wines | Mais vinhos |
 | `loadingMore`, the spinner's label | Loading more wines | A carregar mais vinhos |
 | `loadMoreFailed` | Couldn't load more wines. | Não foi possível carregar mais vinhos. |
 | `tryAgain` | Try again | Tentar de novo |

@@ -4,22 +4,20 @@ A catalogue is public and meant to be found: search engines index it, and a link
 shows a preview.
 
 - **Indexed:** `robots.txt` allows everything, and each page answers without `noindex`, except the
-  cart, the error page and the not-found pages, which say `noindex`, and a catalogue's later pages
-  (below).
+  cart, the error page and the not-found pages, which say `noindex`.
 - **One address per page and language:** each language has its own address, `?lang=pt` or
   `?lang=en`, which is that page's canonical address: `cellar.lumeserve.com/quinta-x?lang=pt` and
   `.../quinta-x?lang=en`. A seller with two languages has each page name both as `hreflang`
   alternates, `pt` and `en`, and the plain address, which follows the buyer's cookie and browser, as
   `x-default`. A seller with one language has no alternates, and its pages' canonical address is the
   plain one. A filter isn't part of the canonical address, so filtered views aren't indexed as pages
-  of their own, and neither is a cursor, so a catalogue's later page names the first as canonical.
-  The catalogue's and a wine's `generateMetadata` take them from `shop`'s `alternatesOf`, given the
-  seller, the page's language and the page's path, never its query, with a wine's id as the API
-  answers it; the root layout's `metadataBase`, `SITE_URL`, read on the server as it renders, makes
-  them absolute.
-- **A catalogue's later pages,** `?after=`, reached by the link without JavaScript (see
-  `pages/catalogue.md`), say `noindex, follow`: search engines follow them to the wines, and don't
-  index a page that changes as wines are published.
+  of their own. The catalogue's and a wine's `generateMetadata` take them from `shop`'s
+  `alternatesOf`, given the seller, the page's language and the page's path, never its query, with a
+  wine's id as the API answers it; the root layout's `metadataBase`, `SITE_URL`, read on the server
+  as it renders, makes them absolute.
+- **Every wine is reached through the seller's sitemap,** which lists them all (below): the
+  catalogue's page holds its first 24, and loads the rest with JavaScript as the buyer scrolls (see
+  `pages/catalogue.md`).
 - **An address typed in another form,** in another case, percent-encoded or with spaces around it
   (`Quinta-X`, `quinta%2Dx`, `%20quinta-x`), is redirected by the proxy, 308, in one redirect, to its
   normal form: decoded, trimmed and in lowercase, `quinta-x`, keeping the rest of the path and the

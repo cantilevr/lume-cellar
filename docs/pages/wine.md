@@ -19,10 +19,8 @@ WhatsApp", and `SiteFooter`.
   published wine has, as "13,5%" (see `language.md`); "NV" isn't shown, the vintage is left out.
 - **A format,** `OfferRow`: its label and size ("Garrafeira, 750 ml", "Case of 6 x 750 ml"), its
   price, a `QuantityStepper` from 1, and Add. The stepper is a number, 1 to 99, which minus and plus
-  change with JavaScript. Add shows "Added" and the header's count goes up by the quantity, a line's
-  quantity going up to 99 at most. With JavaScript, the page doesn't reload, and the stepper keeps
-  the quantity it had. Without JavaScript, Add redirects, 303, to the same address, keeping `?lang=`,
-  with `?added={offerId}`, which shows "Added" beside that format.
+  change. Add shows "Added" and the header's count goes up by the quantity, a line's quantity going
+  up to 99 at most. The page doesn't reload, and the stepper keeps the quantity it had.
   Under the formats, once: "Prices include VAT."
 - **The technical sheet** opens the PDF in a new tab: "Technical sheet (PDF)".
 - **"Ask on WhatsApp"** opens `wa.me` with "Olá {seller}, gostaria de perguntar sobre o {wine}.", in
@@ -47,7 +45,7 @@ WhatsApp", and `SiteFooter`.
 | [A wine](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine) | Everything it has |
 | [No photo](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-no-photo) | A bottle |
 | [No notes, no sheet](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-no-notes) | Those parts aren't there |
-| [Added](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-added) | "Added" beside Add, in a polite status, and the count; without JavaScript, from `?added={offerId}` |
+| [Added](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-added) | "Added" beside Add, in a polite status, and the count |
 | [Cart full](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-full) | 20 lines: Add disabled, "Your cart is full: up to 20 different wines.", unless the format is already in the cart, which Add still adds to |
 | [No longer published](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-gone) | 404, "This wine is no longer in the catalogue.", with "See the catalogue" |
 | [No WhatsApp](https://claude.ai/artifact/ACp8zsHfLyQ9AFe7f12HUs#shop-wine-no-whatsapp) | No Add, no "Ask on WhatsApp" |
@@ -69,6 +67,7 @@ WhatsApp", and `SiteFooter`.
 | `add` | Add to cart | Adicionar ao carrinho |
 | `added` | Added | Adicionado |
 | `cartFull` | Your cart is full: up to 20 different wines. | O carrinho está cheio: até 20 vinhos diferentes. |
+| `cartFailed` | Couldn't update the cart. Try again. | Não foi possível atualizar o carrinho. Tente novamente. |
 | `vatIncluded` | Prices include VAT. | Preços com IVA incluído. |
 | `sheet` | Technical sheet (PDF) | Ficha técnica (PDF) |
 | `ask` | Ask on WhatsApp | Perguntar por WhatsApp |
