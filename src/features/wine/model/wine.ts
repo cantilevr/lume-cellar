@@ -1,6 +1,5 @@
+/** A wine's format, told apart from its others by its size and units. */
 type Offer = {
-  id: string;
-  label: string | null;
   /** Bottles: 1, or a case's. */
   units: number;
   volumeMl: number;

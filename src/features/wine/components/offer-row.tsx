@@ -11,10 +11,9 @@ type Props = {
 function OfferRow({ offer }: Props) {
   const t = useTranslations("wine");
   const language = useLocale();
-  const format = offerSizeOf(offer, language, t);
   return (
     <OfferItem
-      label={offer.label ? `${offer.label}, ${format}` : format}
+      size={offerSizeOf(offer, language, t)}
       price={formatMoney(offer.price.cents, offer.price.currency, language)}
     />
   );

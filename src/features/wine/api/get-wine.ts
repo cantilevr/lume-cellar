@@ -24,9 +24,7 @@ const getWine = cache(
         notes: wine.notes,
         photoUrl: wine.photoUrl,
         sheetUrl: wine.sheetUrl,
-        offers: wine.offers.map(({ id, label, units, volumeMl, price }) => ({
-          id,
-          label,
+        offers: wine.offers.map(({ units, volumeMl, price }) => ({
           units,
           volumeMl,
           price: { cents: price.cents, currency: price.currency },

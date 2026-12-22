@@ -42,7 +42,7 @@ function WinePage({ wine, catalogueHref, askLink }: Props) {
         {wine.notes && <TextSection title={t("notes")} text={wine.notes} />}
         <OfferList title={t("formats")} footnote={t("vatIncluded")}>
           {wine.offers.map((offer) => (
-            <OfferRow key={offer.id} offer={offer} />
+            <OfferRow key={`${offer.volumeMl}.${offer.units}`} offer={offer} />
           ))}
         </OfferList>
         {wine.sheetUrl && <DocumentLink href={wine.sheetUrl}>{t("sheet")}</DocumentLink>}

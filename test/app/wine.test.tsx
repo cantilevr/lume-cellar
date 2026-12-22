@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { PublicOfferResponse } from "@cantilevr/lume-api-client";
+import type { OfferResponse } from "@cantilevr/lume-api-client";
 import { breakpoint } from "@cantilevr/lume-tokens";
 import { cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
@@ -44,15 +44,9 @@ const crasto = aPublicWine({
   photoUrl: "https://files.lumeserve.com/accounts/1/wines/a/photo.jpg",
   sheetUrl: "https://files.lumeserve.com/accounts/1/wines/a/sheet.pdf",
   offers: [
-    { id: "o1", label: null, units: 1, volumeMl: 750, price: { cents: 1850, currency: "EUR" } },
-    {
-      id: "o2",
-      label: "Garrafeira",
-      units: 1,
-      volumeMl: 1500,
-      price: { cents: 4200, currency: "EUR" },
-    },
-    { id: "o3", label: null, units: 6, volumeMl: 750, price: { cents: 10500, currency: "EUR" } },
+    { units: 1, volumeMl: 750, price: { cents: 1850, currency: "EUR" } },
+    { units: 1, volumeMl: 1500, price: { cents: 4200, currency: "EUR" } },
+    { units: 6, volumeMl: 750, price: { cents: 10500, currency: "EUR" } },
   ],
 });
 
@@ -87,11 +81,7 @@ describe("a wine", () => {
     ]);
     expect(screen.getByRole("heading", { name: "Notas de prova" })).toBeDefined();
     expect(screen.getByText("Fruta vermelha madura.")).toBeDefined();
-    expect(formats()).toEqual([
-      "750 ml18,50 €",
-      "Garrafeira, 1,5 l42,00 €",
-      "Caixa de 6 x 750 ml105,00 €",
-    ]);
+    expect(formats()).toEqual(["750 ml18,50 €", "1,5 l42,00 €", "Caixa de 6 x 750 ml105,00 €"]);
     expect(screen.getByText("Preços com IVA incluído.")).toBeDefined();
   });
 
@@ -109,11 +99,7 @@ describe("a wine", () => {
       "Vintage: 2020",
       "Alcohol: 14%",
     ]);
-    expect(formats()).toEqual([
-      "750 ml€18.50",
-      "Garrafeira, 1.5 l€42.00",
-      "Case of 6 x 750 ml€105.00",
-    ]);
+    expect(formats()).toEqual(["750 ml€18.50", "1.5 l€42.00", "Case of 6 x 750 ml€105.00"]);
     expect(screen.getByText("Prices include VAT.")).toBeDefined();
   });
 
@@ -524,16 +510,10 @@ describe("the link preview's tags", () => {
     });
   });
 
-  it("name a case by its bottles, and leave out the format's label", async () => {
-    const offers: PublicOfferResponse[] = [
-      {
-        id: "o1",
-        label: "Caixa",
-        units: 6,
-        volumeMl: 750,
-        price: { cents: 9000, currency: "EUR" },
-      },
-      { id: "o2", label: null, units: 1, volumeMl: 1500, price: { cents: 9000, currency: "EUR" } },
+  it("name a case by its bottles", async () => {
+    const offers: OfferResponse[] = [
+      { units: 6, volumeMl: 750, price: { cents: 9000, currency: "EUR" } },
+      { units: 1, volumeMl: 1500, price: { cents: 9000, currency: "EUR" } },
     ];
     expect(await openGraphOf({ languages: ["en"] }, { offers }, "en")).toMatchObject({
       description: "Douro · From €90.00, Case of 6 x 750 ml",
