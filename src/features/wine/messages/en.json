@@ -10,6 +10,7 @@
   "quantity": "Quantity",
   "add": "Add to cart",
   "added": "Added",
+  "cartFailed": "Couldn't update the cart. Try again.",
   "vatIncluded": "Prices include VAT.",
   "sheet": "Technical sheet (PDF)",
   "ask": "Ask on WhatsApp",

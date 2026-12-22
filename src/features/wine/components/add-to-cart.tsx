@@ -12,12 +12,20 @@ type Props = {
   format: Format;
   addToCart: AddFormat;
   /** A Client Component's words come from the page, which has the messages. */
-  words: { quantity: string; decrease: string; increase: string; add: string; added: string };
+  words: {
+    quantity: string;
+    decrease: string;
+    increase: string;
+    add: string;
+    added: string;
+    failed: string;
+  };
 };
 
 function AddToCart({ format, addToCart, words }: Props) {
   const [quantity, setQuantity] = useState("1");
   const [addedAt, setAddedAt] = useState<number>();
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (addedAt === undefined) return;
     const timer = setTimeout(() => setAddedAt(undefined), addedFor);
@@ -28,12 +36,18 @@ function AddToCart({ format, addToCart, words }: Props) {
       action={async (data) => {
         // An unchanged Add ends with no "Added", even within the last one's 3 seconds.
         setAddedAt(undefined);
-        const answer = await addToCart(format, Number(data.get("quantity")));
-        if (answer === "added") setAddedAt(Date.now());
+        setFailed(false);
+        try {
+          const answer = await addToCart(format, Number(data.get("quantity")));
+          if (answer === "added") setAddedAt(Date.now());
+        } catch {
+          // Whatever the failure, the action changed nothing.
+          setFailed(true);
+        }
       }}
       quantity={<QuantityStepper value={quantity} onChange={setQuantity} labels={words} />}
       submit={words.add}
-      status={addedAt === undefined ? undefined : words.added}
+      status={failed ? words.failed : addedAt === undefined ? undefined : words.added}
     />
   );
 }

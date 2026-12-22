@@ -32,6 +32,7 @@ function OfferRow({ wineId, offer, addToCart }: Props) {
               increase: shop("increase"),
               add: t("add"),
               added: t("added"),
+              failed: t("cartFailed"),
             }}
           />
         )
