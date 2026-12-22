@@ -38,8 +38,8 @@ sequenceDiagram
   address. `moreWines` throws a failure, so `onRequestError` logs it and Sentry has it, as a page's;
   the browser shows its own message for it (see `pages/catalogue.md`).
 - **A page loaded before a deploy** can post an action the new build doesn't know, by an id it no
-  longer has. The browser catches that failure and reloads the page, for the cart's actions and
-  `moreWines` alike.
+  longer has. It fails as any action does, with `cartFailed` or "Couldn't load more wines", until the
+  buyer reloads the page: rare enough, a tab left open across a deploy, not to be handled.
 - **Nothing streams before the page is known:** no `loading.tsx` and no `Suspense` around the API's
   calls, so the status, a 404 or a 500, is decided before anything is sent.
 - **The API's answers, as pages:**

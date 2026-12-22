@@ -98,5 +98,3 @@ sequenceDiagram
   browsing only, and their cart's address redirects, 307, to the catalogue, keeping `?lang=`. Not a
   404: `[address]/not-found.tsx` would catch it, and say the catalogue doesn't exist. Console warns
   them of it (its Wines and Shared link pages).
-- **A page loaded before a deploy** can post an action the new build doesn't know: the browser
-  catches the failure and reloads the page (see `rendering.md`).
