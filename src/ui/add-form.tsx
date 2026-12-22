@@ -18,12 +18,7 @@ function AddForm({ action, quantity, submit, status }: Props) {
     <form action={action} className="flex flex-wrap items-center gap-2">
       {quantity}
       <SubmitButton>{submit}</SubmitButton>
-      <span
-        role="status"
-        className="basis-full text-sm text-muted-foreground empty:sr-only md:basis-auto"
-      >
-        {status}
-      </span>
+      <Status>{status}</Status>
     </form>
   );
 }
@@ -35,6 +30,19 @@ function SubmitButton({ children }: { children: string }) {
     <Button type="submit" size="sm" disabled={pending} className="flex-1 md:flex-none">
       {children}
     </Button>
+  );
+}
+
+/** Empty while its form is sent, so each submit's own status is new text, and heard. */
+function Status({ children }: { children: string | undefined }) {
+  const { pending } = useFormStatus();
+  return (
+    <span
+      role="status"
+      className="basis-full text-sm text-muted-foreground empty:sr-only md:basis-auto"
+    >
+      {pending ? undefined : children}
+    </span>
   );
 }
 

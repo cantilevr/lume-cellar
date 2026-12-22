@@ -34,10 +34,12 @@ function withoutGone(lines: Line[], wines: CartWine[]) {
 
 /**
  * The lines with this one added: to the same format's quantity, up to 99, in its place, or as a
- * new line at the end. A new line beyond 20 isn't added.
+ * new line at the end. A line already at 99, or a new line beyond 20, isn't added.
  */
-function added(lines: Line[], line: Line): Line[] | "full" {
-  if (lines.some((each) => sameFormat(each, line)))
+function added(lines: Line[], line: Line): Line[] | "at most" | "full" {
+  const same = lines.find((each) => sameFormat(each, line));
+  if (same?.quantity === maxQuantity) return "at most";
+  if (same)
     return lines.map((each) =>
       sameFormat(each, line)
         ? { ...each, quantity: Math.min(maxQuantity, each.quantity + line.quantity) }

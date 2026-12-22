@@ -93,7 +93,8 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 - What runs on the server is a Server Component by default; a component is a Client Component only
   for what needs the browser: the error page, `SentryInit`, `QuantityStepper`, the cart's and a
   format's, `AddForm` and `wine`'s `AddToCart`, `FilterBar`, `MoreWines`, `shop`'s `LanguageChoice`,
-  the switch's links, and `WineCard`, which `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
+  the switch's links, and `WineCard`, which `MoreWines` renders too, with the messages it needs
+  passed by `NextIntlClientProvider`.
 - Pages need JavaScript for the filters, loading more and the cart; links, the language switch and
   reading work without it, as pages are rendered on the server. The error page and the not-found
   pages a page's `notFound()` leads to, the catalogue's and the wine's, need it to be read: Next.js
@@ -128,7 +129,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `OfferList`, `OfferItem` | A product's offers under a title, each its size and price, with a line under them once: "Prices include VAT."; an item's action, where given, under its size and price on phones and beside them from `md`. `OfferRow`, in `wine`'s components, is made of `OfferItem` |
 | `DocumentLink` | A link to a document, with a file's icon, opening in a new tab: the technical sheet |
 | `QuantityStepper` | A native number input, `name="quantity"`, 1 to 99, required, with minus and plus, buttons that change the number, never below 1 or above 99, the plus disabled at 99, inside a form. On the cart, a change to the quantity sends `changeQuantity`, the minus disabled at 1 |
-| `AddForm` | A form of a quantity's stepper and a button that adds it, full width on phones, disabled while the form is sent, and what the last submit did beside it, in a polite `status` region that's always there, so it's heard: a format's Add on a wine's page |
+| `AddForm` | A form of a quantity's stepper and a button that adds it, full width on phones, disabled while the form is sent, and what the last submit did beside it, in a polite `status` region that's always there, empty while the form is sent, so each submit's status is new text, and heard: a format's Add on a wine's page |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
 | `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab |
 | `EmptyState` | An icon, a title, and a line and an action where given |

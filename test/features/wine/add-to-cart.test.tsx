@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AddFormat } from "@/features/wine";
+import type { AddAnswer, AddFormat } from "@/features/wine";
 import { AddToCart } from "@/features/wine/components/add-to-cart";
 
 afterEach(() => {
@@ -76,6 +76,19 @@ describe("Add", () => {
     await add();
 
     expect(screen.getByRole("status")).toHaveProperty("textContent", "");
+  });
+
+  it('says nothing while a second Add adds, then "Added" again, so it\'s heard again', async () => {
+    let finish = () => {};
+    const answers = [Promise.resolve<AddAnswer>("added")];
+    renderAdd(() => answers.shift() ?? new Promise((resolve) => (finish = () => resolve("added"))));
+
+    await add();
+    await add();
+
+    expect(screen.getByRole("status")).toHaveProperty("textContent", "");
+    await act(async () => finish());
+    expect(screen.getByRole("status")).toHaveProperty("textContent", "Added");
   });
 
   it("is disabled while it adds, so one press adds once", async () => {

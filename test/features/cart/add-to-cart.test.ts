@@ -163,6 +163,16 @@ describe("an Add that changes nothing", () => {
     expect(jar.set).toEqual([]);
   });
 
+  it("is a format already at 99 in the cart, the cookie left as it is", async () => {
+    published(crastoWine);
+    inCart(aLine({ quantity: 99 }));
+
+    expect(await addToCart("quinta-x", { wineId: crasto, volumeMl: 750, units: 1 }, 1)).toBe(
+      "unchanged",
+    );
+    expect(jar.set).toEqual([]);
+  });
+
   it("is a wine no longer published", async () => {
     published(valladoWine);
 

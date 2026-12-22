@@ -52,7 +52,7 @@ async function addToCart(address: string, format: Format, quantity: number): Pro
   const wines = await listWinesByIds(address, [...lines.map(({ wineId }) => wineId), line.wineId]);
   if (!wines || !isOffered(line, wines)) return "unchanged";
   const next = added(withoutGone(lines, wines), line);
-  if (next === "full") return "unchanged";
+  if (next === "at most" || next === "full") return "unchanged";
   store.set(cookieName, cookieValueOf(next), cookieOptions(address));
   return "added";
 }

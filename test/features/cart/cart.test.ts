@@ -70,6 +70,10 @@ describe("adding a line", () => {
     expect(added(lines, aLine())).toEqual([aLine({ units: 6 }), aLine()]);
   });
 
+  it("adds nothing to a line already at 99", () => {
+    expect(added([aLine({ quantity: 99 })], aLine())).toBe("at most");
+  });
+
   it("adds up to 99", () => {
     expect(added([aLine({ quantity: 90 })], aLine({ quantity: 20 }))).toEqual([
       aLine({ quantity: 99 }),
