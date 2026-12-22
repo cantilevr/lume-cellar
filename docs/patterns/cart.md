@@ -35,19 +35,21 @@ sequenceDiagram
 - **Server Actions change it:** `addToCart`, `changeQuantity`, `removeLine`, `emptyCart`. Each is a
   form's action, so a submit made before the page hydrates is sent once it has; there's no redirect
   and no reload.
-- **Each action reads the cart's wines first,** with the same `?ids=` call, and writes the cookie
-  without the gone lines; `emptyCart` reads nothing. Each loads the seller again too: for one the
-  API no longer answers, as when its Cellar is off, or one with no WhatsApp contact, it changes
-  nothing. An action's arguments come from the browser, so each is read as the cookie is:
+- **Each action but `emptyCart` reads the cart's wines first,** with the same `?ids=` call, and
+  writes the cookie without the gone lines. Each loads the seller again too: for one the API no longer
+  answers, as when its Cellar is off, or one with no WhatsApp contact, it changes nothing. `emptyCart`
+  calls nothing: it only clears that seller's own cookie. An action's arguments come from the browser, so each is read as the cookie is:
   - `addToCart` reads the new wine's id with the cart's, so 21 at most, and adds only a published
-    wine's format, one of its own; otherwise it does nothing. Adding a format already in the cart adds
+    wine's format, one of its own; otherwise it does nothing, and the page shows the wine as it is
+    now, without "Added": "Cart full" for a full cart, the formats without a gone one, or the wine's
+    not-found page once it's unpublished. Adding a format already in the cart adds
     to its quantity, up to 99, and the line keeps its place.
   - `changeQuantity` takes the quantity itself, 1 to 99, not one more or one less. For a line no
     longer in the cookie, as when another tab removed it, it does nothing: the line isn't added again.
   - `removeLine` of a line no longer in the cookie does nothing.
 - **When an action can't read the API,** whatever the failure, it changes nothing, and the format on
   a wine's page, or the line on the cart, says "Couldn't update the cart. Try again." (`cartFailed`),
-  until the next try. `emptyCart` reads nothing, so it doesn't fail this way.
+  until the next try. `emptyCart` calls nothing, so it doesn't fail this way.
 - **Limits:** a quantity is 1 to 99; a cart holds 20 lines at most, counting only the lines still
   offered. A line is a wine in one format, so "20 different wines" in the buyer's words. The total
   quantity has no limit: the message's link grows with the lines and their names, not the quantities.
