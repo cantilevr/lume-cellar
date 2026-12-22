@@ -30,9 +30,11 @@ sequenceDiagram
   browser's 4 KB with room to spare: the wine's id as its 16 bytes in base64url (22 characters), a line
   as `wine.ml.units.quantity`, lines joined by `~`, about 35 bytes a line. `HttpOnly`, `Secure`,
   `SameSite=Lax`.
-- **The cookie is read strictly:** each wine's id decodes to 16 bytes, a UUID; the millilitres and
-  the units are whole numbers above zero; each quantity is a whole number from 1 to 99; there are 20
-  lines at most. A value that fails any of these is an empty cart, as a whole, and the next change
+- **The cookie is read strictly:** each line is its four fields; each wine's id decodes to 16 bytes,
+  a UUID, in its one spelling, the 22nd character's 4 unused bits at zero; the millilitres and the
+  units are whole numbers above zero, in digits with no leading zero, and safe integers; each
+  quantity is a whole number from 1 to 99; there are 20 lines at most, counted before two lines for
+  the same format are merged. A value that fails any of these is an empty cart, as a whole, and the next change
   overwrites it. Two lines for the same wine and format are one, their quantities summed, up to 99.
   The lines keep the cookie's order: the order they were added in.
 - **Server Actions change it:** `addToCart`, `changeQuantity`, `removeLine`, `emptyCart`. Each is a
