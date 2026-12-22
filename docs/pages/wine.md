@@ -20,9 +20,9 @@ WhatsApp", and `SiteFooter`.
 - **A format,** `OfferRow`: its size ("750 ml", "1,5 l", "Case of 6 x 750 ml"), its price, a
   `QuantityStepper` from 1, and Add. A format has no label and no id: a wine's formats are told apart
   by their size and units, and Add names its format by the wine, the size and the units. The stepper
-  is a number, 1 to 99, which minus and plus change. Add shows "Added" and the header's count goes up by the quantity, a line's quantity going
-  up to 99 at most. The page doesn't reload, and the stepper keeps the quantity it had. An Add that
-  changes nothing shows no "Added" (see `patterns/cart.md`).
+  is a number, 1 to 99, which minus and plus change. Add shows "Added" and the header's count goes up
+  by the quantity, a line's quantity going up to 99 at most. The page doesn't reload, and the stepper
+  keeps the quantity it had. An Add that changes nothing shows no "Added" (see `patterns/cart.md`).
   Under the formats, once: "Prices include VAT."
 - **The technical sheet** opens the PDF in a new tab: "Technical sheet (PDF)".
 - **"Ask on WhatsApp"** opens `wa.me` with "Olá {seller}, gostaria de perguntar sobre o {wine}.", in

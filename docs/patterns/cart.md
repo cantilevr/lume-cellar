@@ -31,9 +31,9 @@ sequenceDiagram
   as `wine.ml.units.quantity`, lines joined by `~`, about 35 bytes a line. `HttpOnly`, `Secure`,
   `SameSite=Lax`.
 - **The cookie is read strictly:** each wine's id decodes to 16 bytes, a UUID; the millilitres and
-  the units are whole numbers above zero; each quantity is a whole number from 1 to 99; there are 20 lines at most. A value that fails any of these is an empty cart,
-  as a whole, and the next change overwrites it. Two lines for the same wine and format are one, their
-  quantities summed, up to 99. The lines keep the cookie's order: the order they were added in.
+  the units are whole numbers above zero; each quantity is a whole number from 1 to 99; there are 20
+  lines at most. A value that fails any of these is an empty cart, as a whole, and the next change
+  overwrites it. Two lines for the same wine and format are one, their quantities summed, up to 99. The lines keep the cookie's order: the order they were added in.
 - **Server Actions change it:** `addToCart`, `changeQuantity`, `removeLine`, `emptyCart`. Each is a
   form's action, so a submit made before the page hydrates is sent once it has; there's no redirect
   and no reload.
@@ -64,8 +64,8 @@ sequenceDiagram
   `limit=50`, the API's own limit, so one page holds them all; `next` is ignored. It answers the
   published ones in the list's order (producer, region, vintage), not the order asked, so the cart
   orders its lines by the cookie's. Prices are today's, and a wine no longer published, or a format no
-  longer offered, a line whose wine no longer has that size and units, is left out everywhere: the
-  count, the lines, the total and the message.
+  longer offered (the wine no longer has that size and units), is left out everywhere: the count, the
+  lines, the total and the message.
 - **On the catalogue and a wine's page, that call is for the count alone:** when it fails, whatever
   the failure, the page shows without a count. Only the cart's own page fails, as `rendering.md` says,
   when the API does.
@@ -89,8 +89,9 @@ sequenceDiagram
   ```
 
   Each line is the quantity, the producer and name, the vintage when there is one, and the format by
-  its size, a format of several units as the wine's page names it, `caseOf`, "Caixa de 6 x 750 ml", in the seller's language. The name is `wine`'s `fullNameOf` and
-  the size its `offerSizeOf`, given the seller's language. It's sent as
+  its size, a format of several units as the wine's page names it, `caseOf`, "Caixa de 6 x 750 ml",
+  in the seller's language. The name is `wine`'s `fullNameOf` and the size its `offerSizeOf`, given
+  the seller's language. It's sent as
   `https://wa.me/{the seller's number, digits only}?text={the message, URL-encoded}`, opened in a new
   tab, or WhatsApp's app on a phone.
 - **After sending,** the cart stays, since lume can't know the message was sent; "Empty the cart"
