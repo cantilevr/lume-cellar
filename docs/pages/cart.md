@@ -12,7 +12,7 @@ cart", and `SiteFooter`.
 |---|---|
 | `GET /cellar/sellers/{address}`, `getSeller` | Every request |
 | `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds`, the cart's wines | Every request, shared with the header's count through React's `cache`; once more in the seller's language when the page's differs, for the message |
-| The cart's Server Actions: `changeQuantity`, `removeLine`, `emptyCart` | The stepper, Remove, Empty; `changeQuantity` and `removeLine` read the cart's wines with `listWinesByIds` first, and each loads the seller again with `getSeller` (see `patterns/cart.md`) |
+| The cart's Server Actions: `changeQuantity`, `removeLine`, `emptyCart` | The stepper, Remove, Empty; `changeQuantity` and `removeLine` read the cart's wines with `listWinesByIds` first, and load the seller again with `getSeller`; `emptyCart` calls nothing (see `patterns/cart.md`) |
 
 - **A line,** `CartLine`: the photo, the wine, the format, a `QuantityStepper`, the quantity and the
   format's price ("6 × 18,50 €"), the line's price (quantity times the format's price), and Remove.
@@ -26,7 +26,7 @@ cart", and `SiteFooter`.
   minus and plus change, the minus disabled at 1; a change to the number, by them or typed, sends the
   line's new quantity. Remove takes the line away.
 - "Empty the cart" asks nothing: it's a form, and the cart is a few taps to rebuild.
-- The title is "Cart · {seller}".
+- The title is "Cart · {seller}", "Carrinho · {seller}" in Portuguese.
 - **A seller with no WhatsApp contact** has no cart: the address redirects, 307, to the catalogue,
   keeping `?lang=`.
 
