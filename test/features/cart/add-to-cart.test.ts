@@ -130,6 +130,24 @@ describe("adding a format", () => {
     expect(written()).toEqual([aLine({ volumeMl: 1500 }), aLine()]);
   });
 
+  it("replaces a cart cookie that breaks a rule with the line added", async () => {
+    published(crastoWine, valladoWine);
+    jar.value = `${cookieValueOf([aLine({ wineId: vallado })])}~not a line`;
+
+    await addToCart("quinta-x", { wineId: crasto, volumeMl: 750, units: 1 }, 2);
+
+    expect(written()).toEqual([aLine({ quantity: 2 })]);
+  });
+
+  it("writes two lines of the cookie for the same format as one", async () => {
+    published(crastoWine, valladoWine);
+    inCart(aLine({ quantity: 6 }), aLine({ wineId: vallado }), aLine({ quantity: 3 }));
+
+    await addToCart("quinta-x", { wineId: vallado, volumeMl: 750, units: 1 }, 1);
+
+    expect(written()).toEqual([aLine({ quantity: 9 }), aLine({ wineId: vallado, quantity: 2 })]);
+  });
+
   it("names the wine by its id in lowercase, as the API answers it", async () => {
     published(crastoWine);
 

@@ -32,6 +32,15 @@ function withoutGone(lines: Line[], wines: CartWine[]) {
   return lines.filter((line) => isOffered(line, wines));
 }
 
+/** The lines with this one's quantity added to its format's, up to 99. */
+function addedTo(lines: Line[], line: Line) {
+  return lines.map((each) =>
+    sameFormat(each, line)
+      ? { ...each, quantity: Math.min(maxQuantity, each.quantity + line.quantity) }
+      : each,
+  );
+}
+
 /**
  * The lines with this one added: to the same format's quantity, up to 99, in its place, or as a
  * new line at the end. A line already at 99, or a new line beyond 20, isn't added.
@@ -39,12 +48,7 @@ function withoutGone(lines: Line[], wines: CartWine[]) {
 function added(lines: Line[], line: Line): Line[] | "at most" | "full" {
   const same = lines.find((each) => sameFormat(each, line));
   if (same?.quantity === maxQuantity) return "at most";
-  if (same)
-    return lines.map((each) =>
-      sameFormat(each, line)
-        ? { ...each, quantity: Math.min(maxQuantity, each.quantity + line.quantity) }
-        : each,
-    );
+  if (same) return addedTo(lines, line);
   if (lines.length >= maxLines) return "full";
   return [...lines, line];
 }
@@ -74,18 +78,50 @@ function cookieValueOf(lines: Line[]) {
     .join("~");
 }
 
-/** The lines of a cookie this app wrote. */
+const compactIdForm = /^[A-Za-z0-9_-]{22}$/;
+const wholeAboveZero = /^[1-9][0-9]*$/;
+const quantityForm = /^[1-9][0-9]?$/;
+
+/** A line as the cookie holds it, or undefined for one that breaks a rule. */
+function lineOf(text: string): Line | undefined {
+  const [wine, volumeMl, units, quantity, ...rest] = text.split(".");
+  if (rest.length > 0 || !wine || !volumeMl || !units || !quantity) return undefined;
+  if (!compactIdForm.test(wine)) return undefined;
+  const wineId = uuidOf(wine);
+  // Each id has one spelling: the 22nd character's unused bits are zero.
+  if (compactId(wineId) !== wine) return undefined;
+  if (!wholeAboveZero.test(volumeMl) || !wholeAboveZero.test(units)) return undefined;
+  if (!quantityForm.test(quantity)) return undefined;
+  const line = {
+    wineId,
+    volumeMl: Number(volumeMl),
+    units: Number(units),
+    quantity: Number(quantity),
+  };
+  if (!Number.isSafeInteger(line.volumeMl) || !Number.isSafeInteger(line.units)) return undefined;
+  return line;
+}
+
+/** Two lines for the same format as one, in the first one's place, their quantities summed up to 99. */
+function merged(lines: Line[]) {
+  return lines.reduce<Line[]>(
+    (kept, line) =>
+      kept.some((each) => sameFormat(each, line)) ? addedTo(kept, line) : [...kept, line],
+    [],
+  );
+}
+
+/**
+ * The cookie's lines, read strictly, since it comes from the browser: a value that breaks any rule,
+ * or holds more than 20 lines, is an empty cart.
+ */
 function linesOf(value: string | undefined): Line[] {
   if (!value) return [];
-  return value.split("~").map((line) => {
-    const [wine = "", volumeMl, units, quantity] = line.split(".");
-    return {
-      wineId: uuidOf(wine),
-      volumeMl: Number(volumeMl),
-      units: Number(units),
-      quantity: Number(quantity),
-    };
-  });
+  const texts = value.split("~");
+  if (texts.length > maxLines) return [];
+  const lines = texts.map(lineOf).filter((line) => line !== undefined);
+  if (lines.length < texts.length) return [];
+  return merged(lines);
 }
 
 export {

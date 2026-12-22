@@ -45,6 +45,78 @@ describe("the cookie's value", () => {
   });
 });
 
+describe("reading the cookie strictly", () => {
+  const id = "AZCkwgAAcACAAAAAAAAAAQ";
+
+  it.each([
+    ["isn't lines at all", "not a cart"],
+    ["has an empty line", `${id}.750.1.6~~${id}.1500.1.1`],
+    ["ends with ~", `${id}.750.1.6~`],
+    ["has a field too few", `${id}.750.6`],
+    ["has a field too many", `${id}.750.1.6.1`],
+    ["has an id that isn't 22 characters", "AZCkwgAAcACAAAAAAAAA.750.1.6"],
+    ["has an id with a character base64url hasn't", "AZCkwgAAcACAAAAAAAAA+Q.750.1.6"],
+    ["has an id spelled with its unused bits set", "AZCkwgAAcACAAAAAAAAAAR.750.1.6"],
+    ["has millilitres at 0", `${id}.0.1.6`],
+    ["has millilitres below 0", `${id}.-750.1.6`],
+    ["has millilitres that aren't whole", `${id}.750,5.1.6`],
+    ["has millilitres in another notation", `${id}.7e2.1.6`],
+    ["has millilitres with a leading zero", `${id}.0750.1.6`],
+    ["has millilitres beyond a safe integer", `${id}.9007199254740993.1.6`],
+    ["has units at 0", `${id}.750.0.6`],
+    ["has units in hexadecimal", `${id}.750.0x6.6`],
+    ["has a quantity at 0", `${id}.750.1.0`],
+    ["has a quantity of 100", `${id}.750.1.100`],
+    ["has a quantity that isn't whole", `${id}.750.1.1,5`],
+    ["has a quantity with a space", `${id}.750.1. 6`],
+  ])("is an empty cart when it %s", (_, value) => {
+    expect(linesOf(value)).toEqual([]);
+  });
+
+  it("is an empty cart, as a whole, when one line of several breaks a rule", () => {
+    expect(linesOf(`${id}.750.1.6~${id}.1500.1.0`)).toEqual([]);
+  });
+
+  const lines = (count: number) =>
+    Array.from({ length: count }, (_, n) => aLine({ volumeMl: 100 + n }));
+
+  it("reads 20 lines", () => {
+    expect(linesOf(cookieValueOf(lines(20)))).toEqual(lines(20));
+  });
+
+  it("is an empty cart beyond 20 lines", () => {
+    expect(linesOf(cookieValueOf(lines(21)))).toEqual([]);
+  });
+
+  it("reads a line at 99 and large sizes", () => {
+    const line = aLine({ volumeMl: 18000, units: 24, quantity: 99 });
+
+    expect(linesOf(cookieValueOf([line]))).toEqual([line]);
+  });
+
+  it("makes two lines for the same format one, in the first one's place, summed", () => {
+    const value = cookieValueOf([
+      aLine({ quantity: 6 }),
+      aLine({ wineId: vallado }),
+      aLine({ quantity: 3 }),
+    ]);
+
+    expect(linesOf(value)).toEqual([aLine({ quantity: 9 }), aLine({ wineId: vallado })]);
+  });
+
+  it("sums two lines for the same format up to 99", () => {
+    const value = cookieValueOf([aLine({ quantity: 90 }), aLine({ quantity: 20 })]);
+
+    expect(linesOf(value)).toEqual([aLine({ quantity: 99 })]);
+  });
+
+  it("keeps formats of the same wine apart", () => {
+    const value = cookieValueOf([aLine(), aLine({ units: 6 }), aLine({ volumeMl: 1500 })]);
+
+    expect(linesOf(value)).toEqual([aLine(), aLine({ units: 6 }), aLine({ volumeMl: 1500 })]);
+  });
+});
+
 describe("adding a line", () => {
   it("adds a new format at the end", () => {
     const lines = [aLine()];
