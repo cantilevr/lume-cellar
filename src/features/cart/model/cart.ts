@@ -84,8 +84,9 @@ const quantityForm = /^[1-9][0-9]?$/;
 
 /** A line as the cookie holds it, or undefined for one that breaks a rule. */
 function lineOf(text: string): Line | undefined {
-  const [wine, volumeMl, units, quantity, ...rest] = text.split(".");
-  if (rest.length > 0 || !wine || !volumeMl || !units || !quantity) return undefined;
+  const fields = text.split(".");
+  if (fields.length !== 4) return undefined;
+  const [wine, volumeMl, units, quantity] = fields as [string, string, string, string];
   if (!compactIdForm.test(wine)) return undefined;
   const wineId = uuidOf(wine);
   // Each id has one spelling: the 22nd character's unused bits are zero.
@@ -102,7 +103,10 @@ function lineOf(text: string): Line | undefined {
   return line;
 }
 
-/** Two lines for the same format as one, in the first one's place, their quantities summed up to 99. */
+/**
+ * Two lines for the same format as one, in the first one's place, their quantities summed up to
+ * 99.
+ */
 function merged(lines: Line[]) {
   return lines.reduce<Line[]>(
     (kept, line) =>
