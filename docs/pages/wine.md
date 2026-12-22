@@ -23,11 +23,11 @@ WhatsApp", and `SiteFooter`.
   is a number, 1 to 99, which minus and plus change, the plus disabled at 99. Add is disabled while it
   adds, so one press adds once. Add shows "Added", in a polite status, for 3 seconds, and the header's
   count goes up by the quantity, a line's quantity going up to 99 at most. The page doesn't reload,
-  and the stepper keeps the quantity it had. An Add that changes nothing shows no "Added" (see
-  `patterns/cart.md`), as an Add to a line already at 99 doesn't. For a seller without WhatsApp, a format is its size and price alone. Under
-  the formats, once: "Prices include VAT." Add is `wine`'s `AddToCart`, given `cart`'s `addToCart`,
-  bound to the seller's address, by the route, as the catalogue's route gives it `moreWines`: `cart`
-  imports `wine`, so `wine` can't import it.
+  and the stepper keeps the quantity it had. An Add that changes nothing, as one to a line already
+  at 99, shows no "Added" (see `patterns/cart.md`). For a seller without WhatsApp, a format is its
+  size and price alone. Under the formats, once: "Prices include VAT." Add is `wine`'s `AddToCart`,
+  given `cart`'s `addToCart`, bound to the seller's address, by the route, as the catalogue's route
+  gives it `moreWines`: `cart` imports `wine`, so `wine` can't import it.
 - **The technical sheet** opens the PDF in a new tab: "Technical sheet (PDF)".
 - **"Ask on WhatsApp"** opens `wa.me` with "Olá {seller}, gostaria de perguntar sobre o {wine}.", in
   the seller's language, as the cart's message is, names included; `{wine}` is the producer, the name
