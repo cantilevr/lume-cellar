@@ -94,10 +94,11 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   for what needs the browser: the error page, `SentryInit`, the cart's quantity stepper,
   `FilterBar`, `MoreWines`, `shop`'s `LanguageChoice`, the switch's links, and `WineCard`, which
   `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
-- Each page works without JavaScript: links and forms, which JavaScript then makes quicker. The
-  exceptions are the error page and the not-found pages a page's `notFound()` leads to, the
-  catalogue's and the wine's: Next.js answers a failure, or a `notFound()` thrown while rendering, with
-  a bare document, and the browser draws the page (see `pages/not-found.md`).
+- Pages need JavaScript for the filters, loading more and the cart; links, the language switch and
+  reading work without it, as pages are rendered on the server. The error page and the not-found
+  pages a page's `notFound()` leads to, the catalogue's and the wine's, need it to be read: Next.js
+  answers a failure, or a `notFound()` thrown while rendering, with a bare document, and the browser
+  draws the page (see `pages/not-found.md`).
 - Designed for phones first, since buyers arrive from a link on WhatsApp; desktops get the same
   pages, wider. Controls are 44px high on touch and 36px with a mouse, as in Console: `ui/`'s
   controls take `--control-height`, which lume-tokens sets to 44px under `(pointer: coarse)`, with no
@@ -114,10 +115,10 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `ShopPage` | A seller's page: the header, the page's own content in the column, Tailwind's own `max-w-6xl` as the design has it, not a lume-tokens value, and the footer at the bottom |
 | `SellerMark` | The seller's logo, through `next/image`, or their initials without one, as Console's `initialsOf` makes them; drawn on the server, so it shows without JavaScript, which shadcn's `Avatar` needs |
 | `PageIntro` | A page's title, with an action beside it, or under it on phones: the catalogue's `SellerIntro` |
-| `LoadMore` | The end of a list that loads more as the buyer scrolls, centred under it: it watches its own place with an `IntersectionObserver`, 600px ahead of the screen, and shows a `Spinner` while loading, in a `status` region that's always there, so its label is heard, or a failed load's line, an `alert`, with "Try again", an outline `Button`, which keeps focus at the list's end as it goes; watching afresh for each cursor, so its first report says where the end is now, and staying once the list is whole, so focus on it isn't lost; without JavaScript, a link to the rest, an outline `ButtonLink` in `noscript`. A Client Component. The catalogue's `MoreWines` is made of it |
+| `LoadMore` | The end of a list that loads more as the buyer scrolls, centred under it: it watches its own place with an `IntersectionObserver`, 600px ahead of the screen, and shows a `Spinner` while loading, in a `status` region that's always there, so its label is heard, or a failed load's line, an `alert`, with "Try again", an outline `Button`, which keeps focus at the list's end as it goes; watching afresh for each cursor, so its first report says where the end is now, and staying once the list is whole, so focus on it isn't lost. A Client Component. The catalogue's `MoreWines` is made of it |
 | `Spinner` | shadcn's spinner, lucide's `Loader2` turning, for the eye only (`aria-hidden`): what's loading is said beside it, as `LoadMore` does |
 | `CardGrid`, `ProductCard` | A grid of cards, two a row on phones and four from `md`, each a link to what it shows: a photo, a line above the title and one under it, with no price; the photo fitted whole on a muted background, or lucide's `BottleWine` without one, loaded eagerly where asked. `WineCard`, in `catalogue`'s components, is made of it |
-| `FilterBar` | Three filters as native selects in Next.js's `Form`, a GET, each "All" first and a value not among its options shown selected; Apply in `noscript`, since JavaScript sends the form on a change; "Clear filters" beside them, a ghost `ButtonLink`, where given. A Client Component, for the change; each select keeps its element, and focus, as the address changes |
+| `FilterBar` | Three filters as native selects in Next.js's `Form`, a GET, each "All" first and a value not among its options shown selected, sending the form on a change; "Clear filters" beside them, a ghost `ButtonLink`, where given. A Client Component, for the change; each select keeps its element, and focus, as the address changes |
 | `BackLink` | A quiet link back, with an arrow, above a page's content: "All wines" |
 | `ProductLayout` | A product's page: its `Gallery` above its parts on phones, beside them from `md`, five twelfths to seven, and an action under the parts, full width on phones |
 | `ProductTitle` | A product's `<h1>`, with a line above it: the producer |
@@ -126,7 +127,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `TextSection` | A titled paragraph, its line breaks kept: the tasting notes |
 | `OfferList`, `OfferItem` | A product's offers under a title, each its label and price, with a line under them once: "Prices include VAT." `OfferRow`, in `wine`'s components, is made of `OfferItem` |
 | `DocumentLink` | A link to a document, with a file's icon, opening in a new tab: the technical sheet |
-| `QuantityStepper` | A native number input, `name="quantity"`, 1 to 99, with minus and plus, inside a form. On a wine's page, minus and plus change the number with JavaScript; on the cart, they're submit buttons sending the new quantity, the minus disabled at 1, and the input has an "Update" button in `noscript` |
+| `QuantityStepper` | A native number input, `name="quantity"`, 1 to 99, with minus and plus, buttons that change the number, inside a form. On the cart, a change to the quantity sends `changeQuantity`, the minus disabled at 1 |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
 | `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab |
 | `EmptyState` | An icon, a title, and a line and an action where given |
@@ -135,7 +136,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `PageHead` | A page's `<title>`, and `noindex` where asked, for a page that can't export metadata: the error page, a Client Component, and the not-found pages below the root, whose 404 Next.js already makes `noindex` |
 | `StructuredData` | A page's schema.org data as JSON-LD, `<` escaped: a wine's `Product` (see `search.md`) |
 | `Button` | shadcn's button, `--control-height` high |
-| `NativeSelect` | shadcn's native select, `--control-height` high, which works without JavaScript, as Radix's `Select` doesn't |
+| `NativeSelect` | shadcn's native select, `--control-height` high, native on phones, where Radix's `Select` isn't |
 | `ButtonLink` | A link within the site, styled as an outline button, "See the catalogue", or a ghost one, the filters' "Clear filters" |
 | `Document` | `<html>` and `<body>`, with the tokens' and Tailwind's CSS, for the root layout |
 

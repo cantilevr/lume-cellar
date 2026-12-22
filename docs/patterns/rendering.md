@@ -36,11 +36,10 @@ sequenceDiagram
   catalogue's next wines as the buyer scrolls. The browser never calls the API. An action's
   arguments come from the browser, whatever their types say, so it reads them as a page reads its
   address. `moreWines` throws a failure, so `onRequestError` logs it and Sentry has it, as a page's;
-  the browser shows its own message for it (see `pages/catalogue.md`). Without JavaScript, the
-  cart's actions redirect, 303, to the page they were posted from (see `cart.md`).
+  the browser shows its own message for it (see `pages/catalogue.md`).
 - **A page loaded before a deploy** can post an action the new build doesn't know, by an id it no
-  longer has. With JavaScript, the browser catches that failure and reloads the page, for the cart's
-  actions and `moreWines` alike; without, the post shows the error page.
+  longer has. The browser catches that failure and reloads the page, for the cart's actions and
+  `moreWines` alike.
 - **Nothing streams before the page is known:** no `loading.tsx` and no `Suspense` around the API's
   calls, so the status, a 404 or a 500, is decided before anything is sent.
 - **The API's answers, as pages:**
@@ -49,8 +48,6 @@ sequenceDiagram
   |---|---|
   | 404 `cellar.seller.not_found` | 404, the catalogue's not-found page, which the browser draws (see `pages/not-found.md`) |
   | 404 `cellar.wine.not_found`, on a wine | 404, "This wine is no longer in the catalogue", with a link to the catalogue, which the browser draws (see `pages/not-found.md`) |
-  | 422 `request.invalid` on `after`, `paging.cursor.invalid` | The catalogue's first page: a redirect, 307, to the same address without `after`, keeping the filters |
-  | No wines after `?after=`, a cursor past the last wine | The same redirect |
   | No answer, a 5xx, a 429 | 500, the error page, with "Try again", and the error in Sentry |
 
   A filter's value the seller's wines don't have isn't refused: it matches nothing, and the page shows

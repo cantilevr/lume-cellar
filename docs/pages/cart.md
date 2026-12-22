@@ -22,10 +22,9 @@ cart", and `SiteFooter`.
   and availability."
 - **"Send on WhatsApp"** opens the message (see `patterns/cart.md`). A line whose wine or format is
   gone is left out, so the message names only what's offered.
-- **The stepper and Remove** are the cart's Server Actions. The stepper is a number, 1 to 99: its minus
-  and plus are buttons sending the line's new quantity, so they work without JavaScript, the minus
-  disabled at 1; a number typed is sent on a change with JavaScript, and by "Update", in `noscript`,
-  without. Remove takes the line away. Without JavaScript, each redirects, 303, to the cart again.
+- **The stepper and Remove** are the cart's Server Actions. The stepper is a number, 1 to 99, which
+  minus and plus change, the minus disabled at 1; a change to the number, by them or typed, sends the
+  line's new quantity. Remove takes the line away.
 - "Empty the cart" asks nothing: it's a form, and the cart is a few taps to rebuild.
 - The title is "Cart · {seller}".
 - **A seller with no WhatsApp contact** has no cart: the address redirects, 307, to the catalogue,
@@ -47,9 +46,9 @@ cart", and `SiteFooter`.
 |---|---|---|
 | `cartTitle` | Your cart | O seu carrinho |
 | `quantity` | Quantity | Quantidade |
-| `update`, without JavaScript | Update | Atualizar |
 | `unitPrice`, a line's quantity and format's price | {quantity} × {price} | {quantity} × {price} |
 | `remove` | Remove | Remover |
+| `cartFailed`, as a wine's page has it | Couldn't update the cart. Try again. | Não foi possível atualizar o carrinho. Tente novamente. |
 | `total` | Total {price} | Total {price} |
 | `totalNote` | VAT included. The seller confirms prices and availability. | IVA incluído. O vendedor confirma os preços e a disponibilidade. |
 | `send` | Send on WhatsApp | Enviar por WhatsApp |
