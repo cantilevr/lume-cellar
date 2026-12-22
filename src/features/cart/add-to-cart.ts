@@ -13,11 +13,8 @@ import {
   withoutGone,
 } from "./model/cart";
 import { getSeller } from "@/features/shop";
+import type { AddAnswer, Format } from "@/features/wine";
 import { addressOf } from "@/platform/i18n/address";
-
-type Format = { wineId: string; volumeMl: number; units: number };
-
-type AddAnswer = "added" | "unchanged";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -60,4 +57,4 @@ async function addToCart(address: string, format: Format, quantity: number): Pro
   return "added";
 }
 
-export { type AddAnswer, addToCart, type Format };
+export { addToCart };

@@ -91,9 +91,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   TypeScript module, `(min-width: ${breakpoint.md})`. The root layout's `<html>` and `<body>` come
   from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
-  for what needs the browser: the error page, `SentryInit`, the cart's quantity stepper,
-  `AddForm` and `wine`'s `AddToCart`, `FilterBar`, `MoreWines`, `shop`'s `LanguageChoice`, the switch's links, and `WineCard`, which
-  `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
+  for what needs the browser: the error page, `SentryInit`, `QuantityStepper`, the cart's and a
+  format's, `AddForm` and `wine`'s `AddToCart`, `FilterBar`, `MoreWines`, `shop`'s `LanguageChoice`,
+  the switch's links, and `WineCard`, which `MoreWines` renders too, with the messages it needs passed by `NextIntlClientProvider`.
 - Pages need JavaScript for the filters, loading more and the cart; links, the language switch and
   reading work without it, as pages are rendered on the server. The error page and the not-found
   pages a page's `notFound()` leads to, the catalogue's and the wine's, need it to be read: Next.js

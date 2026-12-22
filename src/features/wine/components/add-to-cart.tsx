@@ -26,6 +26,8 @@ function AddToCart({ format, addToCart, words }: Props) {
   return (
     <AddForm
       action={async (data) => {
+        // Each Add starts from no status, so its own "Added" is heard, and an unchanged one shows none.
+        setAddedAt(undefined);
         const answer = await addToCart(format, Number(data.get("quantity")));
         if (answer === "added") setAddedAt(Date.now());
       }}

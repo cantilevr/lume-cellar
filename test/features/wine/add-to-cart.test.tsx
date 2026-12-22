@@ -67,6 +67,17 @@ describe("Add", () => {
     expect(screen.getByRole("status")).toHaveProperty("textContent", "");
   });
 
+  it('shows no "Added" for an unchanged Add right after one that added', async () => {
+    const answers: ("added" | "unchanged")[] = ["added", "unchanged"];
+    renderAdd(async () => answers.shift() ?? "unchanged");
+
+    await add();
+    expect(screen.getByRole("status")).toHaveProperty("textContent", "Added");
+    await add();
+
+    expect(screen.getByRole("status")).toHaveProperty("textContent", "");
+  });
+
   it("is disabled while it adds, so one press adds once", async () => {
     let finish = () => {};
     renderAdd(() => new Promise((resolve) => (finish = () => resolve("added"))));
