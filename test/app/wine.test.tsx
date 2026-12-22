@@ -57,12 +57,16 @@ function facts() {
   );
 }
 
-/** `Intl`'s no-break spaces as spaces. */
-function formats() {
+function formatItems() {
   const list = screen.getByRole("heading", { name: /Formatos|Formats/ }).nextElementSibling;
-  return within(list as HTMLElement)
-    .getAllByRole("listitem")
-    .map((item) => item.textContent.replaceAll("\u00a0", " "));
+  return within(list as HTMLElement).getAllByRole("listitem");
+}
+
+/** Each format's size and price, without its Add; `Intl`'s no-break spaces as spaces. */
+function formats() {
+  return formatItems().map(
+    (item) => item.firstElementChild?.textContent.replaceAll("\u00a0", " ") ?? "",
+  );
 }
 
 describe("a wine", () => {
@@ -319,6 +323,36 @@ describe("Ask on WhatsApp", () => {
 
     expect(screen.getByRole("heading", { level: 1 })).toBeDefined();
     expect(screen.queryByRole("link", { name: /WhatsApp/ })).toBeNull();
+  });
+});
+
+describe("Add", () => {
+  it("is on each format, with a quantity from 1, for a seller with WhatsApp", async () => {
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+
+    await openWine();
+
+    for (const item of formatItems()) {
+      expect(within(item).getByRole("spinbutton", { name: "Quantidade" })).toMatchObject({
+        value: "1",
+        min: "1",
+        max: "99",
+      });
+      expect(within(item).getByRole("button", { name: "Adicionar ao carrinho" })).toBeDefined();
+    }
+  });
+
+  it("isn't there, nor the quantity, for a seller without WhatsApp", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller({ whatsapp: null })),
+      answer(winePath, crasto),
+    );
+
+    await openWine();
+
+    expect(formats()).toHaveLength(3);
+    expect(screen.queryByRole("spinbutton")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Adicionar ao carrinho" })).toBeNull();
   });
 });
 

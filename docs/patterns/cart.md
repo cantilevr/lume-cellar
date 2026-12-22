@@ -46,7 +46,8 @@ sequenceDiagram
     wine's format, one of its own; otherwise it does nothing, and the page shows the wine as it is
     now, without "Added": "Cart full" for a full cart, the formats without a gone one, or the wine's
     not-found page once it's unpublished. Adding a format already in the cart adds
-    to its quantity, up to 99, and the line keeps its place.
+    to its quantity, up to 99, and the line keeps its place; to a line already at 99 it does
+    nothing, without "Added".
   - `changeQuantity` takes the quantity itself, 1 to 99, not one more or one less. For a line no
     longer in the cookie, as when another tab removed it, it does nothing: the line isn't added again.
   - `removeLine` of a line no longer in the cookie does nothing.

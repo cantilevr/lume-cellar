@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { OfferRow } from "./offer-row";
+import type { AddFormat } from "@/features/wine/model/add";
 import { productOf } from "@/features/wine/model/structured-data";
 import { titleOf, type Wine } from "@/features/wine/model/wine";
 import { formatAlcohol } from "@/platform/i18n/format";
@@ -18,9 +19,11 @@ type Props = {
   wine: Wine;
   catalogueHref: string;
   askLink: string | undefined;
+  /** None for a seller without WhatsApp. */
+  addToCart: AddFormat | undefined;
 };
 
-function WinePage({ wine, catalogueHref, askLink }: Props) {
+function WinePage({ wine, catalogueHref, askLink, addToCart }: Props) {
   const t = useTranslations("wine");
   const language = useLocale();
   const facts = [
@@ -42,7 +45,12 @@ function WinePage({ wine, catalogueHref, askLink }: Props) {
         {wine.notes && <TextSection title={t("notes")} text={wine.notes} />}
         <OfferList title={t("formats")} footnote={t("vatIncluded")}>
           {wine.offers.map((offer) => (
-            <OfferRow key={`${offer.volumeMl}.${offer.units}`} offer={offer} />
+            <OfferRow
+              key={`${offer.volumeMl}.${offer.units}`}
+              wineId={wine.id}
+              offer={offer}
+              addToCart={addToCart}
+            />
           ))}
         </OfferList>
         {wine.sheetUrl && <DocumentLink href={wine.sheetUrl}>{t("sheet")}</DocumentLink>}
