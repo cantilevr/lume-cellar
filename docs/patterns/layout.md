@@ -125,7 +125,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `Gallery` | A wine's photo, fitted whole, on a muted background, or a bottle when there's none; square on phones, 3:4 from `md`, loaded first, at most 440px wide in the layout |
 | `FactList` | A wine's facts as terms and values |
 | `TextSection` | A titled paragraph, its line breaks kept: the tasting notes |
-| `OfferList`, `OfferItem` | A product's offers under a title, each its label and price, with a line under them once: "Prices include VAT." `OfferRow`, in `wine`'s components, is made of `OfferItem` |
+| `OfferList`, `OfferItem` | A product's offers under a title, each its size and price, with a line under them once: "Prices include VAT." `OfferRow`, in `wine`'s components, is made of `OfferItem` |
 | `DocumentLink` | A link to a document, with a file's icon, opening in a new tab: the technical sheet |
 | `QuantityStepper` | A native number input, `name="quantity"`, 1 to 99, with minus and plus, buttons that change the number, inside a form. On the cart, a change to the quantity sends `changeQuantity`, the minus disabled at 1 |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |

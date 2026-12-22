@@ -15,14 +15,14 @@ function OfferList({ title, footnote, children }: Props) {
 }
 
 type ItemProps = {
-  label: string;
+  size: string;
   price: string;
 };
 
-function OfferItem({ label, price }: ItemProps) {
+function OfferItem({ size, price }: ItemProps) {
   return (
     <li className="flex items-baseline justify-between gap-3 p-3 text-sm">
-      <span>{label}</span>
+      <span>{size}</span>
       <span className="font-medium tabular-nums">{price}</span>
     </li>
   );

@@ -54,7 +54,7 @@ shows a preview.
 | A wine | The producer, name and vintage | `ogWine`, "{region} · From {price}, {size}", the cheapest format, the first of them on a tie; without a region, `ogWineNoRegion` | Its preview image, below, or none with neither a photo nor a logo |
 
 - **`{size}`** is the format's size as its row on the wine's page writes it, a case named by its
-  bottles ("750 ml", "Case of 6 x 750 ml"), without the seller's label.
+  bottles ("750 ml", "Case of 6 x 750 ml").
 - **A wine's preview image** is `opengraph-image.tsx` in its segment: a 1200 × 630 PNG of the
   wine's photo fitted whole and centred on a muted background, or of the seller's logo when there's
   no photo. A wine with neither has no `og:image`, as a catalogue without a logo hasn't. A photo can

@@ -23,13 +23,15 @@ sequenceDiagram
 ```
 
 - **One cart per seller,** in a cookie, `lume_cart`, with `Path=/{address}`, so each seller's cart is
-  its own and only its pages read it. It holds lines, a wine, an offer and a quantity, by id, nothing
-  else, for 30 days from the last change. It's written compactly, so its 20 lines fit a browser's 4 KB
-  with room to spare: each id as its 16 bytes in base64url (22 characters), a line as
-  `wine.offer.quantity`, lines joined by `~`, about 48 bytes a line. `HttpOnly`, `Secure`,
+  its own and only its pages read it. It holds lines, a wine by its id, a format by its size and
+  units, and a quantity, nothing else, for 30 days from the last change. A format has no id: a wine's
+  formats are told apart by their size and units, so a seller who changes a format's size drops it from
+  buyers' carts rather than changing it under them. It's written compactly, so its 20 lines fit a
+  browser's 4 KB with room to spare: the wine's id as its 16 bytes in base64url (22 characters), a line
+  as `wine.ml.units.quantity`, lines joined by `~`, about 35 bytes a line. `HttpOnly`, `Secure`,
   `SameSite=Lax`.
-- **The cookie is read strictly:** each id decodes to 16 bytes, a UUID; each quantity is a whole
-  number from 1 to 99; there are 20 lines at most. A value that fails any of these is an empty cart,
+- **The cookie is read strictly:** each wine's id decodes to 16 bytes, a UUID; the millilitres and
+  the units are whole numbers above zero; each quantity is a whole number from 1 to 99; there are 20 lines at most. A value that fails any of these is an empty cart,
   as a whole, and the next change overwrites it. Two lines for the same wine and format are one, their
   quantities summed, up to 99. The lines keep the cookie's order: the order they were added in.
 - **Server Actions change it:** `addToCart`, `changeQuantity`, `removeLine`, `emptyCart`. Each is a
@@ -62,8 +64,8 @@ sequenceDiagram
   `limit=50`, the API's own limit, so one page holds them all; `next` is ignored. It answers the
   published ones in the list's order (producer, region, vintage), not the order asked, so the cart
   orders its lines by the cookie's. Prices are today's, and a wine no longer published, or a format no
-  longer offered, is left out everywhere: the count, the lines, the total and the message. A format
-  changed in place, under the same id (a 750 ml made a Magnum), changes the buyer's line with it.
+  longer offered, a line whose wine no longer has that size and units, is left out everywhere: the
+  count, the lines, the total and the message.
 - **On the catalogue and a wine's page, that call is for the count alone:** when it fails, whatever
   the failure, the page shows without a count. Only the cart's own page fails, as `rendering.md` says,
   when the API does.
@@ -76,19 +78,18 @@ sequenceDiagram
   message doesn't carry them: the seller answers with theirs.
 - **The message is wholly in the seller's language,** the first of `SellerResponse.languages`,
   whatever the page's: it's written to the seller. When the two differ, the cart reads its wines a
-  second time, in one more `?ids=` call, in the seller's language, so the wines' names and formats'
-  labels are the seller's own, as "Ask on WhatsApp" reads its wine (see `pages/wine.md`):
+  second time, in one more `?ids=` call, in the seller's language, so the wines' names are the
+  seller's own, as "Ask on WhatsApp" reads its wine (see `pages/wine.md`):
 
   ```
   Olá Quinta X, gostaria de encomendar:
   - 6 x Quinta do Crasto Reserva 2019, 750 ml
-  - 1 x Vallado Tinto 2020, Magnum, 1,5 l
+  - 1 x Vallado Tinto 2020, 1,5 l
   - 2 x Quinta do Vallado Tinto 2020, Caixa de 6 x 750 ml
   ```
 
-  Each line is the quantity, the producer and name, the vintage when there is one, and the format: its
-  label when there is one, then its size, and a format of several units as the wine's page names it,
-  `caseOf`, "Caixa de 6 x 750 ml", in the seller's language. The name is `wine`'s `fullNameOf` and
+  Each line is the quantity, the producer and name, the vintage when there is one, and the format by
+  its size, a format of several units as the wine's page names it, `caseOf`, "Caixa de 6 x 750 ml", in the seller's language. The name is `wine`'s `fullNameOf` and
   the size its `offerSizeOf`, given the seller's language. It's sent as
   `https://wa.me/{the seller's number, digits only}?text={the message, URL-encoded}`, opened in a new
   tab, or WhatsApp's app on a phone.
