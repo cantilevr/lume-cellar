@@ -27,10 +27,10 @@ WhatsApp", and `SiteFooter`.
   at 99, shows no "Added" (see `patterns/cart.md`). With 20 lines still offered, Add is disabled on
   the formats not in the cart, and "Your cart is full: up to 20 different wines." shows once, under
   "Prices include VAT."; a format in the cart still adds. The route gives the page the full cart's
-  formats, from `cart`'s `getFullCart`, or none for a cart with room. For a seller without WhatsApp, a format is its
-  size and price alone. Under the formats, once: "Prices include VAT." Add is `wine`'s `AddToCart`,
-  given `cart`'s `addToCart`, bound to the seller's address, by the route, as the catalogue's route
-  gives it `moreWines`: `cart` imports `wine`, so `wine` can't import it.
+  formats, from `cart`'s `getFullCart`, or none for a cart with room. For a seller without WhatsApp,
+  a format is its size and price alone. Under the formats, once: "Prices include VAT." Add is
+  `wine`'s `AddToCart`, given `cart`'s `addToCart`, bound to the seller's address, by the route, as
+  the catalogue's route gives it `moreWines`: `cart` imports `wine`, so `wine` can't import it.
 - **The technical sheet** opens the PDF in a new tab: "Technical sheet (PDF)".
 - **"Ask on WhatsApp"** opens `wa.me` with "Olá {seller}, gostaria de perguntar sobre o {wine}.", in
   the seller's language, as the cart's message is, names included; `{wine}` is the producer, the name
