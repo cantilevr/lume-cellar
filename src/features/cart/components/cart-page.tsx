@@ -9,14 +9,16 @@ import { CartSummary } from "@/ui/cart-summary";
 import { EmptyState } from "@/ui/empty-state";
 import { LineList } from "@/ui/line-list";
 import { PageIntro } from "@/ui/page-intro";
+import { WhatsAppButton } from "@/ui/whatsapp-button";
 
 type Props = {
   cart: Cart;
   catalogueHref: string;
   wineHref: (wineId: string) => string;
+  sendLink: string;
 };
 
-function CartPage({ cart, catalogueHref, wineHref }: Props) {
+function CartPage({ cart, catalogueHref, wineHref, sendLink }: Props) {
   const t = useTranslations("cart");
   const language = useLocale();
 
@@ -53,6 +55,11 @@ function CartPage({ cart, catalogueHref, wineHref }: Props) {
                 price: formatMoney(cart.total.cents, cart.total.currency, language),
               })}
               note={t("totalNote")}
+              action={
+                <WhatsAppButton href={sendLink} primary>
+                  {t("send")}
+                </WhatsAppButton>
+              }
             />
           }
         />

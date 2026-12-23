@@ -5,5 +5,7 @@
   "totalNote": "IVA incluído. O vendedor confirma os preços e a disponibilidade.",
   "emptyTitle": "O carrinho está vazio",
   "emptyBody": "Adicione vinhos do catálogo.",
-  "seeWines": "Ver os vinhos"
+  "seeWines": "Ver os vinhos",
+  "send": "Enviar por WhatsApp",
+  "messageIntro": "Olá {seller}, gostaria de encomendar:"
 }

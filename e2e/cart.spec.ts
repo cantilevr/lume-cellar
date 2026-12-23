@@ -101,3 +101,41 @@ test('above 99, the header says "99+", with no axe violations', async ({ page, s
 
   expect(violations.map(({ id, help }) => `${id}: ${help}`)).toEqual([]);
 });
+
+test("Send on WhatsApp opens the seller's chat with the order, and the cart stays", async ({
+  context,
+  page,
+  seller,
+}) => {
+  const wine = await seller.publishWine(
+    await seller.addWine({
+      producer: "Quinta do Crasto",
+      name: { pt: "Crasto Superior" },
+      vintage: 2020,
+      offers: [{ price: { cents: 1850, currency: "EUR" }, units: 1, volumeMl: 750 }],
+    }),
+  );
+  // WhatsApp itself isn't reached: only where Send goes is checked.
+  await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  await page.goto(`/${seller.address}/${wine.id}`);
+  await page.getByRole("spinbutton", { name: "Quantidade" }).fill("6");
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(page.getByRole("status")).toHaveText("Adicionado");
+  await page.goto(`/${seller.address}/cart`);
+  const cookie = async () => (await context.cookies()).find(({ name }) => name === "lume_cart");
+  const before = await cookie();
+
+  const [whatsApp] = await Promise.all([
+    context.waitForEvent("page"),
+    page.getByRole("link", { name: "Enviar por WhatsApp" }).click(),
+  ]);
+
+  const sent = new URL(whatsApp.url());
+  expect(`${sent.origin}${sent.pathname}`).toBe("https://wa.me/351912345678");
+  expect(sent.searchParams.get("text")).toBe(
+    `Olá ${seller.name}, gostaria de encomendar:\n- 6 x Quinta do Crasto Crasto Superior 2020, 750 ml`,
+  );
+  expect(await cookie()).toEqual(before);
+  await page.reload();
+  await expect(page.getByRole("listitem")).toHaveText(/6 × 18,50\s€/);
+});

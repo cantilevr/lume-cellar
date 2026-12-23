@@ -170,7 +170,11 @@ describe("the cart's lines", () => {
 
     await openCart([aLine({ quantity: 6 })], "en", "/quinta-x/cart?lang=en");
 
-    expect(asked).toEqual([{ ids: [CRASTO_ID], language: "en" }]);
+    // And once more in the seller's, for the message.
+    expect(asked).toEqual([
+      { ids: [CRASTO_ID], language: "en" },
+      { ids: [CRASTO_ID], language: "pt" },
+    ]);
     expect(screen.getByRole("heading", { level: 1, name: "Your cart" })).toBeDefined();
     expect(lines()).toEqual(["Quinta do Crasto Crasto Superior 2020750 ml · 6 × €18.50€111.00"]);
     expect(text(/^Total/)).toBe("Total €111.00");
@@ -189,6 +193,87 @@ describe("the cart's lines", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "O seu carrinho" })).toBeDefined();
   });
+});
+
+function sent() {
+  const link = screen.getByRole("link", { name: /^(Enviar por|Send on) WhatsApp$/ });
+  return {
+    target: link.getAttribute("target"),
+    to: link.getAttribute("href")?.split("?")[0],
+    message: new URL(link.getAttribute("href") ?? "").searchParams
+      .get("text")
+      ?.replaceAll(" ", " "),
+  };
+}
+
+describe("Send on WhatsApp", () => {
+  it("opens WhatsApp to the seller, in a new tab, with a line per offered wine and no prices", async () => {
+    const asked = published([crasto, vallado]);
+
+    await openCart([
+      aLine({ quantity: 6 }),
+      aLine({ wineId: VALLADO_ID, quantity: 2 }),
+      aLine({ volumeMl: 375 }),
+      aLine({ units: 6 }),
+    ]);
+
+    expect(sent()).toEqual({
+      target: "_blank",
+      to: "https://wa.me/351912345678",
+      message: [
+        "Olá Casa Ferreira, gostaria de encomendar:",
+        "- 6 x Quinta do Crasto Crasto Superior 2020, 750 ml",
+        "- 2 x Quinta do Vallado Tinto, 750 ml",
+        "- 1 x Quinta do Crasto Crasto Superior 2020, Caixa de 6 x 750 ml",
+      ].join("\n"),
+    });
+    // The page's language is the seller's, so the message shares the page's call.
+    expect(asked).toEqual([{ ids: [CRASTO_ID, VALLADO_ID], language: "pt" }]);
+  });
+
+  for (const [languages, page, other, intro, size] of [
+    [["pt", "en"], "en", "pt", "Olá Casa Ferreira, gostaria de encomendar:", "1,5 l"],
+    [["en", "pt"], "pt", "en", "Hello Casa Ferreira, I'd like to order:", "1.5 l"],
+  ] as const) {
+    it(`is wholly in the seller's language, ${other}, on a page in ${page}, the wines read in it once more`, async () => {
+      const asked: (string | null)[] = [];
+      api.use(
+        answer("/cellar/sellers/quinta-x", aSeller({ languages: [...languages] })),
+        http.get(`${API_URL}/cellar/sellers/quinta-x/wines`, ({ request }) => {
+          const language = request.headers.get("Accept-Language");
+          asked.push(language);
+          const name = language === "en" ? "Crasto Superior Red" : "Crasto Superior Tinto";
+          return HttpResponse.json(aWinePage([{ ...crasto, name }]));
+        }),
+      );
+
+      await openCart([aLine({ volumeMl: 1500 })], page, `/quinta-x/cart?lang=${page}`);
+
+      expect(sent().message).toBe(
+        [
+          intro,
+          `- 1 x Quinta do Crasto ${other === "en" ? "Crasto Superior Red" : "Crasto Superior Tinto"} 2020, ${size}`,
+        ].join("\n"),
+      );
+      expect(
+        screen.getByRole("link", { name: /^(Enviar por|Send on) WhatsApp$/ }).textContent,
+      ).toBe(page === "en" ? "Send on WhatsApp" : "Enviar por WhatsApp");
+      expect(asked.toSorted()).toEqual(["en", "pt"]);
+    });
+  }
+
+  for (const [state, cart] of [
+    ["an empty cart", []],
+    ["a cart whose every line is gone", [aLine()]],
+  ] as const) {
+    it(`isn't there for ${state}`, async () => {
+      published([]);
+
+      await openCart([...cart]);
+
+      expect(screen.queryByRole("link", { name: "Enviar por WhatsApp" })).toBeNull();
+    });
+  }
 });
 
 describe("an empty cart", () => {
