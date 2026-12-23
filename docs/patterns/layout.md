@@ -93,7 +93,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
   for what needs the browser: the error page, `SentryInit`, `QuantityStepper`, the cart's and a
-  format's, `AddForm` and `wine`'s `AddToCart`, `QuantityForm` and `cart`'s `CartQuantity`, `FilterBar`, `MoreWines`, `shop`'s `LanguageChoice`,
+  format's, `AddForm` and `wine`'s `AddToCart`, `cart`'s `CartQuantity`, which renders `QuantityForm`, `FilterBar`, `MoreWines`, `shop`'s `LanguageChoice`,
   the switch's links, and `WineCard`, which `MoreWines` renders too, with the messages it needs
   passed by `NextIntlClientProvider`.
 - Pages need JavaScript for the filters, loading more and the cart; links, the language switch and
@@ -130,7 +130,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `OfferList`, `OfferItem` | A product's offers under a title, each its size and price, with a line under them once: "Prices include VAT.", and a note under it where given, as a full cart's; an item's action, where given, under its size and price on phones and beside them from `md`. `OfferRow`, in `wine`'s components, is made of `OfferItem` |
 | `DocumentLink` | A link to a document, with a file's icon, opening in a new tab: the technical sheet |
 | `QuantityStepper` | A native number input, `name="quantity"`, 1 to 99, required, with minus and plus, buttons that change the number, never below 1 or above 99, the plus disabled at 99, inside a form. On the cart, a change to the quantity sends `changeQuantity`, the minus disabled at 1 (`minusDisabledAtMin`) |
-| `QuantityForm` | A form of a line's quantity's stepper, sent as the quantity changes, and what the last change did beside it, in a polite `status` region that's always there: a line's quantity on the cart, `cart`'s `CartQuantity`, its status `cartFailed` |
+| `QuantityForm` | A form of a line's quantity's stepper, sent as the quantity changes, and what the last change did under it, in a polite `status` region that's always there, empty while a change is sent, so each failure is new text, and heard: a line's quantity on the cart, `cart`'s `CartQuantity`, its status `cartFailed` |
 | `AddForm` | A form of a quantity's stepper and a button that adds it, full width on phones, disabled while the form is sent, and when it's told to, as a format a full cart doesn't hold, and what the last submit did beside it, in a polite `status` region that's always there, empty while the form is sent, so each submit's status is new text, and heard: a format's Add on a wine's page |
 | `LineList`, `LineItem` | A list of lines in one bordered box: each a 64px photo fitted whole on a muted background, or lucide's `BottleWine` without one, and a title, both links to the same page, the photo's hidden from screen readers and out of the tab order, as the title says the same; a detail under the title, and the line's price beside it; its actions, where given, in a row under them, as the cart's stepper. The cart's `CartLine` is made of `LineItem` |
 | `CartLayout` | The cart's lines, and their summary under them on phones, beside them from `md`, 20rem wide |

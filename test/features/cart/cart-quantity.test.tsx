@@ -131,6 +131,18 @@ describe("a line's quantity", () => {
     expect(button("One less").disabled).toBe(false);
   });
 
+  it("sends nothing again on Enter, typing having sent it", async () => {
+    const change = vi.fn((next: number) => next);
+    render(<Line start={6} change={change} />);
+
+    await type("12");
+    await act(async () => {
+      fireEvent.submit(field().form as HTMLFormElement);
+    });
+
+    expect(change.mock.calls).toEqual([[12]]);
+  });
+
   for (const typed of ["", "0", "100", "1.5", "-3"]) {
     it(`sends nothing for "${typed}", which isn't a quantity, and shows it until the field is left`, async () => {
       const changeQuantity = vi.fn<ChangeQuantity>(async () => {});
@@ -171,5 +183,24 @@ describe("a change when its action fails", () => {
     await press("One more");
 
     expect(screen.getByRole("status")).toHaveProperty("textContent", "");
+  });
+
+  it("empties it while the next try is sent, and says it again, heard, when that fails too", async () => {
+    let fail = () => {};
+    const answers: (() => Promise<void>)[] = [
+      async () => {
+        throw new Error("failed");
+      },
+      () => new Promise((_, reject) => (fail = () => reject(new Error("failed")))),
+    ];
+    renderQuantity(6, () => (answers.shift() ?? (async () => {}))());
+
+    await press("One more");
+    expect(screen.getByRole("status")).toHaveProperty("textContent", FAILED);
+    await press("One more");
+    expect(screen.getByRole("status")).toHaveProperty("textContent", "");
+    await act(async () => fail());
+
+    expect(screen.getByRole("status")).toHaveProperty("textContent", FAILED);
   });
 });

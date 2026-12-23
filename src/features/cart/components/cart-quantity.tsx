@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { startTransition, useOptimistic, useState } from "react";
 import type { Format } from "@/features/wine";
 import { QuantityForm } from "@/ui/quantity-form";
 import { QuantityStepper } from "@/ui/quantity-stepper";
@@ -29,13 +29,15 @@ function CartQuantity({ format, quantity, changeQuantity, words }: Props) {
   // What's typed that isn't a quantity, as an emptied field: shown, never sent.
   const [typed, setTyped] = useState<string>();
   const [failed, setFailed] = useState(false);
-  const [, startTransition] = useTransition();
+  // None while a change is sent, so each failure's status is new text, and heard.
+  const [failedShown, setFailedShown] = useOptimistic(failed);
 
   async function change(next: number) {
     setShown(next);
-    setFailed(false);
+    setFailedShown(false);
     try {
       await changeQuantity(format, next);
+      setFailed(false);
     } catch {
       // Whatever the failure, the action changed nothing.
       setFailed(true);
@@ -44,7 +46,11 @@ function CartQuantity({ format, quantity, changeQuantity, words }: Props) {
 
   return (
     <QuantityForm
-      action={(data) => change(Number(data.get("quantity")))}
+      action={(data) => {
+        // Enter submits what typing it already sent; a submit from before hydration still goes.
+        const next = Number(data.get("quantity"));
+        if (next !== shown) return change(next);
+      }}
       // Leaving the field with no quantity in it shows the line's own again.
       onBlur={() => setTyped(undefined)}
       quantity={
@@ -59,7 +65,7 @@ function CartQuantity({ format, quantity, changeQuantity, words }: Props) {
           minusDisabledAtMin
         />
       }
-      status={failed ? words.failed : undefined}
+      status={failedShown ? words.failed : undefined}
     />
   );
 }
