@@ -19,10 +19,12 @@ export default async function CartRoute({ params, searchParams }: PageProps<"/[a
   const seller = await getSeller(address);
   if (!seller) notFound();
   if (!seller.whatsapp) {
-    // No cart: the catalogue, keeping `?lang=`, which the shop's layout has already checked.
+    // No cart: the catalogue, keeping `?lang=`. The layout renders beside the page, so a language
+    // the seller hasn't is dropped here too, in one redirect rather than two.
     const { lang } = await searchParams;
     const language = languageNamed(typeof lang === "string" ? lang : null);
-    redirect(language ? `/${address}?lang=${language}` : `/${address}`);
+    const kept = language && seller.languages.includes(language);
+    redirect(kept ? `/${address}?lang=${language}` : `/${address}`);
   }
   const language = await getLocale();
   const cart = await getCart(address, language);

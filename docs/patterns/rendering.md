@@ -27,7 +27,8 @@ sequenceDiagram
   `@cantilevr/lume-api-client` as `platform/api/` configures it, with `LUME_API_URL`, each in the
   page's language (see `language.md`). The seller's call is the exception: its answer holds nothing in
   a language, and decides the page's, so it's asked in none. It's made once per request and shared by
-  `app/i18n.ts`, the layout and the page, with React's `cache`. The seller's address is
+  `app/i18n.ts`, the layout and the page, with React's `cache`. An action's `listWinesByIds`,
+  which reads only ids and formats, is asked in none too. The seller's address is
   percent-encoded into each call's path, since Next.js has decoded it: `..%2Fx` would otherwise call
   another of the API's paths.
 - **A page's calls wait for the seller:** they're asked in the page's language, which the seller
@@ -65,8 +66,8 @@ sequenceDiagram
   and buyers are on phones. It fetches the original from `files.lumeserve.com` (its `remotePatterns`),
   and answers each size the page asks for, as WebP only (`images.formats: ['image/webp']`), with
   Next.js's own sizes: each photo as wide as the layout draws it, at the screen's density, through
-  its `sizes`: a card's half a phone's width, or 256px from `md`; a wine's a phone's full width, or
-  440px from `md`. One format, since
+  its `sizes`: a card's half a phone's width, or 256px from `md`; a cart line's 64px; a wine's a
+  phone's full width, or 440px from `md`. One format, since
   Cloudflare's cache doesn't vary by `Accept`, and a cached AVIF could reach a browser without it. The
   catalogue's first 8 cards load their photo at once, the first screen and one more (two rows on a
   desktop, four on a phone); the rest load lazily, as the browser nears them.

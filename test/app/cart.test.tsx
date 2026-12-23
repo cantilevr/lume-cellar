@@ -154,11 +154,22 @@ describe("the cart's lines", () => {
     expect(name.textContent).toBe("Quinta do Crasto Crasto Superior 2020");
   });
 
+  it("show a bottle for a wine without a photo", async () => {
+    published([vallado]);
+
+    await openCart([aLine({ wineId: valladoId })]);
+
+    const [photo] = within(screen.getByRole("listitem")).getAllByRole("link", { hidden: true });
+    expect(photo.querySelector("img")).toBeNull();
+    expect(photo.querySelector("svg")).not.toBeNull();
+  });
+
   it("are in English, the links carrying ?lang=en, for an English page", async () => {
-    published([crasto], aSeller({ languages: ["pt", "en"] }));
+    const asked = published([crasto], aSeller({ languages: ["pt", "en"] }));
 
     await openCart([aLine({ quantity: 6 })], "en", "/quinta-x/cart?lang=en");
 
+    expect(asked).toEqual([{ ids: [crastoId], language: "en" }]);
     expect(screen.getByRole("heading", { level: 1, name: "Your cart" })).toBeDefined();
     expect(lines()).toEqual(["Quinta do Crasto Crasto Superior 2020750 ml · 6 × €18.50€111.00"]);
     expect(text(/^Total/)).toBe("Total €111.00");
@@ -219,6 +230,14 @@ describe("a seller without WhatsApp", () => {
     api.use(answer("/cellar/sellers/quinta-x", aSeller({ whatsapp: null })));
 
     await expect(openCart([aLine()])).rejects.toMatchObject({
+      digest: "NEXT_REDIRECT;replace;/quinta-x;307;",
+    });
+  });
+
+  it("redirects dropping a ?lang= the seller hasn't, in one hop", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ whatsapp: null, languages: ["pt"] })));
+
+    await expect(openCart([], "en", "/quinta-x/cart?lang=en")).rejects.toMatchObject({
       digest: "NEXT_REDIRECT;replace;/quinta-x;307;",
     });
   });

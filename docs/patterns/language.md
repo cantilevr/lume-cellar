@@ -21,7 +21,8 @@ not-found and error pages, are in the language asked.
 - **The API is asked in the page's language,** with `Accept-Language` set to it, so it answers in it.
   A text missing in it falls back to the seller's main language, then to the seller's other one; a
   language the seller removed never shows. The seller's own call is asked in none: its answer holds
-  nothing in a language, and decides the page's (see `rendering.md`).
+  nothing in a language, and decides the page's (see `rendering.md`). So is an action's
+  `listWinesByIds`, which reads only ids and formats.
 - **`?lang=` for a language the seller doesn't have** redirects, 307, to the same address without
   it, from the shop's layout. Not 301 or 308: browsers keep those, and the seller may add the language
   later.
