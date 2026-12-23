@@ -1,9 +1,6 @@
 import { color } from "@cantilevr/lume-tokens";
-import * as Sentry from "@sentry/nextjs";
-import { headers } from "next/headers";
 import sharp from "sharp";
-import { log } from "@/platform/observability/log";
-import { requestIdHeader } from "@/platform/observability/request";
+import { reportFailure } from "@/platform/observability/failure";
 
 /** A link preview's size, the one chat apps and search engines show whole. */
 const previewSize = { width: 1200, height: 630 };
@@ -27,13 +24,7 @@ async function fittedImageOf(url: string) {
       .png()
       .toBuffer();
   } catch (error) {
-    const id = (await headers()).get(requestIdHeader) ?? "";
-    log("error", { id, error: error instanceof Error ? error.message : String(error), image: url });
-    Sentry.withScope((scope) => {
-      scope.setTag("request_id", id);
-      scope.setContext("preview", { image: url });
-      Sentry.captureException(error);
-    });
+    await reportFailure(error, "preview", { image: url });
     return undefined;
   }
 }

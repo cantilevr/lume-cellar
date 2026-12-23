@@ -74,6 +74,11 @@ function cartOf(lines: Line[], wines: CartWine[]): Cart {
   return { lines: offered, total: { cents, currency: "EUR" } };
 }
 
+/** The header's count: the bottles and cases of the lines still offered. */
+function countOf(cart: Cart) {
+  return cart.lines.reduce((sum, { quantity }) => sum + quantity, 0);
+}
+
 /** The lines with this one's quantity added to its format's, up to 99. */
 function addedTo(lines: Line[], line: Line) {
   return lines.map((each) =>
@@ -174,6 +179,7 @@ export {
   cartOf,
   type CartWine,
   cookieValueOf,
+  countOf,
   isOffered,
   type Line,
   linesOf,
