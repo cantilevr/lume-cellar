@@ -15,9 +15,11 @@ type Props = {
 
 function ErrorMessage({ error, retry }: Props) {
   const t = useTranslations();
+
   useEffect(() => {
     void reportBrowserError(error);
   }, [error]);
+
   return (
     <>
       <PageHead title={t("errorTitle")} noindex />

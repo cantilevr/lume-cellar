@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { htmlLangOf } from "@/platform/i18n/language";
-import { requestIdHeader } from "@/platform/observability/request";
+import { REQUEST_ID_HEADER } from "@/platform/observability/request";
 import { SentryInit } from "@/platform/observability/sentry-init";
 import { sentrySettings } from "@/platform/observability/sentry-settings";
 import { Document } from "@/ui/document";
@@ -17,8 +17,9 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function RootLayout({ children }: Props) {
-  const requestId = (await headers()).get(requestIdHeader) ?? "";
+  const requestId = (await headers()).get(REQUEST_ID_HEADER) ?? "";
   const { errorTitle, errorBody, tryAgain } = await getMessages();
+
   return (
     <Document lang={htmlLangOf(await getLocale())}>
       <SentryInit settings={sentrySettings()} requestId={requestId} />

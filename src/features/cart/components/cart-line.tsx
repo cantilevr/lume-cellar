@@ -13,8 +13,10 @@ function CartLine({ line: { wine, offer, quantity }, wineHref }: Props) {
   const t = useTranslations("cart");
   const wineWords = useTranslations("wine");
   const language = useLocale();
+
   const money = (cents: number) => formatMoney(cents, offer.price.currency, language);
   const unitPrice = t("unitPrice", { quantity, price: money(offer.price.cents) });
+
   return (
     <LineItem
       href={wineHref}

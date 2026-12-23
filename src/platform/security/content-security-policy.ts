@@ -12,6 +12,7 @@ function contentSecurityPolicy(nonce: string, { development, sentryOrigin }: Opt
   if (development) scripts.push("'unsafe-eval'");
   const styles = development ? "'unsafe-inline'" : `'nonce-${nonce}'`;
   const connections = sentryOrigin ? `'self' ${sentryOrigin}` : "'self'";
+
   return [
     "default-src 'self'",
     `script-src ${scripts.join(" ")}`,

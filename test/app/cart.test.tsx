@@ -3,7 +3,7 @@ import type { OfferResponse, PublicWineResponse } from "@cantilevr/lume-api-clie
 import { cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answer, api, apiUrl, refuse, useApi } from "../api";
+import { answer, api, API_URL, refuse, useApi } from "../api";
 import { aSeller } from "../builders/seller";
 import { aPublicWine, aWinePage } from "../builders/wine";
 import { renderPage, request, requestFor } from "./request";
@@ -22,8 +22,8 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-const crastoId = "0190a4c2-0000-7000-8000-000000000001";
-const valladoId = "0190a4c2-0000-7000-8000-000000000002";
+const CRASTO_ID = "0190a4c2-0000-7000-8000-000000000001";
+const VALLADO_ID = "0190a4c2-0000-7000-8000-000000000002";
 const bottle: OfferResponse = { units: 1, volumeMl: 750, price: { cents: 1850, currency: "EUR" } };
 const magnum: OfferResponse = { units: 1, volumeMl: 1500, price: { cents: 4200, currency: "EUR" } };
 const caseOfSix: OfferResponse = {
@@ -33,15 +33,16 @@ const caseOfSix: OfferResponse = {
 };
 
 const crasto = aPublicWine({
-  id: crastoId,
+  id: CRASTO_ID,
   producer: "Quinta do Crasto",
   name: "Crasto Superior",
   vintage: 2020,
   photoUrl: "https://files.lumeserve.com/accounts/1/wines/a/photo.jpg",
   offers: [bottle, magnum, caseOfSix],
 });
+
 const vallado = aPublicWine({
-  id: valladoId,
+  id: VALLADO_ID,
   producer: "Quinta do Vallado",
   name: "Tinto",
   vintage: null,
@@ -49,7 +50,7 @@ const vallado = aPublicWine({
 });
 
 function aLine(line: Partial<Line> = {}): Line {
-  return { wineId: crastoId, volumeMl: 750, units: 1, quantity: 1, ...line };
+  return { wineId: CRASTO_ID, volumeMl: 750, units: 1, quantity: 1, ...line };
 }
 
 const params = Promise.resolve({ address: "quinta-x" });
@@ -67,22 +68,22 @@ async function openCart(lines: Line[], language: Language = "pt", url = "/quinta
   );
 }
 
-/** The seller, and these wines published, answering `?ids=` in the list's order, as the API does. */
 function published(wines: PublicWineResponse[], seller = aSeller()) {
   const asked: { ids: string[]; language: string | null }[] = [];
   api.use(
     answer("/cellar/sellers/quinta-x", seller),
-    http.get(`${apiUrl}/cellar/sellers/quinta-x/wines`, ({ request }) => {
+    http.get(`${API_URL}/cellar/sellers/quinta-x/wines`, ({ request }) => {
       const ids = new URL(request.url).searchParams.getAll("ids").flatMap((ids) => ids.split(","));
       asked.push({ ids, language: request.headers.get("Accept-Language") });
+      // In the list's order, not the ids', as the API answers.
       return HttpResponse.json(aWinePage(wines.filter(({ id }) => ids.includes(id))));
     }),
   );
   return asked;
 }
 
-/** Each line's text, `Intl`'s no-break spaces as spaces. */
 function lines() {
+  // `Intl`'s no-break spaces as spaces.
   return within(screen.getByRole("list"))
     .getAllByRole("listitem")
     .map((item) => item.textContent.replaceAll(" ", " "));
@@ -97,7 +98,7 @@ describe("the cart's lines", () => {
     const asked = published([crasto, vallado]);
 
     await openCart([
-      aLine({ wineId: valladoId, quantity: 2 }),
+      aLine({ wineId: VALLADO_ID, quantity: 2 }),
       aLine({ quantity: 6 }),
       aLine({ units: 6, quantity: 1 }),
     ]);
@@ -112,7 +113,7 @@ describe("the cart's lines", () => {
     expect(
       screen.getByText("IVA incluído. O vendedor confirma os preços e a disponibilidade."),
     ).toBeDefined();
-    expect(asked).toEqual([{ ids: [valladoId, crastoId], language: "pt" }]);
+    expect(asked).toEqual([{ ids: [VALLADO_ID, CRASTO_ID], language: "pt" }]);
   });
 
   it("are at today's prices, the format as it is now", async () => {
@@ -130,7 +131,7 @@ describe("the cart's lines", () => {
     published([crasto]);
 
     await openCart([
-      aLine({ wineId: valladoId }),
+      aLine({ wineId: VALLADO_ID }),
       aLine({ volumeMl: 375 }),
       aLine({ quantity: 3 }),
     ]);
@@ -147,17 +148,17 @@ describe("the cart's lines", () => {
     const [photo, name] = within(screen.getByRole("listitem")).getAllByRole("link", {
       hidden: true,
     });
-    expect(photo.getAttribute("href")).toBe(`/quinta-x/${crastoId}`);
+    expect(photo.getAttribute("href")).toBe(`/quinta-x/${CRASTO_ID}`);
     expect(photo.getAttribute("aria-hidden")).toBe("true");
     expect(photo.querySelector("img")?.getAttribute("alt")).toBe("");
-    expect(name.getAttribute("href")).toBe(`/quinta-x/${crastoId}`);
+    expect(name.getAttribute("href")).toBe(`/quinta-x/${CRASTO_ID}`);
     expect(name.textContent).toBe("Quinta do Crasto Crasto Superior 2020");
   });
 
   it("show a bottle for a wine without a photo", async () => {
     published([vallado]);
 
-    await openCart([aLine({ wineId: valladoId })]);
+    await openCart([aLine({ wineId: VALLADO_ID })]);
 
     const [photo] = within(screen.getByRole("listitem")).getAllByRole("link", { hidden: true });
     expect(photo.querySelector("img")).toBeNull();
@@ -169,7 +170,7 @@ describe("the cart's lines", () => {
 
     await openCart([aLine({ quantity: 6 })], "en", "/quinta-x/cart?lang=en");
 
-    expect(asked).toEqual([{ ids: [crastoId], language: "en" }]);
+    expect(asked).toEqual([{ ids: [CRASTO_ID], language: "en" }]);
     expect(screen.getByRole("heading", { level: 1, name: "Your cart" })).toBeDefined();
     expect(lines()).toEqual(["Quinta do Crasto Crasto Superior 2020750 ml · 6 × €18.50€111.00"]);
     expect(text(/^Total/)).toBe("Total €111.00");
@@ -177,7 +178,7 @@ describe("the cart's lines", () => {
       screen.getByText("VAT included. The seller confirms prices and availability."),
     ).toBeDefined();
     expect(screen.getByRole("link", { name: /Crasto Superior/ }).getAttribute("href")).toBe(
-      `/quinta-x/${crastoId}?lang=en`,
+      `/quinta-x/${CRASTO_ID}?lang=en`,
     );
   });
 
@@ -207,7 +208,7 @@ describe("an empty cart", () => {
   it("is what a cart shows once every line is gone", async () => {
     published([]);
 
-    await openCart([aLine(), aLine({ wineId: valladoId })]);
+    await openCart([aLine(), aLine({ wineId: VALLADO_ID })]);
 
     expect(screen.getByRole("heading", { name: "O carrinho está vazio" })).toBeDefined();
     expect(screen.queryByRole("listitem")).toBeNull();

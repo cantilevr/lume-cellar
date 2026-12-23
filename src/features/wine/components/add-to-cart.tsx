@@ -5,15 +5,12 @@ import type { AddFormat, Format } from "@/features/wine/model/add";
 import { AddForm } from "@/ui/add-form";
 import { QuantityStepper } from "@/ui/quantity-stepper";
 
-/** How long "Added" shows after an Add that added. */
-const addedFor = 3000;
+const ADDED_FOR = 3000;
 
 type Props = {
   format: Format;
   addToCart: AddFormat;
-  /** For a format a full cart doesn't hold. */
   disabled: boolean;
-  /** A Client Component's words come from the page, which has the messages. */
   words: {
     quantity: string;
     decrease: string;
@@ -28,11 +25,13 @@ function AddToCart({ format, addToCart, disabled, words }: Props) {
   const [quantity, setQuantity] = useState("1");
   const [addedAt, setAddedAt] = useState<number>();
   const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     if (addedAt === undefined) return;
-    const timer = setTimeout(() => setAddedAt(undefined), addedFor);
+    const timer = setTimeout(() => setAddedAt(undefined), ADDED_FOR);
     return () => clearTimeout(timer);
   }, [addedAt]);
+
   return (
     <AddForm
       action={async (data) => {

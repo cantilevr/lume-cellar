@@ -15,11 +15,13 @@ function LanguageChoice({ label, language }: Props) {
   const path = usePathname();
   const query = useSearchParams().toString();
   const url = query ? `${path}?${query}` : path;
+
   const choices = (["pt", "en"] as const).map((choice) => ({
     label: choice.toUpperCase(),
     href: choiceUrl(url, choice),
     current: choice === language,
   }));
+
   return <LanguageSwitch label={label} choices={choices} />;
 }
 

@@ -12,7 +12,6 @@ type Props = {
   detail: string | null;
 };
 
-/** The photo has no alt text: it says nothing the lines don't. */
 function ProductCard({ href, photoUrl, eager, overline, title, detail }: Props) {
   return (
     <li className="flex">
@@ -24,6 +23,7 @@ function ProductCard({ href, photoUrl, eager, overline, title, detail }: Props) 
           {photoUrl ? (
             <Image
               src={photoUrl}
+              // It says nothing the lines don't.
               alt=""
               fill
               sizes={`(min-width: ${breakpoint.md}) 256px, 50vw`}

@@ -1,10 +1,8 @@
 import { vi } from "vitest";
 
-/**
- * jsdom has no `IntersectionObserver`: this one is told by the test when what it watches comes near
- * the screen, or leaves, through `nearScreen`. Each test file that renders a list loading more
- * installs it with `watchIntersections`.
- */
+// jsdom has no `IntersectionObserver`: this one is told by the test when what it watches comes near
+// the screen, or leaves, through `nearScreen`. Each test file that renders a list loading more
+// installs it with `watchIntersections`.
 const watching = new Set<{ callback: IntersectionObserverCallback; target?: Element }>();
 
 class FakeIntersectionObserver {

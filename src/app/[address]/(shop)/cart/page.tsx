@@ -11,6 +11,7 @@ export async function generateMetadata({
   const { address } = await params;
   const [seller, t] = await Promise.all([getSeller(address), getTranslations("shop")]);
   if (!seller) return {};
+
   return { title: `${t("cart")} · ${seller.name}`, robots: { index: false } };
 }
 
@@ -18,6 +19,7 @@ export default async function CartRoute({ params, searchParams }: PageProps<"/[a
   const { address } = await params;
   const seller = await getSeller(address);
   if (!seller) notFound();
+
   if (!seller.whatsapp) {
     // No cart: the catalogue, keeping `?lang=`. The layout renders beside the page, so a language
     // the seller hasn't is dropped here too, as the layout would.
@@ -26,9 +28,11 @@ export default async function CartRoute({ params, searchParams }: PageProps<"/[a
     const kept = language && seller.languages.includes(language);
     redirect(kept ? `/${address}?lang=${language}` : `/${address}`);
   }
+
   const language = await getLocale();
   const cart = await getCart(address, language);
   if (!cart) notFound();
+
   return (
     <CartPage
       cart={cart}

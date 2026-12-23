@@ -5,8 +5,8 @@ import { cartMessages } from "@/features/cart";
 import { catalogueMessages } from "@/features/catalogue";
 import { getSeller, pageLanguageOf, shopMessages } from "@/features/shop";
 import { wineMessages } from "@/features/wine";
-import { addressHeader } from "@/platform/i18n/address";
-import { type Language, languageHeader, languageNamed } from "@/platform/i18n/language";
+import { ADDRESS_HEADER } from "@/platform/i18n/address";
+import { type Language, LANGUAGE_HEADER, languageNamed } from "@/platform/i18n/language";
 import { messages } from "@/platform/i18n/messages";
 
 export default getRequestConfig(async () => {
@@ -15,9 +15,10 @@ export default getRequestConfig(async () => {
 });
 
 async function pageLanguage(requestHeaders: Headers): Promise<Language> {
-  const asked = languageNamed(requestHeaders.get(languageHeader)) ?? "pt";
-  const address = requestHeaders.get(addressHeader);
+  const asked = languageNamed(requestHeaders.get(LANGUAGE_HEADER)) ?? "pt";
+  const address = requestHeaders.get(ADDRESS_HEADER);
   if (!address) return asked;
+
   try {
     const seller = await getSeller(address);
     return seller ? pageLanguageOf(seller, asked) : asked;

@@ -1,16 +1,14 @@
 type Props = {
-  /** With its `@context`, which this doesn't add. */
+  // With its `@context`, which this doesn't add.
   data: Record<string, unknown>;
 };
 
-/**
- * `<` is escaped, so a value that writes `</script>` can't close the tag. A data block isn't run, so
- * it needs no nonce.
- */
 function StructuredData({ data }: Props) {
   return (
     <script
+      // A data block isn't run, so it needs no nonce.
       type="application/ld+json"
+      // `<` escaped, so a value that writes `</script>` can't close the tag.
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replaceAll("<", "\\u003c") }}
     />
   );

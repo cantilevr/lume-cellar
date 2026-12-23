@@ -1,7 +1,7 @@
 import { log } from "./log";
 import type { Language } from "@/platform/i18n/language";
 
-const requestIdHeader = "x-request-id";
+const REQUEST_ID_HEADER = "x-request-id";
 
 const unlogged = new Set(["/_health"]);
 
@@ -11,6 +11,7 @@ function requestIdOf(headers: Headers) {
 
 function logRequest(id: string, request: { method: string; nextUrl: URL }, language: Language) {
   if (unlogged.has(request.nextUrl.pathname)) return;
+
   log("info", {
     id,
     method: request.method,
@@ -19,4 +20,4 @@ function logRequest(id: string, request: { method: string; nextUrl: URL }, langu
   });
 }
 
-export { logRequest, requestIdHeader, requestIdOf };
+export { logRequest, REQUEST_ID_HEADER, requestIdOf };

@@ -5,6 +5,7 @@ import { mainLanguageOf, type Seller, whatsAppLink } from "@/features/shop";
 
 function askLink(seller: Seller, wine: Wine) {
   if (!seller.whatsapp) return undefined;
+
   const language = mainLanguageOf(seller);
   const t = createTranslator({
     locale: language,

@@ -1,7 +1,6 @@
 type Props = {
   title: string;
   footnote: string;
-  /** Under the footnote, once. */
   note?: string;
   children: React.ReactNode;
 };
@@ -20,7 +19,6 @@ function OfferList({ title, footnote, note, children }: Props) {
 type ItemProps = {
   size: string;
   price: string;
-  /** Under the size and price on phones, beside them from `md`. */
   action?: React.ReactNode;
 };
 

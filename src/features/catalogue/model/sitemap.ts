@@ -10,6 +10,7 @@ function sellerSitemap(siteUrl: string, address: string, seller: Seller, wineIds
     );
     return `<url><loc>${siteUrl}${canonical}</loc>${links.join("")}</url>`;
   });
+
   return xml(
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${entries.join("")}</urlset>`,
   );
@@ -19,6 +20,7 @@ function sitemapIndex(siteUrl: string, addresses: string[]) {
   const entries = addresses.map(
     (address) => `<sitemap><loc>${siteUrl}/${address}/sitemap.xml</loc></sitemap>`,
   );
+
   return xml(
     `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("")}</sitemapindex>`,
   );

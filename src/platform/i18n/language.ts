@@ -1,8 +1,8 @@
 type Language = "pt" | "en";
 
-const languageHeader = "x-lume-language";
+const LANGUAGE_HEADER = "x-lume-language";
 
-const languageCookie = "lume_lang";
+const LANGUAGE_COOKIE = "lume_lang";
 
 const languageCookieOptions = {
   path: "/",
@@ -35,6 +35,7 @@ function languageAccepted(acceptLanguage: string | null): Language {
     .map(parseRange)
     .filter((range) => range.quality > 0)
     .sort((a, b) => b.quality - a.quality);
+
   return asked.map((range) => languageOf(range.tag)).find((language) => language) ?? "pt";
 }
 
@@ -55,6 +56,7 @@ function choiceUrl(pathAndQuery: string, language: Language) {
   const start = pathAndQuery.indexOf("?");
   const path = start === -1 ? pathAndQuery : pathAndQuery.slice(0, start);
   const query = new URLSearchParams(start === -1 ? "" : pathAndQuery.slice(start));
+
   query.set("lang", language);
   query.set("choose", "1");
   return `${path}?${query.toString()}`;
@@ -68,10 +70,10 @@ export {
   choiceUrl,
   htmlLangOf,
   type Language,
+  LANGUAGE_COOKIE,
+  LANGUAGE_HEADER,
   languageAccepted,
   languageAsked,
-  languageCookie,
   languageCookieOptions,
-  languageHeader,
   languageNamed,
 };

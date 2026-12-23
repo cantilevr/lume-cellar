@@ -1,7 +1,7 @@
 # Conventions
 
-The tools, what lint enforces, when a comment is written, CI, Renovate and deploys. They follow
-`lume-console`'s, except where a server-rendered, public app differs.
+The tools, what lint enforces, what review keeps, when a comment is written, CI, Renovate and
+deploys. They follow `lume-console`'s, except where a server-rendered, public app differs.
 
 ## Tools
 
@@ -61,19 +61,34 @@ what lume-cellar's layout changes (see `patterns/layout.md`):
 - **Components** are `function` declarations (`react/function-component-definition`); `async` and
   `await`, never `.then` (`promise/prefer-await-to-then`).
 
+## Kept by review
+
+- **Constants:** a module-level `const` whose value is a fixed literal (a number, a string, a
+  regular expression, or one built only from these and other such constants) is named in
+  `UPPER_SNAKE_CASE`: `ADDED_FOR`, `MAX_LINES`, `REQUEST_ID_HEADER`. Objects, arrays, functions and
+  values computed at run time stay `camelCase`, and so do the exports Next.js reads by their names
+  (`config`, `dynamic`, `size`, `contentType`).
+- **Blank lines:** one blank line separates a file's logical parts: its top-level declarations, and
+  within a function its steps, such as the state its hooks hold, each effect, and what it returns.
+  Lines that do one thing together stay together.
+
 ## Comments
 
-As doc-7 (Comments) says, and kept by review, not lint:
+As Console's (its `docs/conventions.md`, Code style), which keeps doc-7 (Comments), and kept by
+review, not lint:
 
-- A comment is written only for what the code doesn't already say: a unit, a non-obvious constraint,
-  a measured reason for an unusual choice, a pointer to the doc that explains it, or a script's
-  usage. A doc comment (TSDoc) is held to the same rule: one that restates its name, or narrates
-  what the code does, isn't written.
-- No narrating, no comment that restates the line below it, no doc block added for its own sake,
-  none on where a value came from or why a change was made, and no section banners: that belongs in
-  these docs or the pull request. Long reasoning goes in a doc, and the comment points to it.
+- A comment is written only where it's strictly necessary: for what the code can't already say, a
+  unit, a non-obvious constraint, a measured reason for an unusual choice, a pointer to the doc that
+  explains it, or a script's usage. In practice, almost none.
+- A comment justifies the line it sits on, or the one below it. None heads a function, a component
+  or a type to describe it: a reason that holds goes on the line it explains, and one with no line
+  to pin to isn't written.
+- No narrating, no comment that restates its name or the line below it, none on where a value came
+  from or why a change was made, and no section banners: that belongs in these docs or the pull
+  request. Long reasoning goes in a doc, and the comment points to it.
 - Directives aren't comments in this sense, and stay: `eslint-disable` with its reason,
-  `@vitest-environment`, the `Dockerfile`'s `syntax`. Generated code (`*.gen.*`) is left as it is.
+  `@vitest-environment`, the `Dockerfile`'s `syntax`. Generated code (`*.gen.*`) and `next-env.d.ts`,
+  which Next.js writes, are left as they are.
 
 ## CI and versions
 

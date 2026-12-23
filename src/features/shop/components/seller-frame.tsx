@@ -5,7 +5,6 @@ import { ShopPage } from "@/ui/shop-page";
 
 type Props = {
   seller: Seller;
-  /** None for a seller without WhatsApp. */
   cart: HeaderCart | undefined;
   children: React.ReactNode;
 };

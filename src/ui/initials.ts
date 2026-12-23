@@ -1,4 +1,3 @@
-/** As Console shows them. */
 function initialsOf(name: string) {
   const words = name.trim().split(/\s+/);
   const first = words[0]?.[0] ?? "";

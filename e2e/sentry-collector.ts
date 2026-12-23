@@ -26,12 +26,14 @@ createServer((request, response) => {
       const text = (
         request.headers["content-encoding"] === "gzip" ? gunzipSync(body) : body
       ).toString();
+
       const lines = text.split("\n");
       for (let i = 1; i + 1 < lines.length; i += 2) {
         const { type = "" } = JSON.parse(lines[i] ?? "{}") as { type?: string };
         items.push({ type, payload: JSON.parse(lines[i + 1] ?? "{}") });
       }
     }
+
     response.writeHead(200, { "content-type": "application/json", ...cors });
     response.end(request.method === "GET" ? JSON.stringify(answer(request.url)) : "{}");
   });

@@ -1,15 +1,16 @@
 import type { SentrySettings } from "./sentry";
 
-/** A DSN as Sentry reads it: an address with the project's key and, last in its path, its id. */
 function isDsn(dsn: string) {
   if (!URL.canParse(dsn)) return false;
   const { username, pathname } = new URL(dsn);
+  // As Sentry reads a DSN: the project's key, and last in its path, its id.
   return username !== "" && /\/\w+$/.test(pathname);
 }
 
 function readSettings(): SentrySettings | undefined {
   const dsn = process.env.SENTRY_DSN;
   if (!dsn || !isDsn(dsn)) return undefined;
+
   return {
     dsn,
     environment: process.env.SENTRY_ENVIRONMENT,

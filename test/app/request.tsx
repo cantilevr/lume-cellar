@@ -1,17 +1,14 @@
 import { render } from "@testing-library/react";
 import { createTranslator, NextIntlClientProvider } from "next-intl";
-import { addressHeader, urlHeader } from "@/platform/i18n/address";
-import { type Language, languageHeader } from "@/platform/i18n/language";
+import { ADDRESS_HEADER, URL_HEADER } from "@/platform/i18n/address";
+import { type Language, LANGUAGE_HEADER } from "@/platform/i18n/language";
 
-/**
- * A page's test mocks `next/headers` and next-intl's server entry with these:
- *
- *   vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
- *   vi.mock("next-intl/server", async () => (await import("./request")).nextIntlServer);
- */
+// A page's test mocks `next/headers` and next-intl's server entry with these:
+//
+//   vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
+//   vi.mock("next-intl/server", async () => (await import("./request")).nextIntlServer);
 const request = { headers: new Headers() };
 
-/** The request's cookies, from its `Cookie` header, as `next/headers` reads them. */
 function requestCookies() {
   const pairs = (request.headers.get("cookie") ?? "")
     .split(";")
@@ -56,9 +53,9 @@ function requestFor(
   cookie?: string,
 ) {
   request.headers = new Headers({
-    [addressHeader]: address,
-    [languageHeader]: language,
-    [urlHeader]: url,
+    [ADDRESS_HEADER]: address,
+    [LANGUAGE_HEADER]: language,
+    [URL_HEADER]: url,
     ...(cookie && { cookie }),
   });
 }

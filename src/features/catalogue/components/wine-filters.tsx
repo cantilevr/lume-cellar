@@ -16,6 +16,7 @@ function WineFilters({ address, seller, language, filters, catalogueHref }: Prop
   const lang = langParam(seller, language);
   const t = useTranslations("catalogue");
   const { producers, regions, grapes } = seller.filters;
+
   return (
     <FilterBar
       action={`/${address}`}

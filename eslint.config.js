@@ -1,5 +1,4 @@
 import path from "node:path";
-
 import js from "@eslint/js";
 import nextPlugin from "@next/eslint-plugin-next";
 import boundaries from "eslint-plugin-boundaries";
@@ -21,10 +20,12 @@ const noEnum = {
   selector: "TSEnumDeclaration",
   message: "Use a union of strings, not an enum.",
 };
+
 const noClientImportExpression = {
   selector: "ImportExpression[source.value=/^@cantilevr\\/lume-api-client/]",
   message: "Only a feature's api/ and platform/ import the client.",
 };
+
 const noHtmlElements = [
   "JSXOpeningElement[name.name=/^[a-z]/]",
   "JSXOpeningElement JSXMemberExpression[object.type='JSXIdentifier'][object.name=/^[a-z]/]",
@@ -38,6 +39,7 @@ const noParentImports = {
   group: ["..", "../*"],
   message: "Import across folders with @/.",
 };
+
 const noClient = {
   group: ["@cantilevr/lume-api-client", "@cantilevr/lume-api-client/*"],
   message: "Only a feature's api/ and platform/ import the client.",
@@ -47,6 +49,7 @@ const noAliasWithinFolder = {
   meta: { type: "suggestion", schema: [] },
   create(context) {
     const folder = path.dirname(path.relative(context.cwd, context.filename));
+
     const check = (node) => {
       const source = node.source?.value;
       if (typeof source !== "string" || !source.startsWith("@/")) return;
@@ -54,6 +57,7 @@ const noAliasWithinFolder = {
         context.report({ node: node.source, message: "Import within one folder with ./." });
       }
     };
+
     return {
       ImportDeclaration: check,
       ExportNamedDeclaration: check,
@@ -71,9 +75,11 @@ const sameFeature = (...parts) => ({
     },
   },
 });
+
 const aFeaturesIndex = {
   to: { element: { type: "feature", fileInternalPath: "index.ts" } },
 };
+
 const anotherFeaturesIndex = {
   to: {
     element: {

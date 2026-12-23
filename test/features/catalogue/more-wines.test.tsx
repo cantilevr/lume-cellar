@@ -52,6 +52,7 @@ function aLoad() {
   const load = vi.fn<Load>(
     () => new Promise<WinePage>((resolve, reject) => pending.push({ resolve, reject })),
   );
+
   return {
     load,
     answer: async (page: WinePage) => {
@@ -197,7 +198,6 @@ it("shows no spinner for a call answered within 300 ms", async () => {
   act(() => vi.advanceTimersByTime(1000));
 
   expect(load).toHaveBeenCalledTimes(1);
-
   expect(screen.getByRole("status").textContent).toBe("");
 });
 

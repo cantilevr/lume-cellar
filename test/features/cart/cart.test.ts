@@ -9,18 +9,18 @@ import {
   withoutGone,
 } from "@/features/cart/model/cart";
 
-const crasto = "0190a4c2-0000-7000-8000-000000000001";
-const vallado = "0190a4c2-0000-7000-8000-000000000002";
+const CRASTO = "0190a4c2-0000-7000-8000-000000000001";
+const VALLADO = "0190a4c2-0000-7000-8000-000000000002";
 
 function aLine(line: Partial<Line> = {}): Line {
-  return { wineId: crasto, volumeMl: 750, units: 1, quantity: 1, ...line };
+  return { wineId: CRASTO, volumeMl: 750, units: 1, quantity: 1, ...line };
 }
 
 const euros = (cents: number) => ({ cents, currency: "EUR" });
 
 function aCartWine(wine: Partial<CartWine> = {}): CartWine {
   return {
-    id: crasto,
+    id: CRASTO,
     producer: "Quinta do Crasto",
     name: "Crasto Superior",
     vintage: 2020,
@@ -34,14 +34,14 @@ describe("the cookie's value", () => {
   it("is each line as wine.ml.units.quantity, the wine's id in 22 characters, joined by ~", () => {
     const value = cookieValueOf([
       aLine({ quantity: 6 }),
-      aLine({ wineId: vallado, volumeMl: 750, units: 6, quantity: 2 }),
+      aLine({ wineId: VALLADO, volumeMl: 750, units: 6, quantity: 2 }),
     ]);
 
     expect(value).toBe("AZCkwgAAcACAAAAAAAAAAQ.750.1.6~AZCkwgAAcACAAAAAAAAAAg.750.6.2");
   });
 
   it("is read back as the lines it was written from, in their order", () => {
-    const lines = [aLine({ wineId: vallado, quantity: 99 }), aLine({ volumeMl: 1500 })];
+    const lines = [aLine({ wineId: VALLADO, quantity: 99 }), aLine({ volumeMl: 1500 })];
 
     expect(linesOf(cookieValueOf(lines))).toEqual(lines);
   });
@@ -112,11 +112,11 @@ describe("reading the cookie strictly", () => {
   it("makes two lines for the same format one, in the first one's place, summed", () => {
     const value = cookieValueOf([
       aLine({ quantity: 6 }),
-      aLine({ wineId: vallado }),
+      aLine({ wineId: VALLADO }),
       aLine({ quantity: 3 }),
     ]);
 
-    expect(linesOf(value)).toEqual([aLine({ quantity: 9 }), aLine({ wineId: vallado })]);
+    expect(linesOf(value)).toEqual([aLine({ quantity: 9 }), aLine({ wineId: VALLADO })]);
   });
 
   it("sums two lines for the same format up to 99", () => {
@@ -143,11 +143,11 @@ describe("adding a line", () => {
   });
 
   it("adds to a format already in the cart, which keeps its place", () => {
-    const lines = [aLine({ quantity: 6 }), aLine({ wineId: vallado })];
+    const lines = [aLine({ quantity: 6 }), aLine({ wineId: VALLADO })];
 
     expect(added(lines, aLine({ quantity: 3 }))).toEqual([
       aLine({ quantity: 9 }),
-      aLine({ wineId: vallado }),
+      aLine({ wineId: VALLADO }),
     ]);
   });
 
@@ -184,7 +184,7 @@ describe("the lines still offered", () => {
   const wines = [aCartWine()];
 
   it("leave out a wine the API didn't answer, no longer published", () => {
-    expect(withoutGone([aLine(), aLine({ wineId: vallado })], wines)).toEqual([aLine()]);
+    expect(withoutGone([aLine(), aLine({ wineId: VALLADO })], wines)).toEqual([aLine()]);
   });
 
   it("leave out a format the wine no longer has, by its size or its units", () => {
@@ -197,13 +197,15 @@ describe("the lines still offered", () => {
 describe("the cart as it is now", () => {
   const bottle = { volumeMl: 750, units: 1, price: euros(1850) };
   const magnum = { volumeMl: 1500, units: 1, price: euros(4200) };
+
   const crastoWine = aCartWine({ offers: [bottle, magnum] });
   const valladoWine = aCartWine({
-    id: vallado,
+    id: VALLADO,
     producer: "Vallado",
     name: "Tinto",
     offers: [bottle],
   });
+
   const named = ({ id, producer, name, vintage, photoUrl }: CartWine) => ({
     id,
     producer,
@@ -213,7 +215,7 @@ describe("the cart as it is now", () => {
   });
 
   it("is the lines in the cookie's order, not the API's, each with its wine and format now", () => {
-    const lines = [aLine({ wineId: vallado, quantity: 2 }), aLine({ volumeMl: 1500, quantity: 6 })];
+    const lines = [aLine({ wineId: VALLADO, quantity: 2 }), aLine({ volumeMl: 1500, quantity: 6 })];
 
     expect(cartOf(lines, [crastoWine, valladoWine]).lines).toEqual([
       { wine: named(valladoWine), offer: bottle, quantity: 2 },
@@ -228,7 +230,7 @@ describe("the cart as it is now", () => {
   });
 
   it("leaves out a wine no longer published and a format no longer offered, from the total too", () => {
-    const lines = [aLine({ wineId: vallado }), aLine({ units: 6 }), aLine({ quantity: 2 })];
+    const lines = [aLine({ wineId: VALLADO }), aLine({ units: 6 }), aLine({ quantity: 2 })];
 
     expect(cartOf(lines, [crastoWine])).toEqual({
       lines: [{ wine: named(crastoWine), offer: bottle, quantity: 2 }],
@@ -237,7 +239,7 @@ describe("the cart as it is now", () => {
   });
 
   it("is empty, with a total of nothing, when every line is gone", () => {
-    expect(cartOf([aLine({ wineId: vallado })], [crastoWine])).toEqual({
+    expect(cartOf([aLine({ wineId: VALLADO })], [crastoWine])).toEqual({
       lines: [],
       total: euros(0),
     });

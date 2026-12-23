@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { mailpitUrl } from "./services";
+import { MAILPIT_URL } from "./services";
 
 type Search = { messages: { ID: string }[] };
 type Message = { Text: string };
@@ -26,7 +26,7 @@ export async function signInTokenFor(email: string): Promise<string> {
 }
 
 async function get<T>(path: string): Promise<T> {
-  const response = await fetch(`${mailpitUrl}${path}`);
+  const response = await fetch(`${MAILPIT_URL}${path}`);
   if (!response.ok) throw new Error(`Mailpit answered ${response.status} to ${path}`);
   return (await response.json()) as T;
 }

@@ -7,6 +7,7 @@ import type { Language } from "@/platform/i18n/language";
 const getWine = cache(
   async (address: string, wineId: string, language: Language): Promise<Wine | undefined> => {
     if (!schemas.GetSellerWineParams.shape.wineId.safeParse(wineId).success) return undefined;
+
     try {
       // A UUID needs no encoding.
       const wine = await getSellerWine(encodeURIComponent(address), wineId, {

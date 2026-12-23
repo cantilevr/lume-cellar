@@ -5,20 +5,21 @@ import { Button } from "@/ui/button";
 import { ButtonLink } from "@/ui/button-link";
 import { Spinner } from "@/ui/spinner";
 
-/** About a screen ahead. */
-const ahead = "600px";
+// About a screen ahead.
+const AHEAD = "600px";
 
 type Props = {
   onNearChange: (near: boolean) => void;
   loading: string | undefined;
   failure: { message: string; retry: string; onRetry: () => void } | undefined;
-  /** None once the list is whole: the end stays, so focus on it isn't lost, and watches nothing. */
+  // None once the list is whole: the end stays, so focus on it isn't lost, and watches nothing.
   more: { href: string; label: string } | undefined;
 };
 
 function LoadMore({ onNearChange, loading, failure, more }: Props) {
   const place = useRef<HTMLDivElement>(null);
   const rest = more?.href;
+
   // Watched afresh for each rest: once more is in, the new observer's first report says where the
   // end is now, so each approach loads once.
   useEffect(() => {
@@ -28,11 +29,12 @@ function LoadMore({ onNearChange, loading, failure, more }: Props) {
       ([entry]) => {
         if (entry) onNearChange(entry.isIntersecting);
       },
-      { rootMargin: `0px 0px ${ahead} 0px` },
+      { rootMargin: `0px 0px ${AHEAD} 0px` },
     );
     observer.observe(target);
     return () => observer.disconnect();
   }, [onNearChange, rest]);
+
   return (
     <div
       ref={place}

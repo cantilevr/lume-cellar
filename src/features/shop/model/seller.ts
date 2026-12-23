@@ -3,11 +3,11 @@ type SellerLanguage = "pt" | "en";
 type Seller = {
   name: string;
   logoUrl: string | null;
-  /** In international form; none means no contact and no cart. */
+  // In international form; none means no contact and no cart.
   whatsapp: string | null;
-  /** The main one first. */
+  // The main one first.
   languages: SellerLanguage[];
-  /** A published wine always has a producer, so no producers means none is published. */
+  // A published wine always has a producer, so no producers means none is published.
   filters: { producers: string[]; regions: string[]; grapes: string[] };
 };
 
