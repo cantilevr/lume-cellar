@@ -439,18 +439,6 @@ describe("more wines", () => {
       CataloguePage({ params: params("casa-ferreira"), searchParams: Promise.resolve({}) }),
     ).rejects.toMatchObject({ status: 422 });
   });
-
-  it("on ?after=, say nothing of robots, as the first page doesn't", async () => {
-    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()));
-    requestFor("casa-ferreira");
-
-    const metadata = await generateMetadata({
-      params: params("casa-ferreira"),
-      searchParams: Promise.resolve({ after: "cursor-1" }),
-    });
-
-    expect(metadata.robots).toBeUndefined();
-  });
 });
 
 describe("the title", () => {

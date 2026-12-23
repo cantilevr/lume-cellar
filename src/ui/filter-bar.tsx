@@ -40,7 +40,7 @@ function FilterBar({ action, hidden, filters, all, clear }: Props) {
         </label>
       ))}
       {clear && (
-        <div className="col-span-2 flex gap-2 md:col-span-1">
+        <div className="col-span-2 flex md:col-span-1">
           <ButtonLink href={clear.href} variant="ghost">
             {clear.label}
           </ButtonLink>
