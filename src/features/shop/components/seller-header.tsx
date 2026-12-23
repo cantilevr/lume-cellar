@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { LanguageChoice } from "./language-choice";
 import type { Seller } from "@/features/shop/model/seller";
-import { SiteHeader } from "@/ui/site-header";
+import { shownCount, SiteHeader } from "@/ui/site-header";
 
 /** The header's cart: its address, and the count of what's still offered, none when unread. */
 type HeaderCart = {
@@ -29,7 +29,7 @@ function SellerHeader({ seller, cart }: Props) {
         cart && {
           ...cart,
           label: t("cart"),
-          name: cart.count ? t("cartLink", { count: cart.count }) : t("cart"),
+          name: cart.count ? t("cartLink", { count: shownCount(cart.count) }) : t("cart"),
         }
       }
     />

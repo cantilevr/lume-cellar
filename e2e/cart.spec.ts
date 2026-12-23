@@ -75,3 +75,29 @@ test("a wine goes into the cart, and the header's link names it without a reload
   await expect(page).toHaveURL(`/${seller.address}/cart`);
   await expect(page.getByRole("listitem")).toHaveText(/9 ×/);
 });
+
+test('above 99, the header says "99+", with no axe violations', async ({ page, seller }) => {
+  const wine = await seller.publishWine(
+    await seller.addWine({
+      offers: [
+        { price: { cents: 1850, currency: "EUR" }, units: 1, volumeMl: 750 },
+        { price: { cents: 4200, currency: "EUR" }, units: 1, volumeMl: 1500 },
+      ],
+    }),
+  );
+  await page.goto(`/${seller.address}/${wine.id}`);
+  const header = page.getByRole("banner");
+  for (const [format, quantity, count] of [
+    ["750 ml", "99", "99"],
+    ["1,5 l", "1", "99+"],
+  ] as const) {
+    const offer = page.getByRole("listitem").filter({ hasText: format });
+    await offer.getByRole("spinbutton", { name: "Quantidade" }).fill(quantity);
+    await offer.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+    await expect(header.getByRole("link", { name: `Carrinho, ${count}` })).toBeVisible();
+  }
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+
+  expect(violations.map(({ id, help }) => `${id}: ${help}`)).toEqual([]);
+});

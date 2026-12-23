@@ -8,7 +8,7 @@ type Cart = {
   href: string;
   /** "Cart", beside the icon from `md`. */
   label: string;
-  /** The link's name, which says the count: "Cart, 6". */
+  /** The link's name, which says the count as the badge shows it: "Cart, 6", "Cart, 99+". */
   name: string;
   /** None when it couldn't be read. */
   count: number | undefined;
@@ -35,6 +35,11 @@ function SiteHeader({ name, logoUrl, language, cart }: Props) {
   );
 }
 
+/** A count as the badge shows it, "99+" above 99, so the link's name can say what's seen. */
+function shownCount(count: number) {
+  return count > 99 ? "99+" : String(count);
+}
+
 /** The icon alone on phones, "Cart" beside it from `md`, and a badge of the count, none at 0. */
 function CartLink({ href, label, name, count }: Cart) {
   return (
@@ -52,7 +57,7 @@ function CartLink({ href, label, name, count }: Cart) {
             aria-hidden
             className="absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground tabular-nums"
           >
-            {count > 99 ? "99+" : count}
+            {shownCount(count)}
           </span>
         </>
       )}
@@ -60,4 +65,4 @@ function CartLink({ href, label, name, count }: Cart) {
   );
 }
 
-export { SiteHeader };
+export { shownCount, SiteHeader };

@@ -112,7 +112,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 
 | In `ui/` | For |
 |---|---|
-| `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors. The cart is a link to `/{address}/cart`, keeping `?lang=`, styled as an outline button, lucide's `ShoppingCart` alone on phones and "Cart" beside it from `md`, with a badge of the count, hidden from screen readers, "99+" above 99, and none at 0 or when it can't be read; its name says the count, "Cart, 6", or "Cart" alone without one. There's none for a seller without WhatsApp |
+| `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors. The cart is a link to `/{address}/cart`, keeping `?lang=`, styled as an outline button, lucide's `ShoppingCart` alone on phones and "Cart" beside it from `md`, with a badge of the count, hidden from screen readers, "99+" above 99, and none at 0 or when it can't be read; its name says the count as the badge shows it, "Cart, 6", "Cart, 99+", so the visible text is in the name (WCAG 2.5.3), or "Cart" alone without one. There's none for a seller without WhatsApp |
 | `LanguageSwitch` | The page's languages as plain links in a `<nav>`, `rel="nofollow"`, the page's own marked with `aria-current`, `--control-height` high: the header's `PT` and `EN` (see `language.md`) |
 | `ShopPage` | A seller's page: the header, the page's own content in the column, Tailwind's own `max-w-6xl` as the design has it, not a lume-tokens value, and the footer at the bottom |
 | `SellerMark` | The seller's logo, through `next/image`, or their initials without one, as Console's `initialsOf` makes them; drawn on the server, so it shows without JavaScript, which shadcn's `Avatar` needs |
@@ -151,7 +151,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | Key | English | Portuguese |
 |---|---|---|
 | `cart` | Cart | Carrinho |
-| `cartLink`, the cart's name with something in it | Cart, {count} | Carrinho, {count} |
+| `cartLink`, the cart's name with something in it, `{count}` as the badge shows it | Cart, {count} | Carrinho, {count} |
 | `language`, the switch's label | Language | Idioma |
 | `madeWith` | Made with lume | Feito com lume |
 | `privacy` | Privacy | Privacidade |

@@ -197,10 +197,10 @@ environment is read on the server when it starts, never built in.
   failure adds a line, `{ time, level: "error", id, method, path, error }`, with the same id and the
   error's message, from `instrumentation.ts`'s `onRequestError`; Next.js also writes its own, not
   JSON, on standard error. A link preview's image that can't be read adds its own error line (see
-  `patterns/search.md`), and so does the header's count when the cart's wines can't be read,
-  `{ time, level: "error", id, error, address }`, from `reportFailure`. The health path and Next.js's own files
-  (`/_next/static`, `/_next/image`) log nothing. The status isn't logged: Next.js's proxy runs before
-  the page, and a failure has its own line.
+  `patterns/search.md`), and so does the header's count when the cart's wines can't be read, `{
+  time, level: "error", id, error, address }`, from `reportFailure`. The health path and Next.js's
+  own files (`/_next/static`, `/_next/image`) log nothing. The status isn't logged: Next.js's proxy
+  runs before the page, and a failure has its own line.
 - **No metrics:** the API's metrics already show each call lume-cellar makes.
 
 ## Security headers

@@ -214,7 +214,7 @@ describe("the header's cart", () => {
     expect(badgeOf(cartLink("Carrinho"))).toBe("");
   });
 
-  it('shows "99+" above 99, its name the count', async () => {
+  it('shows "99+" above 99, its name saying it as shown', async () => {
     published([crasto, vallado]);
 
     await openSellerPage(
@@ -224,7 +224,7 @@ describe("the header's cart", () => {
       cartCookie([aLine({ quantity: 99 }), aLine({ wineId: valladoId, quantity: 25 })]),
     );
 
-    expect(badgeOf(cartLink("Carrinho, 124"))).toBe("99+");
+    expect(badgeOf(cartLink("Carrinho, 99+"))).toBe("99+");
   });
 
   it("shows 99 at 99", async () => {
