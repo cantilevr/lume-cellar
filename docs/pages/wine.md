@@ -11,7 +11,7 @@ WhatsApp", and `SiteFooter`.
 | Call | When |
 |---|---|
 | `GET /cellar/sellers/{address}`, `getSeller` | Every request |
-| `GET /cellar/sellers/{address}/wines/{wineId}`, `getWine` | Every request; once more in the seller's main language when the page's differs, for "Ask on WhatsApp" |
+| `GET /cellar/sellers/{address}/wines/{wineId}`, `getWine` | Every request; once more in the seller's main language when the page's differs and the seller has WhatsApp, for "Ask on WhatsApp" |
 | The cart's Server Action, `addToCart` | Add, on a format; it loads the seller again with `getSeller`, and reads the cart's wines and this one with `listWinesByIds` (see `patterns/cart.md`) |
 | `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds` | When the cart holds something and the seller has WhatsApp: the header's count of what's still offered, from the shop's layout, and whether the cart is full, from the page, in the same call. A failure shows no count, and Add as for a cart with room |
 
