@@ -11,8 +11,8 @@ import { langParam, type Seller, sellerPath } from "@/features/shop";
 import { ButtonLink } from "@/ui/button-link";
 import { EmptyState } from "@/ui/empty-state";
 
-/** How many cards load their photo at once: the first screen, and one more. */
-const eagerCards = 8;
+// How many cards load their photo at once: the first screen, and one more.
+const EAGER_CARDS = 8;
 
 type Props = {
   address: string;
@@ -26,11 +26,13 @@ type Props = {
 function Catalogue({ address, seller, contactLink, filters, page, moreWines }: Props) {
   const t = useTranslations("catalogue");
   const language = useLocale();
+
   const lang = langParam(seller, language);
   const { wines } = page;
   const none =
     seller.filters.producers.length === 0 || (wines.length === 0 && !hasFilters(filters));
   const catalogueHref = sellerPath(seller, language, `/${address}`);
+
   return (
     <>
       <SellerIntro seller={seller} contactLink={contactLink} />
@@ -77,7 +79,7 @@ function Catalogue({ address, seller, contactLink, filters, page, moreWines }: P
               key={wine.id}
               href={winePath(address, wine.id, lang)}
               wine={wine}
-              eager={index < eagerCards}
+              eager={index < EAGER_CARDS}
             />
           ))}
         </MoreWines>

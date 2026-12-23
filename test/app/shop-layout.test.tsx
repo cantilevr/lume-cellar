@@ -5,7 +5,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
-import { answer, api, apiUrl, refuse, useApi } from "../api";
+import { answer, api, API_URL, refuse, useApi } from "../api";
 import { aSeller } from "../builders/seller";
 import { aPublicWine, aWinePage } from "../builders/wine";
 import { request, requestFor } from "./request";
@@ -14,16 +14,16 @@ import CatalogueNotFound from "@/app/[address]/not-found";
 import requestConfig from "@/app/i18n";
 import { cookieValueOf, type Line } from "@/features/cart/model/cart";
 import { apiSettings } from "@/platform/api/client";
-import { urlHeader } from "@/platform/i18n/address";
-import { type Language, languageHeader } from "@/platform/i18n/language";
-import { requestIdHeader } from "@/platform/observability/request";
+import { URL_HEADER } from "@/platform/i18n/address";
+import { type Language, LANGUAGE_HEADER } from "@/platform/i18n/language";
+import { REQUEST_ID_HEADER } from "@/platform/observability/request";
 
 vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
 vi.mock("next-intl/server", async () => (await import("./request")).nextIntlServer);
 // The browser's address, which the language switch reads: the request's, as on a first load.
 vi.mock("next/navigation", async (importOriginal) => {
   const { request } = await import("./request");
-  const browserUrl = () => new URL(request.headers.get(urlHeader) ?? "/", "http://localhost");
+  const browserUrl = () => new URL(request.headers.get(URL_HEADER) ?? "/", "http://localhost");
   return {
     ...(await importOriginal<typeof import("next/navigation")>()),
     usePathname: () => browserUrl().pathname,
@@ -66,6 +66,7 @@ async function openSellerPage(
       {page}
     </NextIntlClientProvider>,
   );
+
   return locale;
 }
 
@@ -138,26 +139,25 @@ describe("the language switch", () => {
   }
 });
 
-const crastoId = "0190a4c2-0000-7000-8000-000000000001";
-const valladoId = "0190a4c2-0000-7000-8000-000000000002";
+const CRASTO_ID = "0190a4c2-0000-7000-8000-000000000001";
+const VALLADO_ID = "0190a4c2-0000-7000-8000-000000000002";
 const bottle: OfferResponse = { units: 1, volumeMl: 750, price: { cents: 1850, currency: "EUR" } };
-const crasto = aPublicWine({ id: crastoId, offers: [bottle] });
-const vallado = aPublicWine({ id: valladoId, offers: [bottle] });
+const crasto = aPublicWine({ id: CRASTO_ID, offers: [bottle] });
+const vallado = aPublicWine({ id: VALLADO_ID, offers: [bottle] });
 
 function aLine(line: Partial<Line> = {}): Line {
-  return { wineId: crastoId, volumeMl: 750, units: 1, quantity: 1, ...line };
+  return { wineId: CRASTO_ID, volumeMl: 750, units: 1, quantity: 1, ...line };
 }
 
 function cartCookie(lines: Line[]) {
   return `lume_cart=${cookieValueOf(lines)}`;
 }
 
-/** These wines published, answering `?ids=` as the API does; what each call asked. */
 function published(wines: PublicWineResponse[], seller = aSeller()) {
   const asked: { ids: string[]; language: string | null }[] = [];
   api.use(
     answer("/cellar/sellers/quinta-x", seller),
-    http.get(`${apiUrl}/cellar/sellers/quinta-x/wines`, ({ request }) => {
+    http.get(`${API_URL}/cellar/sellers/quinta-x/wines`, ({ request }) => {
       const ids = new URL(request.url).searchParams.getAll("ids").flatMap((ids) => ids.split(","));
       asked.push({ ids, language: request.headers.get("Accept-Language") });
       return HttpResponse.json(aWinePage(wines.filter(({ id }) => ids.includes(id))));
@@ -170,8 +170,8 @@ function cartLink(name: string | RegExp) {
   return within(screen.getByRole("banner")).getByRole("link", { name });
 }
 
-/** What the badge shows, the link's text after "Carrinho" or "Cart", which only `md` shows. */
 function badgeOf(link: HTMLElement) {
+  // "Carrinho" or "Cart", which only `md` shows.
   return link.textContent.replace(/^(Carrinho|Cart)/, "").trim();
 }
 
@@ -185,7 +185,7 @@ describe("the header's cart", () => {
       undefined,
       cartCookie([
         aLine({ quantity: 6 }),
-        aLine({ wineId: valladoId, quantity: 1 }),
+        aLine({ wineId: VALLADO_ID, quantity: 1 }),
         aLine({ volumeMl: 1500, quantity: 4 }),
       ]),
     );
@@ -193,7 +193,7 @@ describe("the header's cart", () => {
     const link = cartLink("Carrinho, 7");
     expect(link.getAttribute("href")).toBe("/quinta-x/cart");
     expect(badgeOf(link)).toBe("7");
-    expect(asked).toEqual([{ ids: [crastoId, valladoId], language: "pt" }]);
+    expect(asked).toEqual([{ ids: [CRASTO_ID, VALLADO_ID], language: "pt" }]);
   });
 
   it("shows no count with nothing in the cart, and calls nothing", async () => {
@@ -221,7 +221,7 @@ describe("the header's cart", () => {
       "quinta-x",
       "pt",
       undefined,
-      cartCookie([aLine({ quantity: 99 }), aLine({ wineId: valladoId, quantity: 25 })]),
+      cartCookie([aLine({ quantity: 99 }), aLine({ wineId: VALLADO_ID, quantity: 25 })]),
     );
 
     expect(badgeOf(cartLink("Carrinho, 99+"))).toBe("99+");
@@ -243,7 +243,7 @@ describe("the header's cart", () => {
     const link = cartLink("Cart, 6");
     expect(link.getAttribute("href")).toBe("/quinta-x/cart?lang=en");
     expect(link.textContent).toBe("Cart 6");
-    expect(asked).toEqual([{ ids: [crastoId], language: "en" }]);
+    expect(asked).toEqual([{ ids: [CRASTO_ID], language: "en" }]);
   });
 
   it("isn't there for a seller without WhatsApp, which reads no cart", async () => {
@@ -299,7 +299,7 @@ describe("the header's cart", () => {
       refuse("/cellar/sellers/quinta-x/wines", 500, "server.error"),
     );
     requestFor("quinta-x", "pt", "/quinta-x", cartCookie([aLine()]));
-    request.headers.set(requestIdHeader, "req-1");
+    request.headers.set(REQUEST_ID_HEADER, "req-1");
 
     const { locale, messages } = await configOfRequest();
     render(
@@ -381,7 +381,7 @@ describe("a seller's page's language", () => {
   });
 
   it("is the language asked on a page that isn't a seller's", async () => {
-    request.headers = new Headers({ [languageHeader]: "en" });
+    request.headers = new Headers({ [LANGUAGE_HEADER]: "en" });
 
     const { locale } = await configOfRequest();
 
@@ -463,11 +463,11 @@ describe("the API's failures", () => {
     [500, refuse("/cellar/sellers/quinta-x", 500, "server.error")],
     [
       503,
-      http.get(`${apiUrl}/cellar/sellers/quinta-x`, () => new HttpResponse(null, { status: 503 })),
+      http.get(`${API_URL}/cellar/sellers/quinta-x`, () => new HttpResponse(null, { status: 503 })),
     ],
     [
       429,
-      http.get(`${apiUrl}/cellar/sellers/quinta-x`, () => new HttpResponse(null, { status: 429 })),
+      http.get(`${API_URL}/cellar/sellers/quinta-x`, () => new HttpResponse(null, { status: 429 })),
     ],
   ] as const) {
     it(`throws a ${status} for the error page`, async () => {
@@ -483,16 +483,16 @@ describe("the API's failures", () => {
   describe("with no answer", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      configure({ ...apiSettings, baseUrl: apiUrl });
+      configure({ ...apiSettings, baseUrl: API_URL });
     });
 
     afterEach(() => {
       vi.useRealTimers();
-      configure({ ...apiSettings, baseUrl: apiUrl, retries: 0 });
+      configure({ ...apiSettings, baseUrl: API_URL, retries: 0 });
     });
 
     it("throws after 10 seconds, retries included, for the error page", async () => {
-      api.use(http.get(`${apiUrl}/cellar/sellers/quinta-x`, () => delay("infinite")));
+      api.use(http.get(`${API_URL}/cellar/sellers/quinta-x`, () => delay("infinite")));
       let failure: unknown;
       const opening = (async () => {
         try {

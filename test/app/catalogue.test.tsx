@@ -3,7 +3,7 @@ import { breakpoint } from "@cantilevr/lume-tokens";
 import { act, cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answer, api, apiUrl, refuse, useApi } from "../api";
+import { answer, api, API_URL, refuse, useApi } from "../api";
 import { aSeller, noFilters } from "../builders/seller";
 import { aPublicWine, aWinePage } from "../builders/wine";
 import { nearScreen, watchIntersections } from "../intersection";
@@ -39,7 +39,7 @@ async function openCatalogue(
 function answerWines(address: string, body: ReturnType<typeof aWinePage>) {
   const calls: { query: URLSearchParams; language: string | null }[] = [];
   api.use(
-    http.get(`${apiUrl}/cellar/sellers/${address}/wines`, ({ request }) => {
+    http.get(`${API_URL}/cellar/sellers/${address}/wines`, ({ request }) => {
       calls.push({
         query: new URL(request.url).searchParams,
         language: request.headers.get("accept-language"),
@@ -391,7 +391,7 @@ describe("the filters", () => {
 
 describe("more wines", () => {
   const twoPages = (address: string) =>
-    http.get(`${apiUrl}/cellar/sellers/${address}/wines`, ({ request }) => {
+    http.get(`${API_URL}/cellar/sellers/${address}/wines`, ({ request }) => {
       const query = new URL(request.url).searchParams;
       return query.get("after") === "cursor-1"
         ? HttpResponse.json(aWinePage([aPublicWine({ id: "wine-2", name: "Vinha Maria Teresa" })]))

@@ -1,25 +1,27 @@
 import { listSellerWines } from "@cantilevr/lume-api-client";
 import { uncached } from "@/platform/api/client";
 
-/** The API's largest page. */
-const pageLimit = 200;
+// The API's largest page.
+const PAGE_LIMIT = 200;
 
-/** The most wines a sitemap names: with the catalogue, the 50,000 addresses it holds. */
-const sitemapLimit = 49_999;
+// The most wines a sitemap names: with the catalogue, the 50,000 addresses it holds.
+const SITEMAP_LIMIT = 49_999;
 
 async function listWineIds(address: string): Promise<string[]> {
   const ids: string[] = [];
   let after: string | undefined;
+
   do {
     const { items, next } = await listSellerWines(
       encodeURIComponent(address),
-      { limit: pageLimit, ...(after && { after }) },
+      { limit: PAGE_LIMIT, ...(after && { after }) },
       uncached,
     );
     ids.push(...items.map(({ id }) => id));
     after = next ?? undefined;
-  } while (after && ids.length < sitemapLimit);
-  return ids.slice(0, sitemapLimit);
+  } while (after && ids.length < SITEMAP_LIMIT);
+
+  return ids.slice(0, SITEMAP_LIMIT);
 }
 
 export { listWineIds };

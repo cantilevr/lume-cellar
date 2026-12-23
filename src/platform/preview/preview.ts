@@ -2,7 +2,7 @@ import { color } from "@cantilevr/lume-tokens";
 import sharp from "sharp";
 import { reportFailure } from "@/platform/observability/failure";
 
-/** A link preview's size, the one chat apps and search engines show whole. */
+// The size chat apps and search engines show whole.
 const previewSize = { width: 1200, height: 630 };
 
 async function previewOf(url: string) {
@@ -12,6 +12,7 @@ async function previewOf(url: string) {
     // A palette PNG keeps a photo's preview near 100 KB, under what chat apps take.
     .png({ palette: true })
     .toBuffer();
+
   return new Response(new Uint8Array(png), { headers: { "Content-Type": "image/png" } });
 }
 

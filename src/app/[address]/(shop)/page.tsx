@@ -24,6 +24,7 @@ export async function generateMetadata({
     getLocale(),
   ]);
   if (!seller) return {};
+
   const alternates = alternatesOf(seller, language, `/${address}`);
   return {
     title: `${seller.name} · ${t("wines")}`,
@@ -45,12 +46,14 @@ export default async function CataloguePage({ params, searchParams }: PageProps<
   const filters = filtersFrom(query);
   const after = afterFrom(query);
   const language = await getLocale();
+
   const seller = await getSeller(address);
   if (!seller) notFound();
   const page = await listWines(address, language, filters, after);
   if (!page) notFound();
   if (page === "cursor refused" || (after && page.wines.length === 0))
     redirect(withoutAfter(address, query));
+
   return (
     <Catalogue
       address={address}

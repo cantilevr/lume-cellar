@@ -23,6 +23,7 @@ function SentryInit({ settings, requestId }: Props) {
   useEffect(() => {
     if (settings && !started) started = start(settings, requestId);
   }, [settings, requestId]);
+
   return null;
 }
 

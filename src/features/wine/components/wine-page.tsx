@@ -19,21 +19,22 @@ type Props = {
   wine: Wine;
   catalogueHref: string;
   askLink: string | undefined;
-  /** None for a seller without WhatsApp. */
   addToCart: AddFormat | undefined;
-  /** A full cart's formats, the only ones Add can still add to; none for a cart with room. */
+  // A full cart's formats, the only ones Add can still add to; none for a cart with room.
   fullCart: Format[] | undefined;
 };
 
 function WinePage({ wine, catalogueHref, askLink, addToCart, fullCart }: Props) {
   const t = useTranslations("wine");
   const language = useLocale();
+
   const facts = [
     { term: t("region"), value: wine.region },
     { term: t("grapes"), value: wine.grapes.length > 0 ? wine.grapes.join(", ") : null },
     { term: t("vintage"), value: wine.vintage === null ? null : String(wine.vintage) },
     { term: t("alcohol"), value: formatAlcohol(wine.alcohol, language) },
   ].filter((fact): fact is { term: string; value: string } => fact.value !== null);
+
   return (
     <>
       <StructuredData data={productOf(wine)} />

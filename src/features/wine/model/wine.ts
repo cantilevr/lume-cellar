@@ -1,9 +1,8 @@
-/** A wine's format, told apart from its others by its size and units. */
 type Offer = {
-  /** Bottles: 1, or a case's. */
+  // Bottles: 1, or a case's.
   units: number;
   volumeMl: number;
-  /** VAT included. */
+  // VAT included.
   price: { cents: number; currency: string };
 };
 
@@ -14,7 +13,7 @@ type Wine = {
   vintage: number | null;
   region: string | null;
   grapes: string[];
-  /** In tenths of a percent: `135` is 13.5%. */
+  // In tenths of a percent: `135` is 13.5%.
   alcohol: number;
   notes: string | null;
   photoUrl: string | null;
@@ -22,7 +21,6 @@ type Wine = {
   offers: Offer[];
 };
 
-/** What a wine is called by. */
 type Named = Pick<Wine, "producer" | "name" | "vintage">;
 
 function titleOf(wine: Named) {
@@ -33,8 +31,8 @@ function fullNameOf(wine: Named) {
   return `${wine.producer} ${titleOf(wine)}`;
 }
 
-/** A published wine has one offer at least, as publishing requires. */
 function cheapestOfferOf(wine: Wine) {
+  // A published wine has one offer at least, as publishing requires.
   return wine.offers.reduce((cheapest, offer) =>
     offer.price.cents < cheapest.price.cents ? offer : cheapest,
   );

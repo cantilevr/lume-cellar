@@ -231,6 +231,7 @@ describe("proxy's language switch, choose=1", () => {
     expect(response.headers.get("location")).toBe(
       "http://localhost/quinta-x/0190a4c2?grape=Baga&lang=en",
     );
+
     const cookie = response.headers.get("set-cookie") ?? "";
     expect(cookie).toMatch(/^lume_lang=en; /);
     for (const attribute of ["Path=/", "Max-Age=15552000", "HttpOnly", "Secure", "SameSite=lax"]) {

@@ -3,8 +3,8 @@
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/ui/button";
 
-const min = 1;
-const max = 99;
+const MIN = 1;
+const MAX = 99;
 
 type Props = {
   value: string;
@@ -14,10 +14,9 @@ type Props = {
 
 function stepped(value: string, by: number) {
   const number = Number.parseInt(value, 10);
-  return String(Math.min(max, Math.max(min, (Number.isNaN(number) ? min : number) + by)));
+  return String(Math.min(MAX, Math.max(MIN, (Number.isNaN(number) ? MIN : number) + by)));
 }
 
-/** A quantity from 1 to 99, `name="quantity"`, inside a form; minus and plus change it. */
 function QuantityStepper({ value, onChange, labels }: Props) {
   return (
     <div className="flex items-center rounded-lg border">
@@ -34,8 +33,8 @@ function QuantityStepper({ value, onChange, labels }: Props) {
         type="number"
         name="quantity"
         inputMode="numeric"
-        min={min}
-        max={max}
+        min={MIN}
+        max={MAX}
         step={1}
         required
         value={value}
@@ -48,7 +47,7 @@ function QuantityStepper({ value, onChange, labels }: Props) {
         variant="ghost"
         size="icon-sm"
         aria-label={labels.increase}
-        disabled={Number(value) >= max}
+        disabled={Number(value) >= MAX}
         onClick={() => onChange(stepped(value, 1))}
       >
         <Plus />

@@ -1,6 +1,6 @@
 type Props = {
   title: string;
-  /** Not on a 404, where Next.js says it already. */
+  // Not on a 404, where Next.js says it already.
   noindex: boolean;
 };
 

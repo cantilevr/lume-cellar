@@ -6,10 +6,10 @@ type Props = {
   logoUrl: string | null;
 };
 
-/** Hidden from screen readers: it's beside the name, and says nothing more. */
 function SellerMark({ name, logoUrl }: Props) {
   return (
     <span
+      // It's beside the name, and says nothing more.
       aria-hidden
       className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-sm md:size-10"
     >

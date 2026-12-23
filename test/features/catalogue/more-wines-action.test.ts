@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { expect, it } from "vitest";
-import { api, apiUrl, refuse, useApi } from "../../api";
+import { api, API_URL, refuse, useApi } from "../../api";
 import { aPublicWine, aWinePage } from "../../builders/wine";
 import { moreWines } from "@/features/catalogue";
 import type { Language } from "@/platform/i18n/language";
@@ -10,7 +10,7 @@ useApi();
 it("answers the wines after the cursor, as cards show them, and the next cursor", async () => {
   const asked: URLSearchParams[] = [];
   api.use(
-    http.get(`${apiUrl}/cellar/sellers/quinta-x/wines`, ({ request }) => {
+    http.get(`${API_URL}/cellar/sellers/quinta-x/wines`, ({ request }) => {
       asked.push(new URL(request.url).searchParams);
       return HttpResponse.json(aWinePage([aPublicWine({ id: "wine-2" })], "cursor-2"));
     }),
@@ -41,7 +41,7 @@ it("answers the wines after the cursor, as cards show them, and the next cursor"
 it("reads only the filters it knows, as the page does, since the browser may send anything", async () => {
   const asked: URLSearchParams[] = [];
   api.use(
-    http.get(`${apiUrl}/cellar/sellers/quinta-x/wines`, ({ request }) => {
+    http.get(`${API_URL}/cellar/sellers/quinta-x/wines`, ({ request }) => {
       asked.push(new URL(request.url).searchParams);
       return HttpResponse.json(aWinePage([]));
     }),

@@ -14,6 +14,7 @@ export async function generateMetadata({
   if (!seller) return {};
   const wine = await getWine(address, wineId, language);
   if (!wine) return {};
+
   const alternates = alternatesOf(seller, language, `/${address}/${wine.id}`);
   return {
     title: `${fullNameOf(wine)} · ${seller.name}`,
@@ -35,6 +36,7 @@ export default async function WineRoute({ params }: PageProps<"/[address]/[wineI
   if (!seller) notFound();
   const wine = await getWine(address, wineId, language);
   if (!wine) notFound();
+
   return (
     <WinePage
       wine={wine}

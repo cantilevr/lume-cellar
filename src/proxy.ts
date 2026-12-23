@@ -1,13 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { addressHeader, addressOf, urlHeader } from "@/platform/i18n/address";
+import { ADDRESS_HEADER, addressOf, URL_HEADER } from "@/platform/i18n/address";
 import {
+  LANGUAGE_COOKIE,
+  LANGUAGE_HEADER,
   languageAsked,
-  languageCookie,
   languageCookieOptions,
-  languageHeader,
   languageNamed,
 } from "@/platform/i18n/language";
-import { logRequest, requestIdHeader, requestIdOf } from "@/platform/observability/request";
+import { logRequest, REQUEST_ID_HEADER, requestIdOf } from "@/platform/observability/request";
 import { sentryOrigin } from "@/platform/observability/sentry-settings";
 import { contentSecurityPolicy, newNonce } from "@/platform/security/content-security-policy";
 
@@ -15,26 +15,29 @@ export function proxy(request: NextRequest) {
   const id = requestIdOf(request.headers);
   const language = languageAsked({
     query: request.nextUrl.searchParams.get("lang"),
-    cookie: request.cookies.get(languageCookie)?.value,
+    cookie: request.cookies.get(LANGUAGE_COOKIE)?.value,
     acceptLanguage: request.headers.get("accept-language"),
   });
   logRequest(id, request, language);
+
   if (request.nextUrl.searchParams.get("choose") === "1") return chosen(request);
   const address = addressOf(request.nextUrl.pathname);
   if (typeof address === "object" && address.typed !== address.normal) {
     return normalized(request, address);
   }
+
   const policy = contentSecurityPolicy(newNonce(), {
     development: process.env.NODE_ENV === "development",
     sentryOrigin: sentryOrigin(),
   });
   const headers = new Headers(request.headers);
   headers.set("content-security-policy", policy);
-  headers.set(requestIdHeader, id);
-  headers.set(languageHeader, language);
-  headers.set(urlHeader, `${request.nextUrl.pathname}${request.nextUrl.search}`);
-  if (typeof address === "object") headers.set(addressHeader, address.normal);
-  else headers.delete(addressHeader);
+  headers.set(REQUEST_ID_HEADER, id);
+  headers.set(LANGUAGE_HEADER, language);
+  headers.set(URL_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  if (typeof address === "object") headers.set(ADDRESS_HEADER, address.normal);
+  else headers.delete(ADDRESS_HEADER);
+
   // Next.js answers its own 400 to a path it can't decode; `/` has no page, so it's "Page not found".
   const response =
     address === "undecodable"
@@ -48,8 +51,9 @@ function chosen(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.searchParams.delete("choose");
   const response = NextResponse.redirect(url, 307);
+
   const language = languageNamed(url.searchParams.get("lang"));
-  if (language) response.cookies.set(languageCookie, language, languageCookieOptions);
+  if (language) response.cookies.set(LANGUAGE_COOKIE, language, languageCookieOptions);
   return response;
 }
 

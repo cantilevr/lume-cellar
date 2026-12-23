@@ -60,10 +60,12 @@ function FilterSelect({ filter, all }: { filter: Filter; all: string }) {
   // A navigation that changes the address's value, as "Clear filters" or a back, shows it on the same
   // select, so focus stays on it.
   const [inAddress, setInAddress] = useState(filter.value);
+
   if (inAddress !== filter.value) {
     setInAddress(filter.value);
     setValue(filter.value ?? "");
   }
+
   return (
     <NativeSelect
       className="w-full"

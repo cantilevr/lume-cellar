@@ -4,7 +4,7 @@ import type { WinePage } from "@/features/catalogue/model/wine";
 import { uncached } from "@/platform/api/client";
 import type { Language } from "@/platform/i18n/language";
 
-const pageSize = 24;
+const PAGE_SIZE = 24;
 
 async function listWines(
   address: string,
@@ -15,7 +15,7 @@ async function listWines(
   try {
     const { items, next } = await listSellerWines(
       encodeURIComponent(address),
-      { limit: pageSize, ...filters, ...(after && { after }) },
+      { limit: PAGE_SIZE, ...filters, ...(after && { after }) },
       { ...uncached, headers: { "Accept-Language": language } },
     );
     const wines = items.map(({ id, producer, name, vintage, region, photoUrl }) => ({

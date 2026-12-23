@@ -9,9 +9,9 @@ import { OfferItem } from "@/ui/offer-list";
 type Props = {
   wineId: string;
   offer: Offer;
-  /** None for a seller without WhatsApp, who has no cart. */
+  // None for a seller without WhatsApp, who has no cart.
   addToCart: AddFormat | undefined;
-  /** A full cart's formats: Add adds only to one of them. */
+  // A full cart's formats: Add adds only to one of them.
   fullCart: Format[] | undefined;
 };
 
@@ -19,6 +19,7 @@ function OfferRow({ wineId, offer, addToCart, fullCart }: Props) {
   const t = useTranslations("wine");
   const shop = useTranslations("shop");
   const language = useLocale();
+
   const format = { wineId, volumeMl: offer.volumeMl, units: offer.units };
   const notInFullCart =
     fullCart !== undefined &&
@@ -28,6 +29,7 @@ function OfferRow({ wineId, offer, addToCart, fullCart }: Props) {
         each.volumeMl === format.volumeMl &&
         each.units === format.units,
     );
+
   return (
     <OfferItem
       size={offerSizeOf(offer, language, t)}

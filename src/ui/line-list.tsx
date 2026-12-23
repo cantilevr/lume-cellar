@@ -18,13 +18,10 @@ type ItemProps = {
   price: string;
 };
 
-/**
- * A line: its photo and title, each a link to it, a detail under the title, and its price. The
- * photo's link is for the pointer alone: the title's says the same, once, to a screen reader.
- */
 function LineItem({ href, photoUrl, title, detail, price }: ItemProps) {
   return (
     <li className="flex gap-3 p-3">
+      {/* For the pointer alone: the title's link says the same, once, to a screen reader. */}
       <Link
         href={href}
         tabIndex={-1}

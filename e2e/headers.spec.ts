@@ -28,6 +28,7 @@ test("the nonce is new on each request, and on every script the server writes", 
   const nonce = nonceOf(second);
   expect(nonce).toBeDefined();
   expect(nonce).not.toBe(nonceOf(first));
+
   // Scripts the page loads later, as Sentry's, are trusted through 'strict-dynamic', with no nonce.
   const scripts = (await second.text()).match(/<script\b[^>]*>/g) ?? [];
   expect(scripts.length).toBeGreaterThan(0);

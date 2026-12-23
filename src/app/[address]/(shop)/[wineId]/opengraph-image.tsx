@@ -17,5 +17,6 @@ export default async function WinePreview({
   const wine = await getWine(address, wineId, mainLanguageOf(seller));
   const image = wine && (wine.photoUrl ?? seller.logoUrl);
   if (!image) return new Response(null, { status: 404 });
+
   return previewOf(image);
 }

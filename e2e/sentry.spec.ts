@@ -9,17 +9,18 @@ type SentryEvent = {
   request?: { headers?: unknown; cookies?: unknown };
 };
 
-const collector = "http://localhost:3101/events";
+const COLLECTOR = "http://localhost:3101/events";
 
 async function eventFor(request: APIRequestContext, requestId: string) {
   let found: SentryEvent | undefined;
   await expect
     .poll(async () => {
-      const events = (await (await request.get(collector)).json()) as SentryEvent[];
+      const events = (await (await request.get(COLLECTOR)).json()) as SentryEvent[];
       found = events.find((event) => event.tags?.request_id === requestId);
       return found;
     })
     .toBeDefined();
+
   return found as SentryEvent;
 }
 
@@ -83,7 +84,7 @@ test("a failure on the server isn't sent again by the browser", async ({ page, r
   const server = await eventFor(request, onceRay);
   await page.waitForLoadState("networkidle");
 
-  const events = (await (await request.get(collector)).json()) as SentryEvent[];
+  const events = (await (await request.get(COLLECTOR)).json()) as SentryEvent[];
 
   expect(server.platform).toBe("node");
   expect(events.filter((event) => event.tags?.request_id === onceRay)).toHaveLength(1);

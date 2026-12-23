@@ -10,7 +10,7 @@ import type { Language } from "@/platform/i18n/language";
 import { CardGrid } from "@/ui/card-grid";
 import { LoadMore } from "@/ui/load-more";
 
-const spinnerDelay = 300;
+const SPINNER_DELAY = 300;
 
 type LoadWines = (
   address: string,
@@ -73,7 +73,7 @@ function MoreWines({ children, address, filters, language, lang, next, load, wor
 
   async function loadMore(after: string) {
     setStatus("waiting");
-    const spinner = setTimeout(() => setStatus("loading"), spinnerDelay);
+    const spinner = setTimeout(() => setStatus("loading"), SPINNER_DELAY);
     try {
       const page = await load(address, filters, language, after);
       setWines((loaded) => [...loaded, ...page.wines]);

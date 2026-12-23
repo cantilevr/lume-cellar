@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answer, api, apiUrl, refuse, useApi } from "../api";
+import { answer, api, API_URL, refuse, useApi } from "../api";
 import { aSeller } from "../builders/seller";
 import { aPublicWine, aWinePage } from "../builders/wine";
 import { GET as sellerSitemap } from "@/app/[address]/sitemap.xml/route";
@@ -14,13 +14,14 @@ vi.mock("next/server", async (original) => ({
 
 useApi();
 
-const site = "https://cellar.lume.test";
+const SITE = "https://cellar.lume.test";
 
-beforeEach(() => vi.stubEnv("SITE_URL", site));
+beforeEach(() => vi.stubEnv("SITE_URL", SITE));
+
 afterEach(() => vi.unstubAllEnvs());
 
 async function openSellerSitemap(address: string) {
-  return sellerSitemap(new Request(`${site}/${address}/sitemap.xml`), {
+  return sellerSitemap(new Request(`${SITE}/${address}/sitemap.xml`), {
     params: Promise.resolve({ address }),
   });
 }
@@ -28,7 +29,7 @@ async function openSellerSitemap(address: string) {
 function answerPages<T>(path: string, pages: Record<string, { items: T[]; next: string | null }>) {
   const calls: URLSearchParams[] = [];
   api.use(
-    http.get(`${apiUrl}${path}`, ({ request }) => {
+    http.get(`${API_URL}${path}`, ({ request }) => {
       const query = new URL(request.url).searchParams;
       calls.push(query);
       return HttpResponse.json({ ...pages[query.get("after") ?? ""], total: null });
@@ -55,9 +56,9 @@ describe("a seller's sitemap", () => {
     expect(await response.text()).toBe(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
-        `<url><loc>${site}/casa-ferreira</loc></url>` +
-        `<url><loc>${site}/casa-ferreira/${wineId(1)}</loc></url>` +
-        `<url><loc>${site}/casa-ferreira/${wineId(2)}</loc></url>` +
+        `<url><loc>${SITE}/casa-ferreira</loc></url>` +
+        `<url><loc>${SITE}/casa-ferreira/${wineId(1)}</loc></url>` +
+        `<url><loc>${SITE}/casa-ferreira/${wineId(2)}</loc></url>` +
         "</urlset>\n",
     );
   });
@@ -71,12 +72,12 @@ describe("a seller's sitemap", () => {
     const body = await (await openSellerSitemap("quinta-x")).text();
 
     const alternates = (path: string) =>
-      `<xhtml:link rel="alternate" hreflang="pt" href="${site}${path}?lang=pt"/>` +
-      `<xhtml:link rel="alternate" hreflang="en" href="${site}${path}?lang=en"/>` +
-      `<xhtml:link rel="alternate" hreflang="x-default" href="${site}${path}"/>`;
+      `<xhtml:link rel="alternate" hreflang="pt" href="${SITE}${path}?lang=pt"/>` +
+      `<xhtml:link rel="alternate" hreflang="en" href="${SITE}${path}?lang=en"/>` +
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${path}"/>`;
     expect(body).toContain(
-      `<url><loc>${site}/quinta-x?lang=en</loc>${alternates("/quinta-x")}</url>` +
-        `<url><loc>${site}/quinta-x/${wineId(1)}?lang=en</loc>${alternates(`/quinta-x/${wineId(1)}`)}</url>`,
+      `<url><loc>${SITE}/quinta-x?lang=en</loc>${alternates("/quinta-x")}</url>` +
+        `<url><loc>${SITE}/quinta-x/${wineId(1)}?lang=en</loc>${alternates(`/quinta-x/${wineId(1)}`)}</url>`,
     );
   });
 
@@ -89,7 +90,7 @@ describe("a seller's sitemap", () => {
       );
     let served = 0;
     api.use(
-      http.get(`${apiUrl}/cellar/sellers/casa-ferreira/wines`, () => {
+      http.get(`${API_URL}/cellar/sellers/casa-ferreira/wines`, () => {
         served += 200;
         return HttpResponse.json(page(served));
       }),
@@ -123,8 +124,8 @@ describe("the sitemap index", () => {
     expect(await response.text()).toBe(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        `<sitemap><loc>${site}/casa-ferreira/sitemap.xml</loc></sitemap>` +
-        `<sitemap><loc>${site}/quinta-x/sitemap.xml</loc></sitemap>` +
+        `<sitemap><loc>${SITE}/casa-ferreira/sitemap.xml</loc></sitemap>` +
+        `<sitemap><loc>${SITE}/quinta-x/sitemap.xml</loc></sitemap>` +
         "</sitemapindex>\n",
     );
   });
@@ -132,7 +133,7 @@ describe("the sitemap index", () => {
   it("stops at the 50,000 sitemaps an index holds", async () => {
     let served = 0;
     api.use(
-      http.get(`${apiUrl}/cellar/sellers`, () => {
+      http.get(`${API_URL}/cellar/sellers`, () => {
         const items = Array.from({ length: 200 }, (_, i) => `seller-${served + i}`);
         served += 200;
         return HttpResponse.json({ items, next: "more", total: null });
@@ -149,6 +150,6 @@ describe("the sitemap index", () => {
 it("robots.txt allows everything and names the sitemap index", () => {
   expect(robots()).toEqual({
     rules: { userAgent: "*", allow: "/" },
-    sitemap: `${site}/sitemap.xml`,
+    sitemap: `${SITE}/sitemap.xml`,
   });
 });

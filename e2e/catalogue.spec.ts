@@ -2,10 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 import { type Seller, test } from "./support/seed";
 
-/** One more than a page holds, named so the API's order, by producer, is Produtor 01 to 25. */
 async function publishAPageAndOne(seller: Seller) {
   await Promise.all(
+    // One more than a page holds.
     Array.from({ length: 25 }, async (_, index) => {
+      // So the API's order, by producer, is Produtor 01 to 25.
       const producer = `Produtor ${String(index + 1).padStart(2, "0")}`;
       await seller.publishWine(await seller.addWine({ producer }));
     }),

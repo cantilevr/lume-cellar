@@ -30,10 +30,10 @@ function logLines() {
   return stdout.mock.calls.map(([line]) => JSON.parse(String(line)) as unknown);
 }
 
-const wineId = "0190a4c2-0000-7000-8000-000000000001";
-const winePath = `/cellar/sellers/casa-ferreira/wines/${wineId}`;
-const photoUrl = "https://files.lumeserve.com/accounts/1/wines/a/photo";
-const logoUrl = "https://files.lumeserve.com/accounts/1/logo";
+const WINE_ID = "0190a4c2-0000-7000-8000-000000000001";
+const WINE_PATH = `/cellar/sellers/casa-ferreira/wines/${WINE_ID}`;
+const PHOTO_URL = "https://files.lumeserve.com/accounts/1/wines/a/photo";
+const LOGO_URL = "https://files.lumeserve.com/accounts/1/logo";
 
 const red = { r: 200, g: 0, b: 0 };
 const blue = { r: 0, g: 0, b: 200 };
@@ -64,13 +64,14 @@ async function read(response: Response) {
   return { format, width, height, at };
 }
 
-/** Within 4 of each channel: WebP and JPEG are lossy. */
 function near({ r, g, b }: typeof red) {
+  // Within 4 of each channel: WebP and JPEG are lossy.
   return { r: expect.closeTo(r, -0.9), g: expect.closeTo(g, -0.9), b: expect.closeTo(b, -0.9) };
 }
 
 const winePreview = () =>
-  WinePreview({ params: Promise.resolve({ address: "casa-ferreira", wineId }) });
+  WinePreview({ params: Promise.resolve({ address: "casa-ferreira", wineId: WINE_ID }) });
+
 const cataloguePreview = (address = "casa-ferreira") =>
   CataloguePreview({ params: Promise.resolve({ address }) });
 
@@ -78,9 +79,9 @@ describe("a wine's preview", () => {
   for (const format of ["jpeg", "png", "webp"] as const) {
     it(`is a 1200 x 630 PNG of its photo, a ${format}, fitted whole on a muted background`, async () => {
       api.use(
-        answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl })),
-        answer(winePath, aPublicWine({ photoUrl })),
-        serve(photoUrl, await anImage(format, red)),
+        answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl: LOGO_URL })),
+        answer(WINE_PATH, aPublicWine({ photoUrl: PHOTO_URL })),
+        serve(PHOTO_URL, await anImage(format, red)),
       );
 
       const response = await winePreview();
@@ -99,9 +100,9 @@ describe("a wine's preview", () => {
 
   it("is the seller's logo when the wine has no photo", async () => {
     api.use(
-      answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl })),
-      answer(winePath, aPublicWine({ photoUrl: null })),
-      serve(logoUrl, await anImage("webp", blue, 400, 200)),
+      answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl: LOGO_URL })),
+      answer(WINE_PATH, aPublicWine({ photoUrl: null })),
+      serve(LOGO_URL, await anImage("webp", blue, 400, 200)),
     );
 
     const image = await read(await winePreview());
@@ -113,8 +114,8 @@ describe("a wine's preview", () => {
   it("is the muted background alone when the photo can't be read, logged and sent to Sentry", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
-      answer(winePath, aPublicWine({ photoUrl })),
-      serve(photoUrl, new TextEncoder().encode("not an image")),
+      answer(WINE_PATH, aPublicWine({ photoUrl: PHOTO_URL })),
+      serve(PHOTO_URL, new TextEncoder().encode("not an image")),
     );
 
     const response = await winePreview();
@@ -129,7 +130,7 @@ describe("a wine's preview", () => {
         level: "error",
         id: "8f1c2a-LIS",
         error: expect.any(String),
-        image: photoUrl,
+        image: PHOTO_URL,
       },
     ]);
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
@@ -138,8 +139,8 @@ describe("a wine's preview", () => {
   it("is the muted background alone when the photo can't be fetched, logged with its status", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
-      answer(winePath, aPublicWine({ photoUrl })),
-      serve(photoUrl, null, 403),
+      answer(WINE_PATH, aPublicWine({ photoUrl: PHOTO_URL })),
+      serve(PHOTO_URL, null, 403),
     );
     const setTag = vi.spyOn(Sentry.Scope.prototype, "setTag");
 
@@ -151,12 +152,12 @@ describe("a wine's preview", () => {
         time: expect.any(String),
         level: "error",
         id: "8f1c2a-LIS",
-        error: `The preview's image answered 403: ${photoUrl}`,
-        image: photoUrl,
+        error: `The preview's image answered 403: ${PHOTO_URL}`,
+        image: PHOTO_URL,
       },
     ]);
     expect(Sentry.captureException).toHaveBeenCalledWith(
-      new Error(`The preview's image answered 403: ${photoUrl}`),
+      new Error(`The preview's image answered 403: ${PHOTO_URL}`),
     );
     expect(setTag).toHaveBeenCalledWith("request_id", "8f1c2a-LIS");
     setTag.mockRestore();
@@ -165,7 +166,7 @@ describe("a wine's preview", () => {
   it("answers 404 for a wine with neither a photo nor the seller's logo", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl: null })),
-      answer(winePath, aPublicWine({ photoUrl: null })),
+      answer(WINE_PATH, aPublicWine({ photoUrl: null })),
     );
 
     expect((await winePreview()).status).toBe(404);
@@ -173,8 +174,8 @@ describe("a wine's preview", () => {
 
   it("answers 404 for a wine that isn't published", async () => {
     api.use(
-      answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl })),
-      refuse(winePath, 404, "cellar.wine.not_found"),
+      answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl: LOGO_URL })),
+      refuse(WINE_PATH, 404, "cellar.wine.not_found"),
     );
 
     expect((await winePreview()).status).toBe(404);
@@ -190,8 +191,8 @@ describe("a wine's preview", () => {
 describe("a catalogue's preview", () => {
   it("is a 1200 x 630 PNG of the seller's logo, fitted whole on a muted background", async () => {
     api.use(
-      answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl })),
-      serve(logoUrl, await anImage("webp", blue, 400, 400)),
+      answer("/cellar/sellers/casa-ferreira", aSeller({ logoUrl: LOGO_URL })),
+      serve(LOGO_URL, await anImage("webp", blue, 400, 400)),
     );
 
     const response = await cataloguePreview();

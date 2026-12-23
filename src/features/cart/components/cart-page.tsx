@@ -19,6 +19,7 @@ type Props = {
 function CartPage({ cart, catalogueHref, wineHref }: Props) {
   const t = useTranslations("cart");
   const language = useLocale();
+
   return (
     <>
       <PageIntro title={t("cartTitle")} />

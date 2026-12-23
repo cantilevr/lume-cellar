@@ -4,7 +4,7 @@ import { breakpoint } from "@cantilevr/lume-tokens";
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answer, api, apiUrl, refuse, useApi } from "../api";
+import { answer, api, API_URL, refuse, useApi } from "../api";
 import { aSeller } from "../builders/seller";
 import { aPublicWine, aWinePage } from "../builders/wine";
 import { renderPage, request, requestFor } from "./request";
@@ -24,9 +24,9 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-const wineId = "0190a4c2-0000-7000-8000-000000000001";
-const winePath = `/cellar/sellers/casa-ferreira/wines/${wineId}`;
-const params = (address: string, id = wineId) => Promise.resolve({ address, wineId: id });
+const WINE_ID = "0190a4c2-0000-7000-8000-000000000001";
+const WINE_PATH = `/cellar/sellers/casa-ferreira/wines/${WINE_ID}`;
+const params = (address: string, id = WINE_ID) => Promise.resolve({ address, wineId: id });
 
 async function openWine(address = "casa-ferreira", language: Language = "pt", cookie?: string) {
   requestFor(address, language, `/${address}`, cookie);
@@ -34,7 +34,7 @@ async function openWine(address = "casa-ferreira", language: Language = "pt", co
 }
 
 const crasto = aPublicWine({
-  id: wineId,
+  id: WINE_ID,
   producer: "Quinta do Crasto",
   name: "Crasto Superior",
   vintage: 2020,
@@ -63,16 +63,16 @@ function formatItems() {
   return within(list as HTMLElement).getAllByRole("listitem");
 }
 
-/** Each format's size and price, without its Add; `Intl`'s no-break spaces as spaces. */
 function formats() {
   return formatItems().map(
+    // `Intl`'s no-break spaces as spaces.
     (item) => item.firstElementChild?.textContent.replaceAll("\u00a0", " ") ?? "",
   );
 }
 
 describe("a wine", () => {
   it("shows its producer and title, its facts, notes and formats, in Portuguese", async () => {
-    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(WINE_PATH, crasto));
 
     await openWine();
 
@@ -93,7 +93,7 @@ describe("a wine", () => {
   it("formats its facts and formats in English for an English page", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
-      answer(winePath, { ...crasto, alcohol: 140 }),
+      answer(WINE_PATH, { ...crasto, alcohol: 140 }),
     );
 
     await openWine("casa-ferreira", "en");
@@ -112,7 +112,7 @@ describe("a wine", () => {
     const asked: { path: string; language: string | null }[] = [];
     api.use(
       answer("/cellar/sellers/..%2Fx", aSeller({ languages: ["en"] })),
-      http.get(`${apiUrl}/cellar/sellers/:address/wines/:wineId`, ({ request }) => {
+      http.get(`${API_URL}/cellar/sellers/:address/wines/:wineId`, ({ request }) => {
         asked.push({
           path: new URL(request.url).pathname,
           language: request.headers.get("accept-language"),
@@ -126,11 +126,11 @@ describe("a wine", () => {
       WineRoute({ params: params("../x"), searchParams: Promise.resolve({}) }),
     );
 
-    expect(asked).toEqual([{ path: `/cellar/sellers/..%2Fx/wines/${wineId}`, language: "en" }]);
+    expect(asked).toEqual([{ path: `/cellar/sellers/..%2Fx/wines/${WINE_ID}`, language: "en" }]);
   });
 
   it("links back to the catalogue, and opens the technical sheet in a new tab", async () => {
-    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(WINE_PATH, crasto));
 
     await openWine();
 
@@ -144,7 +144,7 @@ describe("a wine", () => {
 
   it("links back to the catalogue with ?lang= when the page isn't in the seller's main language", async () => {
     api.use(answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })));
-    api.use(answer(winePath, crasto));
+    api.use(answer(WINE_PATH, crasto));
 
     await openWine("casa-ferreira", "en");
 
@@ -154,7 +154,7 @@ describe("a wine", () => {
   });
 
   it("shows its photo resized for the page, loaded first", async () => {
-    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(WINE_PATH, crasto));
 
     await openWine();
 
@@ -170,7 +170,7 @@ describe("a wine", () => {
   it("shows a bottle without a photo", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
-      answer(winePath, { ...crasto, photoUrl: null }),
+      answer(WINE_PATH, { ...crasto, photoUrl: null }),
     );
 
     await openWine();
@@ -182,7 +182,7 @@ describe("a wine", () => {
   it("leaves out what it hasn't: region, grapes, vintage, notes, the sheet", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
-      answer(winePath, {
+      answer(WINE_PATH, {
         ...crasto,
         name: "Bruto",
         vintage: null,
@@ -204,7 +204,7 @@ describe("a wine", () => {
 
   it("is a 404 when the wine isn't published, or the seller is gone by its call", async () => {
     for (const code of ["cellar.wine.not_found", "cellar.seller.not_found"]) {
-      api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), refuse(winePath, 404, code));
+      api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), refuse(WINE_PATH, 404, code));
 
       await expect(
         WineRoute({ params: params("casa-ferreira"), searchParams: Promise.resolve({}) }),
@@ -215,7 +215,7 @@ describe("a wine", () => {
   it("throws the API's failure, for the error page", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
-      refuse(winePath, 500, "server.error"),
+      refuse(WINE_PATH, 500, "server.error"),
     );
 
     await expect(
@@ -286,7 +286,7 @@ describe("Ask on WhatsApp", () => {
   it("opens a message to the seller about the wine", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller({ whatsapp: "+351 912 345 678" })),
-      answer(winePath, crasto),
+      answer(WINE_PATH, crasto),
     );
 
     await openWine();
@@ -303,7 +303,7 @@ describe("Ask on WhatsApp", () => {
   it("writes the message in the seller's main language, English, on a Portuguese page", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["en", "pt"] })),
-      answer(winePath, { ...crasto, vintage: null }),
+      answer(WINE_PATH, { ...crasto, vintage: null }),
     );
 
     await openWine();
@@ -317,7 +317,7 @@ describe("Ask on WhatsApp", () => {
   it("isn't there for a seller without WhatsApp", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller({ whatsapp: null })),
-      answer(winePath, crasto),
+      answer(WINE_PATH, crasto),
     );
 
     await openWine();
@@ -329,7 +329,7 @@ describe("Ask on WhatsApp", () => {
 
 describe("Add", () => {
   it("is on each format, with a quantity from 1, for a seller with WhatsApp", async () => {
-    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(WINE_PATH, crasto));
 
     await openWine();
 
@@ -346,7 +346,7 @@ describe("Add", () => {
   it("isn't there, nor the quantity, for a seller without WhatsApp", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller({ whatsapp: null })),
-      answer(winePath, crasto),
+      answer(WINE_PATH, crasto),
     );
 
     await openWine();
@@ -363,9 +363,10 @@ describe("Add", () => {
     it(`says "${failed}" on its format when the API can't be read`, async () => {
       api.use(
         answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
-        answer(winePath, crasto),
+        answer(WINE_PATH, crasto),
       );
       await openWine("casa-ferreira", language);
+
       api.use(refuse("/cellar/sellers/casa-ferreira", 503, "unavailable"));
       const [bottle] = formatItems();
 
@@ -384,22 +385,21 @@ describe("Add", () => {
 describe("a full cart", () => {
   const otherId = (n: number) => `0190a4c2-0000-7000-8000-${String(100 + n).padStart(12, "0")}`;
   const bottle: OfferResponse = { units: 1, volumeMl: 750, price: { cents: 900, currency: "EUR" } };
-  /** 19 other wines, each a line, and the wine's own 750 ml: 20 lines. */
+  // 19 other wines, each a line, and the wine's own 750 ml: 20 lines.
   const others = Array.from({ length: 19 }, (_, n) =>
     aPublicWine({ id: otherId(n), offers: [bottle] }),
   );
   const lines: Line[] = [
     ...others.map(({ id }) => ({ wineId: id, volumeMl: 750, units: 1, quantity: 1 })),
-    { wineId, volumeMl: 750, units: 1, quantity: 2 },
+    { wineId: WINE_ID, volumeMl: 750, units: 1, quantity: 2 },
   ];
   const cart = `lume_cart=${cookieValueOf(lines)}`;
 
-  /** These wines published, answering `?ids=` as the API does. */
   function published(wines: PublicWineResponse[]) {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
-      answer(winePath, crasto),
-      http.get(`${apiUrl}/cellar/sellers/casa-ferreira/wines`, ({ request }) => {
+      answer(WINE_PATH, crasto),
+      http.get(`${API_URL}/cellar/sellers/casa-ferreira/wines`, ({ request }) => {
         const ids = new URL(request.url).searchParams
           .getAll("ids")
           .flatMap((ids) => ids.split(","));
@@ -443,7 +443,7 @@ describe("a full cart", () => {
   it("leaves Add as usual, without the note, when the cart's wines can't be read", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
-      answer(winePath, crasto),
+      answer(WINE_PATH, crasto),
       refuse("/cellar/sellers/casa-ferreira/wines", 500, "server.error"),
     );
 
@@ -466,7 +466,7 @@ describe("the structured data", () => {
   }
 
   it("is a Product with an Offer per format, its price in euros, without availability", async () => {
-    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(WINE_PATH, crasto));
 
     await openWine();
 
@@ -498,7 +498,7 @@ describe("the structured data", () => {
         "/cellar/sellers/casa-ferreira",
         aSeller({ logoUrl: "https://files.lumeserve.com/logo.png" }),
       ),
-      answer(winePath, { ...crasto, photoUrl: null }),
+      answer(WINE_PATH, { ...crasto, photoUrl: null }),
     );
 
     await openWine();
@@ -509,7 +509,7 @@ describe("the structured data", () => {
   it("escapes <, so a name can't close its script", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
-      answer(winePath, { ...crasto, name: "</script><b>Bruto</b>" }),
+      answer(WINE_PATH, { ...crasto, name: "</script><b>Bruto</b>" }),
     );
 
     await openWine();
@@ -541,7 +541,7 @@ describe("the title", () => {
     },
   ]) {
     it(`is "${title}"`, async () => {
-      api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, wine));
+      api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(WINE_PATH, wine));
       requestFor("casa-ferreira");
 
       const metadata = await generateMetadata({
@@ -558,7 +558,7 @@ describe("the canonical address", () => {
   it("is the ?lang= address of the page's language, naming both and the plain one as x-default", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
-      answer(winePath, crasto),
+      answer(WINE_PATH, crasto),
     );
     requestFor("casa-ferreira", "pt");
 
@@ -567,7 +567,7 @@ describe("the canonical address", () => {
       searchParams: Promise.resolve({}),
     });
 
-    const path = `/casa-ferreira/${wineId}`;
+    const path = `/casa-ferreira/${WINE_ID}`;
     expect(metadata.alternates).toEqual({
       canonical: `${path}?lang=pt`,
       languages: { pt: `${path}?lang=pt`, en: `${path}?lang=en`, "x-default": path },
@@ -575,7 +575,7 @@ describe("the canonical address", () => {
   });
 
   it("is the plain address, with no alternates, for a seller with one language", async () => {
-    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(winePath, crasto));
+    api.use(answer("/cellar/sellers/casa-ferreira", aSeller()), answer(WINE_PATH, crasto));
     requestFor("casa-ferreira", "en");
 
     const metadata = await generateMetadata({
@@ -583,11 +583,11 @@ describe("the canonical address", () => {
       searchParams: Promise.resolve({}),
     });
 
-    expect(metadata.alternates).toEqual({ canonical: `/casa-ferreira/${wineId}` });
+    expect(metadata.alternates).toEqual({ canonical: `/casa-ferreira/${WINE_ID}` });
   });
 
   it("has the wine's id as the API answers it, for one typed in uppercase", async () => {
-    const upper = wineId.toUpperCase();
+    const upper = WINE_ID.toUpperCase();
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
       answer(`/cellar/sellers/casa-ferreira/wines/${upper}`, crasto),
@@ -599,7 +599,7 @@ describe("the canonical address", () => {
       searchParams: Promise.resolve({}),
     });
 
-    expect(metadata.alternates).toEqual({ canonical: `/casa-ferreira/${wineId}` });
+    expect(metadata.alternates).toEqual({ canonical: `/casa-ferreira/${WINE_ID}` });
   });
 });
 
@@ -613,9 +613,10 @@ describe("the link preview's tags", () => {
   ) {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller(seller)),
-      answer(winePath, aPublicWine({ ...crasto, ...wine })),
+      answer(WINE_PATH, aPublicWine({ ...crasto, ...wine })),
     );
     requestFor("casa-ferreira", language);
+
     const metadata = await generateMetadata({
       params: params("casa-ferreira"),
       searchParams: Promise.resolve({}),
@@ -626,7 +627,7 @@ describe("the link preview's tags", () => {
   it("are the wine's full name, its region and cheapest format, and the canonical address", async () => {
     expect(await openGraphOf({ languages: ["pt", "en"] }, {}, "en")).toEqual({
       type: "website",
-      url: `/casa-ferreira/${wineId}?lang=en`,
+      url: `/casa-ferreira/${WINE_ID}?lang=en`,
       title: "Quinta do Crasto Crasto Superior 2020",
       description: "Douro · From €18.50, 750 ml",
     });
@@ -649,6 +650,7 @@ describe("the link preview's tags", () => {
       { units: 6, volumeMl: 750, price: { cents: 9000, currency: "EUR" } },
       { units: 1, volumeMl: 1500, price: { cents: 9000, currency: "EUR" } },
     ];
+
     expect(await openGraphOf({ languages: ["en"] }, { offers }, "en")).toMatchObject({
       description: "Douro · From €90.00, Case of 6 x 750 ml",
     });

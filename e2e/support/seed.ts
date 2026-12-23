@@ -13,7 +13,7 @@ import type {
 } from "@cantilevr/lume-api-client";
 import { type APIRequestContext, expect, request, test as base } from "@playwright/test";
 import { signInTokenFor } from "./mailpit";
-import { adminKey, apiUrl } from "./services";
+import { ADMIN_KEY, API_URL } from "./services";
 
 const run = promisify(execFile);
 
@@ -23,7 +23,7 @@ export type Seller = {
   addWine(wine?: Partial<AddWineRequest>): Promise<WineResponse>;
   publishWine(wine: WineResponse): Promise<WineResponse>;
   unpublishWine(wine: WineResponse): Promise<WineResponse>;
-  /** The main one first. */
+  // The main one first.
   changeLanguages(languages: ChangeLanguagesRequest["languages"]): Promise<void>;
 };
 
@@ -35,6 +35,7 @@ export const test = base.extend<{ seller: Seller }>({
     const email = `owner-${randomUUID()}@lume.test`;
     const accountId = await inviteOwner(email, name);
     const api = await signIn(email);
+
     const address = `e2e-${randomUUID().slice(0, 8)}`;
     const { version } = await send<AccountResponse>(
       api,
@@ -45,6 +46,7 @@ export const test = base.extend<{ seller: Seller }>({
         address,
       } satisfies ClaimAddressRequest,
     );
+
     let account = await send<AccountResponse>(api, "patch", `/accounts/${accountId}`, 200, {
       version,
       whatsapp: "+351912345678",
@@ -108,15 +110,16 @@ async function inviteOwner(email: string, accountName: string): Promise<string> 
       "--products",
       "cellar",
     ],
-    { env: { ...process.env, LUME_API_URL: apiUrl, LUME_API_KEY: adminKey } },
+    { env: { ...process.env, LUME_API_URL: API_URL, LUME_API_KEY: ADMIN_KEY } },
   );
   return (JSON.parse(stdout) as { account: string }).account;
 }
 
 async function signIn(email: string): Promise<APIRequestContext> {
   const token = await signInTokenFor(email);
-  const anonymous = await request.newContext({ baseURL: apiUrl });
+  const anonymous = await request.newContext({ baseURL: API_URL });
   let session: string | undefined;
+
   try {
     const response = await anonymous.post("/identity/sessions", {
       data: { token } satisfies SignInRequest,
@@ -126,9 +129,10 @@ async function signIn(email: string): Promise<APIRequestContext> {
   } finally {
     await anonymous.dispose();
   }
+
   if (!session) throw new Error("signing in set no lume_session cookie");
   return request.newContext({
-    baseURL: apiUrl,
+    baseURL: API_URL,
     extraHTTPHeaders: { Authorization: `Bearer ${session}` },
   });
 }
