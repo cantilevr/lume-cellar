@@ -21,9 +21,9 @@ cart", and `SiteFooter`.
 - **The total** is the lines' sum, "Total 153,00 €", with "VAT included. The seller confirms prices
   and availability."
 - **"Send on WhatsApp"** opens the message (see `patterns/cart.md`). A line whose wine or format is
-  gone is left out, so the message names only what's offered. It's disabled while a line's change
-  is on its way to the server, until the page renders again with it (see `patterns/cart.md`).
-- **The stepper and Remove** are the cart's Server Actions. The stepper is a number, 1 to 99, which
+  gone is left out, so the message names only what's offered. It's disabled while a change to the
+  cart is on its way to the server, until the page renders again with it (see `patterns/cart.md`).
+- **The stepper** is the cart's `changeQuantity`: a number, 1 to 99, which
   minus and plus change, the minus disabled at 1. Minus and plus send the line's new quantity at
   once, one less or one more than the number typed when it's a quantity, or else than the line's
   own, and are disabled by that same number; a number typed is sent on Enter or on leaving the
@@ -32,8 +32,17 @@ cart", and `SiteFooter`.
   again; a change that fails or changes nothing shows the line's own quantity again. Something typed
   that isn't a quantity, as an emptied field, isn't sent, and leaving the field shows the line's own
   quantity again. When the API can't be read, the line says `cartFailed` under its stepper, until
-  the next try, which empties it while it's sent. Remove takes the line away.
-- "Empty the cart" asks nothing: it's a form, and the cart is a few taps to rebuild.
+  the next try, which empties it while it's sent.
+- **Remove** takes the line away, beside the stepper, a ghost button with lucide's `Trash2`. While
+  it's sent, it's disabled and the line stays, until the page renders again without it; the line's
+  price, the total and the header's count follow then. When the API can't be read, it says
+  `cartFailed` under itself, apart from the stepper's, until the next try, which empties it while
+  it's sent. A Remove of a line another tab removed changes nothing, and the page renders again
+  without it.
+- **"Empty the cart"** asks nothing: it's a form, and the cart is a few taps to rebuild. A ghost
+  button the summary's width, under Send; it empties this seller's cart, calling nothing, and the
+  page renders again as the empty cart. Disabled while it's sent; when the server never answers, it
+  says `cartFailed` under itself, until the next try.
 - The title is "Cart · {seller}", "Carrinho · {seller}" in Portuguese.
 - **A seller with no WhatsApp contact** has no cart: the address redirects, 307, to the catalogue,
   keeping `?lang=`.

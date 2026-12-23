@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CartPage, changeQuantity, getCart, orderMessageOf } from "@/features/cart";
+import {
+  CartPage,
+  changeQuantity,
+  emptyCart,
+  getCart,
+  orderMessageOf,
+  removeLine,
+} from "@/features/cart";
 import { getSeller, mainLanguageOf, sellerPath, whatsAppLink } from "@/features/shop";
 import { languageNamed } from "@/platform/i18n/language";
 
@@ -46,6 +53,8 @@ export default async function CartRoute({ params, searchParams }: PageProps<"/[a
       wineHref={(wineId) => sellerPath(seller, language, `/${address}/${wineId}`)}
       sendLink={whatsAppLink(seller.whatsapp, orderMessageOf(seller, sellersCart))}
       changeQuantity={changeQuantity.bind(null, address)}
+      removeLine={removeLine.bind(null, address)}
+      emptyCart={emptyCart.bind(null, address)}
     />
   );
 }

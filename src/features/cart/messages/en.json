@@ -3,11 +3,13 @@
   "unitPrice": "{quantity} × {price}",
   "quantity": "Quantity",
   "cartFailed": "Couldn't update the cart. Try again.",
+  "remove": "Remove",
   "total": "Total {price}",
   "totalNote": "VAT included. The seller confirms prices and availability.",
   "emptyTitle": "Your cart is empty",
   "emptyBody": "Add wines from the catalogue.",
   "seeWines": "See the wines",
   "send": "Send on WhatsApp",
+  "empty": "Empty the cart",
   "messageIntro": "Hello {seller}, I'd like to order:"
 }

@@ -1,8 +1,10 @@
 import { ShoppingCart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { CartChanges, SendButton } from "./cart-changes";
+import { CartEmpty } from "./cart-empty";
 import { CartLine } from "./cart-line";
 import type { ChangeQuantity } from "./cart-quantity";
+import type { RemoveLine } from "./cart-remove";
 import type { Cart } from "@/features/cart/model/cart";
 import { formatMoney } from "@/platform/i18n/format";
 import { ButtonLink } from "@/ui/button-link";
@@ -18,9 +20,19 @@ type Props = {
   wineHref: (wineId: string) => string;
   sendLink: string;
   changeQuantity: ChangeQuantity;
+  removeLine: RemoveLine;
+  emptyCart: () => Promise<void>;
 };
 
-function CartPage({ cart, catalogueHref, wineHref, sendLink, changeQuantity }: Props) {
+function CartPage({
+  cart,
+  catalogueHref,
+  wineHref,
+  sendLink,
+  changeQuantity,
+  removeLine,
+  emptyCart,
+}: Props) {
   const t = useTranslations("cart");
   const language = useLocale();
 
@@ -49,6 +61,7 @@ function CartPage({ cart, catalogueHref, wineHref, sendLink, changeQuantity }: P
                     line={line}
                     wineHref={wineHref(line.wine.id)}
                     changeQuantity={changeQuantity}
+                    removeLine={removeLine}
                   />
                 ))}
               </LineList>
@@ -59,7 +72,15 @@ function CartPage({ cart, catalogueHref, wineHref, sendLink, changeQuantity }: P
                   price: formatMoney(cart.total.cents, cart.total.currency, language),
                 })}
                 note={t("totalNote")}
-                action={<SendButton href={sendLink}>{t("send")}</SendButton>}
+                action={
+                  <>
+                    <SendButton href={sendLink}>{t("send")}</SendButton>
+                    <CartEmpty
+                      emptyCart={emptyCart}
+                      words={{ empty: t("empty"), failed: t("cartFailed") }}
+                    />
+                  </>
+                }
               />
             }
           />

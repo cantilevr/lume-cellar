@@ -105,9 +105,9 @@ describe("the cart's lines", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "O seu carrinho" })).toBeDefined();
     expect(lines()).toEqual([
-      "Quinta do Vallado Tinto750 ml · 2 × 18,50 €37,00 €",
-      "Quinta do Crasto Crasto Superior 2020750 ml · 6 × 18,50 €111,00 €",
-      "Quinta do Crasto Crasto Superior 2020Caixa de 6 x 750 ml · 1 × 105,00 €105,00 €",
+      "Quinta do Vallado Tinto750 ml · 2 × 18,50 €37,00 €Remover",
+      "Quinta do Crasto Crasto Superior 2020750 ml · 6 × 18,50 €111,00 €Remover",
+      "Quinta do Crasto Crasto Superior 2020Caixa de 6 x 750 ml · 1 × 105,00 €105,00 €Remover",
     ]);
     expect(text(/^Total/)).toBe("Total 253,00 €");
     expect(
@@ -123,7 +123,9 @@ describe("the cart's lines", () => {
 
     await openCart([aLine({ volumeMl: 1500, quantity: 2 })]);
 
-    expect(lines()).toEqual(["Quinta do Crasto Crasto Superior 20201,5 l · 2 × 45,00 €90,00 €"]);
+    expect(lines()).toEqual([
+      "Quinta do Crasto Crasto Superior 20201,5 l · 2 × 45,00 €90,00 €Remover",
+    ]);
     expect(text(/^Total/)).toBe("Total 90,00 €");
   });
 
@@ -136,7 +138,9 @@ describe("the cart's lines", () => {
       aLine({ quantity: 3 }),
     ]);
 
-    expect(lines()).toEqual(["Quinta do Crasto Crasto Superior 2020750 ml · 3 × 18,50 €55,50 €"]);
+    expect(lines()).toEqual([
+      "Quinta do Crasto Crasto Superior 2020750 ml · 3 × 18,50 €55,50 €Remover",
+    ]);
     expect(text(/^Total/)).toBe("Total 55,50 €");
   });
 
@@ -157,6 +161,22 @@ describe("the cart's lines", () => {
       });
       expect(stepper(crastoLine)).toEqual({ quantity: "6", minus: false, plus: false });
       expect(stepper(valladoLine)).toEqual({ quantity: "1", minus: true, plus: false });
+    });
+  }
+
+  for (const [language, remove, empty] of [
+    ["pt", "Remover", "Esvaziar o carrinho"],
+    ["en", "Remove", "Empty the cart"],
+  ] as const) {
+    it(`each have Remove, and the cart "${empty}", in ${language}`, async () => {
+      published([crasto, vallado], aSeller({ languages: ["pt", "en"] }));
+
+      await openCart([aLine(), aLine({ wineId: VALLADO_ID })], language);
+
+      for (const line of within(screen.getByRole("list")).getAllByRole("listitem")) {
+        expect(within(line).getByRole("button", { name: remove })).toBeDefined();
+      }
+      expect(screen.getAllByRole("button", { name: empty })).toHaveLength(1);
     });
   }
 
@@ -196,7 +216,9 @@ describe("the cart's lines", () => {
       { ids: [CRASTO_ID], language: "pt" },
     ]);
     expect(screen.getByRole("heading", { level: 1, name: "Your cart" })).toBeDefined();
-    expect(lines()).toEqual(["Quinta do Crasto Crasto Superior 2020750 ml · 6 × €18.50€111.00"]);
+    expect(lines()).toEqual([
+      "Quinta do Crasto Crasto Superior 2020750 ml · 6 × €18.50€111.00Remove",
+    ]);
     expect(text(/^Total/)).toBe("Total €111.00");
     expect(
       screen.getByText("VAT included. The seller confirms prices and availability."),
@@ -308,6 +330,7 @@ describe("an empty cart", () => {
       "/quinta-x",
     );
     expect(screen.queryByText(/^Total/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Esvaziar o carrinho" })).toBeNull();
   });
 
   it("is what a cart shows once every line is gone", async () => {
@@ -318,6 +341,7 @@ describe("an empty cart", () => {
     expect(screen.getByRole("heading", { name: "O carrinho está vazio" })).toBeDefined();
     expect(screen.queryByRole("listitem")).toBeNull();
     expect(screen.queryByText(/^Total/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Esvaziar o carrinho" })).toBeNull();
   });
 
   it("takes See the wines to the catalogue with ?lang=", async () => {

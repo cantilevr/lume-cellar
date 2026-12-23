@@ -222,3 +222,79 @@ test("Send right after typing a quantity opens nothing, then the order with it",
     `Olá ${seller.name}, gostaria de encomendar:\n- 12 x Quinta do Crasto Crasto Superior 2020, 750 ml`,
   );
 });
+
+test("Remove takes a line away, and the total and the header's count follow", async ({
+  page,
+  seller,
+}) => {
+  const bottle = { price: { cents: 1850, currency: "EUR" }, units: 1, volumeMl: 750 } as const;
+  const crasto = await seller.publishWine(
+    await seller.addWine({ producer: "Quinta do Crasto", offers: [bottle] }),
+  );
+  const vallado = await seller.publishWine(
+    await seller.addWine({ producer: "Quinta do Vallado", offers: [bottle] }),
+  );
+  for (const [wine, quantity] of [
+    [crasto, "2"],
+    [vallado, "3"],
+  ] as const) {
+    await page.goto(`/${seller.address}/${wine.id}`);
+    await page.getByRole("spinbutton", { name: "Quantidade" }).fill(quantity);
+    await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+    await expect(page.getByRole("status")).toHaveText("Adicionado");
+  }
+  await page.goto(`/${seller.address}/cart`);
+  // A reload would lose what's kept on the window.
+  await page.evaluate(() => Object.assign(window, { loaded: true }));
+  const header = page.getByRole("banner");
+  const lines = page.getByRole("listitem");
+
+  await lines
+    .filter({ hasText: "Quinta do Crasto" })
+    .getByRole("button", { name: "Remover" })
+    .click();
+
+  await expect(lines).toHaveCount(1);
+  await expect(lines).toHaveText(/Quinta do Vallado/);
+  await expect(page.getByText(/^Total/)).toHaveText(/Total 55,50\s€/);
+  await expect(header.getByRole("link", { name: "Carrinho, 3", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => "loaded" in window)).toBe(true);
+  await page.reload();
+  await expect(lines).toHaveCount(1);
+});
+
+test('"Empty the cart" empties it without asking, and Remove of a line another tab removed does nothing', async ({
+  context,
+  page,
+  seller,
+}) => {
+  const wine = await seller.publishWine(
+    await seller.addWine({
+      offers: [{ price: { cents: 1850, currency: "EUR" }, units: 1, volumeMl: 750 }],
+    }),
+  );
+  await page.goto(`/${seller.address}/${wine.id}`);
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(page.getByRole("status")).toHaveText("Adicionado");
+  await page.goto(`/${seller.address}/cart`);
+  const cookie = async () => (await context.cookies()).find(({ name }) => name === "lume_cart");
+
+  await page.getByRole("button", { name: "Esvaziar o carrinho" }).click();
+
+  await expect(page.getByRole("heading", { name: "O carrinho está vazio" })).toBeVisible();
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Carrinho", exact: true }),
+  ).toBeVisible();
+  expect(await cookie()).toBeUndefined();
+
+  // As another tab removing the line: Remove adds nothing back, and the line leaves the page.
+  await page.goto(`/${seller.address}/${wine.id}`);
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(page.getByRole("status")).toHaveText("Adicionado");
+  await page.goto(`/${seller.address}/cart`);
+  await context.clearCookies({ name: "lume_cart" });
+  await page.getByRole("button", { name: "Remover" }).click();
+
+  await expect(page.getByRole("heading", { name: "O carrinho está vazio" })).toBeVisible();
+  expect(await cookie()).toBeUndefined();
+});
