@@ -27,12 +27,12 @@ cart", and `SiteFooter`.
   minus and plus change, the minus disabled at 1. Minus and plus send the line's new quantity at
   once, one less or one more than the number typed when it's a quantity, or else than the line's
   own, and are disabled by that same number; a number typed is sent on Enter or on leaving the
-  field, not as it's typed, when it's a quantity, 1 to 99, other than the line's. The number shows at once, and the line's price, the
-  total and the header's count follow when the page renders again; a change that fails or changes
-  nothing shows the line's own quantity again. Something typed that isn't a quantity, as an emptied
-  field, isn't sent, and leaving the field shows the line's own quantity again. When the API can't
-  be read, the line says `cartFailed` under its stepper, until the next try, which empties it
-  while it's sent. Remove takes the line away.
+  field, not as it's typed, when it's a quantity, 1 to 99, other than the line's. The number shows
+  at once, and the line's price, the total and the header's count follow when the page renders
+  again; a change that fails or changes nothing shows the line's own quantity again. Something typed
+  that isn't a quantity, as an emptied field, isn't sent, and leaving the field shows the line's own
+  quantity again. When the API can't be read, the line says `cartFailed` under its stepper, until
+  the next try, which empties it while it's sent. Remove takes the line away.
 - "Empty the cart" asks nothing: it's a form, and the cart is a few taps to rebuild.
 - The title is "Cart · {seller}", "Carrinho · {seller}" in Portuguese.
 - **A seller with no WhatsApp contact** has no cart: the address redirects, 307, to the catalogue,
