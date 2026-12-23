@@ -7,7 +7,7 @@ type Changes = { changing: boolean; startChange: () => void };
 
 const CartChangesContext = createContext<Changes>({ changing: false, startChange: () => {} });
 
-// Whether a line's change is being sent: from when it starts until the page renders again with
+// Whether a change to the cart is being sent: from when it starts until the page renders again with
 // the cart it leaves, as an optimistic state, which every transition holds until it ends.
 function CartChanges({ children }: { children: React.ReactNode }) {
   const [changing, setChanging] = useOptimistic(false);
@@ -22,14 +22,14 @@ function useCartChanges() {
   return use(CartChangesContext);
 }
 
-// A change to the cart, from inside a transition: Send waits for it, and its failure is said until
-// the next try, which empties it while it's sent, so each failure's status is new text, and heard.
 function useCartChange() {
   const [failed, setFailed] = useState(false);
   const [failedShown, setFailedShown] = useOptimistic(failed);
   const { startChange } = useCartChanges();
 
+  // Called inside a transition, which the optimistic states need.
   async function change(action: () => Promise<void>) {
+    // None while a change is sent, so each failure's status is new text, and heard.
     setFailedShown(false);
     startChange();
     try {

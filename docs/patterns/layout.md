@@ -93,8 +93,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   from `ui/`'s `Document`.
 - What runs on the server is a Server Component by default; a component is a Client Component only
   for what needs the browser: the error page, `SentryInit`, `QuantityStepper`, the cart's and a
-  format's, `AddForm` and `wine`'s `AddToCart`, `cart`'s `CartQuantity`, which renders `QuantityForm`, `CartRemove` and `CartEmpty`, which render `ButtonForm`, `FilterBar`, `MoreWines`, `shop`'s `LanguageChoice`,
-  the switch's links, and `WineCard`, which `MoreWines` renders too, with the messages it needs
+  format's, `AddForm` and `wine`'s `AddToCart`, `ButtonForm`, `cart`'s `CartQuantity`, which
+  renders `QuantityForm`, `cart`'s `CartRemove` and `CartEmpty`, `FilterBar`, `MoreWines`, `shop`'s
+  `LanguageChoice`, the switch's links, and `WineCard`, which `MoreWines` renders too, with the messages it needs
   passed by `NextIntlClientProvider`.
 - Pages need JavaScript for the filters, loading more and the cart; links, the language switch and
   reading work without it, as pages are rendered on the server. The error page and the not-found
@@ -137,7 +138,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `CartLayout` | The cart's lines, and their summary under them on phones, beside them from `md`, 20rem wide |
 | `CartSummary` | A bordered box with a total, a line under it, and, under a divider, its action: the cart's "Total 153,00 €", "VAT included. The seller confirms prices and availability." and "Send on WhatsApp", with "Empty the cart" under it |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
-| `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab: an outline button, full width on phones, for a wine's "Ask on WhatsApp"; `primary`, the default button the box's width, for the cart's "Send on WhatsApp", `disabled` while a line's change is on its way: without its address, `role="link"` and `aria-disabled`, dimmed and taking no taps |
+| `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab: an outline button, full width on phones, for a wine's "Ask on WhatsApp"; `primary`, the default button the box's width, for the cart's "Send on WhatsApp", `disabled` while a change to the cart is on its way: without its address, `role="link"` and `aria-disabled`, dimmed and taking no taps |
 | `EmptyState` | An icon, a title, and a line and an action where given |
 | `Message` | A message in place of a page's content, its title the page's heading, centred, with an icon, a line and an action where given: a wine's not-found, under the seller's header |
 | `PageMessage` | A page that's only a `Message`, filling the screen: the not-found and error pages with no header |

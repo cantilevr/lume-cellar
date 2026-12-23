@@ -9,8 +9,6 @@ type Props = {
   words: { empty: string; failed: string };
 };
 
-// Asks nothing: the cart is a few taps to rebuild. It calls nothing, so it fails only when the
-// server never answers.
 function CartEmpty({ emptyCart, words }: Props) {
   const { failed, change } = useCartChange();
   return (

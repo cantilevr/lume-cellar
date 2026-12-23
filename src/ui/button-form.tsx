@@ -9,7 +9,6 @@ type Props = {
   // Before the label, for the eye only.
   icon?: React.ReactNode;
   label: string;
-  // The box's width, as the cart's "Empty the cart"; else a small button, as a line's Remove.
   wide?: boolean;
   // In a polite status region that's always there, so it's heard.
   status: string | undefined;

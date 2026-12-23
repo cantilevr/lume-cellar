@@ -14,7 +14,6 @@ type Props = {
   words: { remove: string; failed: string };
 };
 
-// The line stays until the page renders again without it.
 function CartRemove({ format, removeLine, words }: Props) {
   const { failed, change } = useCartChange();
   return (
