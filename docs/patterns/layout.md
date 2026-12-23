@@ -32,7 +32,7 @@ src/
     shop/                     the seller: loading it, the header (logo, name, the cart's link and count, the language switch when the seller has two languages), the footer; the `wa.me` link, `whatsAppLink`, for the catalogue, a wine and the cart
     catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts; the Server Action moreWines, in more-wines.ts; the place kept for a back, in components/place.ts
     wine/                     a wine's page and its not-found; a format's Add, AddToCart, given cart's addToCart by the route; "Ask on WhatsApp"'s link, in ask.ts; its link preview's description, in preview.ts
-    cart/                     the cart's cookie, its lines read once per request (getCart, in cart.ts), its Server Actions and the WhatsApp message (see cart.md)
+    cart/                     the cart's cookie, its lines read once per request (getCart, in cart.ts), its Server Actions and the WhatsApp message, in message.ts (see cart.md)
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes but the sitemap index's, which keeps its own for an hour
     i18n/                     the language's choice, the address's header, the formats (money, sizes, alcohol), platform's own messages
@@ -56,7 +56,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   seller on WhatsApp, are built at the feature's root, outside `components/`, from its `messages/`
   through next-intl's `createTranslator`: a component reads only the page's language, and imports no
   `messages/`. The page passes what's built to the component: `catalogue`'s `contact.ts`, `wine`'s
-  `ask.ts`, `cart`'s `message.ts`, the order, from `wine`'s `messages/` too, through its `index.ts`.
+  `ask.ts`, `cart`'s `message.ts`, the order, which also uses `wine`'s `messages/`, through `wine`'s `index.ts`.
 
 - **Where a 404 lands:** App Router catches a `notFound()` in the nearest `not-found.tsx` above the
   segment that threw it, and a layout's own segment is not above it. So the seller is loaded in

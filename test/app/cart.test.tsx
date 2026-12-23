@@ -262,13 +262,18 @@ describe("Send on WhatsApp", () => {
     });
   }
 
-  it("isn't there for an empty cart", async () => {
-    published([]);
+  for (const [state, cart] of [
+    ["an empty cart", []],
+    ["a cart whose every line is gone", [aLine()]],
+  ] as const) {
+    it(`isn't there for ${state}`, async () => {
+      published([]);
 
-    await openCart([aLine()]);
+      await openCart([...cart]);
 
-    expect(screen.queryByRole("link", { name: "Enviar por WhatsApp" })).toBeNull();
-  });
+      expect(screen.queryByRole("link", { name: "Enviar por WhatsApp" })).toBeNull();
+    });
+  }
 });
 
 describe("an empty cart", () => {

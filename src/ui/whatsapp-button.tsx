@@ -4,7 +4,6 @@ import { buttonVariants } from "@/ui/button";
 
 type Props = {
   href: string;
-  // The cart's Send leads its box, the box's width; a wine's Ask sits beside its title.
   primary?: boolean;
   children: React.ReactNode;
 };
