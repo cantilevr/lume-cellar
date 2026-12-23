@@ -9,6 +9,7 @@
   "emptyTitle": "O carrinho está vazio",
   "emptyBody": "Adicione vinhos do catálogo.",
   "seeWines": "Ver os vinhos",
+  "dropped": "Alguns vinhos já não estão disponíveis e foram retirados do carrinho.",
   "send": "Enviar por WhatsApp",
   "empty": "Esvaziar o carrinho",
   "messageIntro": "Olá {seller}, gostaria de encomendar:"

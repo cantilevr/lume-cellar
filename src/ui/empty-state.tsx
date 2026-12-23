@@ -12,10 +12,11 @@ type Props = {
   title: string;
   description?: string;
   action?: React.ReactNode;
+  notice?: React.ReactNode;
 };
 
-function EmptyState({ icon, title, description, action }: Props) {
-  return (
+function EmptyState({ icon, title, description, action, notice }: Props) {
+  const empty = (
     <Empty className="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">{icon}</EmptyMedia>
@@ -26,6 +27,13 @@ function EmptyState({ icon, title, description, action }: Props) {
       </EmptyHeader>
       {action && <EmptyContent>{action}</EmptyContent>}
     </Empty>
+  );
+  if (!notice) return empty;
+  return (
+    <div className="flex flex-col gap-3">
+      {notice}
+      {empty}
+    </div>
   );
 }
 

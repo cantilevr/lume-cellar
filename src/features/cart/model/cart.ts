@@ -29,6 +29,8 @@ type CartLine = {
 type Cart = {
   lines: CartLine[];
   total: { cents: number; currency: string };
+  // The cookie still holds lines no longer offered, until the next change writes it without them.
+  dropped: boolean;
 };
 
 const MAX_QUANTITY = 99;
@@ -62,7 +64,11 @@ function cartOf(lines: Line[], wines: CartWine[]): Cart {
   });
 
   const cents = offered.reduce((sum, { offer, quantity }) => sum + quantity * offer.price.cents, 0);
-  return { lines: offered, total: { cents, currency: "EUR" } };
+  return {
+    lines: offered,
+    total: { cents, currency: "EUR" },
+    dropped: offered.length < lines.length,
+  };
 }
 
 function countOf(cart: Cart) {
