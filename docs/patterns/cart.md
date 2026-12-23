@@ -62,7 +62,10 @@ sequenceDiagram
   offered. A line is a wine in one format, so "20 different wines" in the buyer's words. The total
   quantity has no limit: the message's link grows with the lines and their names, not the quantities.
   A full cart's link stays near 5 KB with long Portuguese names; WhatsApp documents no limit, so the
-  Cart milestone checks a link of about 8 KB on iOS, Android and WhatsApp Web.
+  Cart milestone checks a link of about 8 KB on iOS, Android and WhatsApp Web. On a wine's page, a
+  full cart disables Add on the formats not in it, and says so once, under the formats (`cartFull`);
+  a format in it still adds. Once a line is no longer offered the cart has room again, and Add is
+  enabled.
 - **The header's count is bottles and cases,** the sum of the quantities of the lines still offered:
   6 after adding 6 of a 750 ml. Its badge shows the count, "99+" above 99, and none at 0.
 - **The cart's wines are read afresh** on every page of the seller with something in the cart, in one
@@ -72,9 +75,11 @@ sequenceDiagram
   orders its lines by the cookie's. Prices are today's, and a wine no longer published, or a format no
   longer offered (the wine no longer has that size and units), is left out everywhere: the count, the
   lines, the total and the message.
-- **On the catalogue and a wine's page, that call is for the count alone:** when it fails, whatever
-  the failure, the page shows without a count, and the failure is logged, with the request's id, and
-  sent to Sentry, as a preview's photo that can't be fetched is (`platform/observability/`'s
+- **On the catalogue and a wine's page, that call is for the count, and on a wine's page for a full
+  cart too** (`cart`'s `getFullCart`, the same cached call): when it fails, whatever the failure, the
+  page shows without a count, and a wine's page with Add as for a cart with room, its action reading
+  the API itself. The failure is logged by the layout, once, with the request's id, and sent to
+  Sentry, as a preview's photo that can't be fetched is (`platform/observability/`'s
   `reportFailure`; see `conventions.md`). Only the cart's own page fails, as `rendering.md` says,
   when the API does: it shares the layout's call and throws its failure, so there the layout reports
   nothing, and `onRequestError` reports it once.

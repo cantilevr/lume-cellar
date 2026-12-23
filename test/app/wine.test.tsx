@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
-import type { OfferResponse } from "@cantilevr/lume-api-client";
+import type { OfferResponse, PublicWineResponse } from "@cantilevr/lume-api-client";
 import { breakpoint } from "@cantilevr/lume-tokens";
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answer, api, apiUrl, refuse, useApi } from "../api";
 import { aSeller } from "../builders/seller";
-import { aPublicWine } from "../builders/wine";
+import { aPublicWine, aWinePage } from "../builders/wine";
 import { renderPage, request, requestFor } from "./request";
 import WineNotFound from "@/app/[address]/(shop)/[wineId]/not-found";
 import WineRoute, { generateMetadata } from "@/app/[address]/(shop)/[wineId]/page";
+import { cookieValueOf, type Line } from "@/features/cart/model/cart";
 import type { Language } from "@/platform/i18n/language";
 
 vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
@@ -27,8 +28,8 @@ const wineId = "0190a4c2-0000-7000-8000-000000000001";
 const winePath = `/cellar/sellers/casa-ferreira/wines/${wineId}`;
 const params = (address: string, id = wineId) => Promise.resolve({ address, wineId: id });
 
-async function openWine(address = "casa-ferreira", language: Language = "pt") {
-  requestFor(address, language);
+async function openWine(address = "casa-ferreira", language: Language = "pt", cookie?: string) {
+  requestFor(address, language, `/${address}`, cookie);
   await renderPage(() => WineRoute({ params: params(address), searchParams: Promise.resolve({}) }));
 }
 
@@ -378,6 +379,81 @@ describe("Add", () => {
       );
     });
   }
+});
+
+describe("a full cart", () => {
+  const otherId = (n: number) => `0190a4c2-0000-7000-8000-${String(100 + n).padStart(12, "0")}`;
+  const bottle: OfferResponse = { units: 1, volumeMl: 750, price: { cents: 900, currency: "EUR" } };
+  /** 19 other wines, each a line, and the wine's own 750 ml: 20 lines. */
+  const others = Array.from({ length: 19 }, (_, n) =>
+    aPublicWine({ id: otherId(n), offers: [bottle] }),
+  );
+  const lines: Line[] = [
+    ...others.map(({ id }) => ({ wineId: id, volumeMl: 750, units: 1, quantity: 1 })),
+    { wineId, volumeMl: 750, units: 1, quantity: 2 },
+  ];
+  const cart = `lume_cart=${cookieValueOf(lines)}`;
+
+  /** These wines published, answering `?ids=` as the API does. */
+  function published(wines: PublicWineResponse[]) {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
+      answer(winePath, crasto),
+      http.get(`${apiUrl}/cellar/sellers/casa-ferreira/wines`, ({ request }) => {
+        const ids = new URL(request.url).searchParams
+          .getAll("ids")
+          .flatMap((ids) => ids.split(","));
+        return HttpResponse.json(aWinePage(wines.filter(({ id }) => ids.includes(id))));
+      }),
+    );
+  }
+
+  function addOf(item: HTMLElement, name: string) {
+    return within(item).getByRole<HTMLButtonElement>("button", { name });
+  }
+
+  for (const [language, add, full] of [
+    ["pt", "Adicionar ao carrinho", "O carrinho está cheio: até 20 vinhos diferentes."],
+    ["en", "Add to cart", "Your cart is full: up to 20 different wines."],
+  ] as const) {
+    it(`disables Add on the formats not in the cart, saying "${full}"; one in the cart still adds`, async () => {
+      published([...others, crasto]);
+
+      await openWine("casa-ferreira", language, cart);
+
+      const [inCart, magnum, caseOf6] = formatItems() as HTMLElement[];
+      expect(addOf(inCart, add).disabled).toBe(false);
+      expect(addOf(magnum, add).disabled).toBe(true);
+      expect(addOf(caseOf6, add).disabled).toBe(true);
+      expect(screen.getAllByText(full)).toHaveLength(1);
+    });
+  }
+
+  it("enables Add again once a line in the cart is no longer offered, without the note", async () => {
+    published([...others.slice(1), crasto]);
+
+    await openWine("casa-ferreira", "pt", cart);
+
+    for (const item of formatItems()) {
+      expect(addOf(item, "Adicionar ao carrinho").disabled).toBe(false);
+    }
+    expect(screen.queryByText(/O carrinho está cheio/)).toBeNull();
+  });
+
+  it("leaves Add as usual, without the note, when the cart's wines can't be read", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller()),
+      answer(winePath, crasto),
+      refuse("/cellar/sellers/casa-ferreira/wines", 500, "server.error"),
+    );
+
+    await openWine("casa-ferreira", "pt", cart);
+
+    for (const item of formatItems()) {
+      expect(addOf(item, "Adicionar ao carrinho").disabled).toBe(false);
+    }
+    expect(screen.queryByText(/O carrinho está cheio/)).toBeNull();
+  });
 });
 
 describe("the structured data", () => {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
-import { addToCart } from "@/features/cart";
+import { addToCart, getFullCart } from "@/features/cart";
 import { alternatesOf, getSeller, sellerPath } from "@/features/shop";
 import { askLink, fullNameOf, getWine, previewDescriptionOf, WinePage } from "@/features/wine";
 
@@ -41,6 +41,7 @@ export default async function WineRoute({ params }: PageProps<"/[address]/[wineI
       catalogueHref={sellerPath(seller, language, `/${address}`)}
       askLink={askLink(seller, wine)}
       addToCart={seller.whatsapp ? addToCart.bind(null, address) : undefined}
+      fullCart={seller.whatsapp ? await getFullCart(address, language) : undefined}
     />
   );
 }

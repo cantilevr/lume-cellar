@@ -79,6 +79,11 @@ function countOf(cart: Cart) {
   return cart.lines.reduce((sum, { quantity }) => sum + quantity, 0);
 }
 
+/** 20 lines, the most a cart holds: it takes no new line, only more of one it has. */
+function isFull(lines: unknown[]) {
+  return lines.length >= maxLines;
+}
+
 /** The lines with this one's quantity added to its format's, up to 99. */
 function addedTo(lines: Line[], line: Line) {
   return lines.map((each) =>
@@ -96,7 +101,7 @@ function added(lines: Line[], line: Line): Line[] | "at most" | "full" {
   const same = lines.find((each) => sameFormat(each, line));
   if (same?.quantity === maxQuantity) return "at most";
   if (same) return addedTo(lines, line);
-  if (lines.length >= maxLines) return "full";
+  if (isFull(lines)) return "full";
   return [...lines, line];
 }
 
@@ -180,6 +185,7 @@ export {
   type CartWine,
   cookieValueOf,
   countOf,
+  isFull,
   isOffered,
   type Line,
   linesOf,
