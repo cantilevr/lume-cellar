@@ -124,6 +124,18 @@ describe("a line's quantity", () => {
     expect(field().value).toBe("13");
   });
 
+  for (const typed of ["", "0"]) {
+    it(`steps from the line's own quantity after "${typed}" typed, which isn't one`, async () => {
+      const change = vi.fn((next: number) => next);
+      render(<Line start={6} change={change} />);
+
+      await type(typed);
+      await press("One more");
+
+      expect(change.mock.calls).toEqual([[7]]);
+    });
+  }
+
   it("sends nothing for the line's own quantity typed again", async () => {
     const changeQuantity = vi.fn<ChangeQuantity>(async () => {});
     renderQuantity(6, changeQuantity);

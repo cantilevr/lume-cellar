@@ -9,8 +9,9 @@ const MAX = 99;
 type Props = {
   value: string;
   onChange: (value: string) => void;
-  // Minus and plus, where they do more than a change typed: the cart's send at once. Else onChange.
-  onStep?: (value: string) => void;
+  // Minus and plus, by one less or one more, where they do more than a change typed: the cart's
+  // send at once. Else onChange, with the number stepped.
+  onStep?: (by: -1 | 1) => void;
   labels: { quantity: string; decrease: string; increase: string };
   // The cart's: a line's quantity can't go below 1, so its minus is disabled there.
   minusDisabledAtMin?: boolean;
@@ -24,7 +25,7 @@ function stepped(value: string, by: number) {
 function QuantityStepper({
   value,
   onChange,
-  onStep = onChange,
+  onStep = (by) => onChange(stepped(value, by)),
   labels,
   minusDisabledAtMin = false,
 }: Props) {
@@ -36,7 +37,7 @@ function QuantityStepper({
         size="icon-sm"
         aria-label={labels.decrease}
         disabled={minusDisabledAtMin && Number(value) <= MIN}
-        onClick={() => onStep(stepped(value, -1))}
+        onClick={() => onStep(-1)}
       >
         <Minus />
       </Button>
@@ -59,7 +60,7 @@ function QuantityStepper({
         size="icon-sm"
         aria-label={labels.increase}
         disabled={Number(value) >= MAX}
-        onClick={() => onStep(stepped(value, 1))}
+        onClick={() => onStep(1)}
       >
         <Plus />
       </Button>
@@ -67,4 +68,4 @@ function QuantityStepper({
   );
 }
 
-export { QuantityStepper };
+export { QuantityStepper, stepped };

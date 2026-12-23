@@ -3,7 +3,7 @@
 import { startTransition, useOptimistic, useState } from "react";
 import type { Format } from "@/features/wine";
 import { QuantityForm } from "@/ui/quantity-form";
-import { QuantityStepper } from "@/ui/quantity-stepper";
+import { QuantityStepper, stepped } from "@/ui/quantity-stepper";
 
 const QUANTITY = /^[1-9][0-9]?$/;
 
@@ -64,7 +64,8 @@ function CartQuantity({ format, quantity, changeQuantity, words }: Props) {
         <QuantityStepper
           value={typed ?? String(shown)}
           onChange={setTyped}
-          onStep={send}
+          // From what's typed when it's a quantity, or else from the line's own.
+          onStep={(by) => send(stepped(typed && QUANTITY.test(typed) ? typed : String(shown), by))}
           labels={words}
           minusDisabledAtMin
         />
