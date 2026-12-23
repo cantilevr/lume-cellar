@@ -23,7 +23,6 @@ afterEach(() => {
 });
 
 const words = {
-  moreWines: "More wines",
   loadingMore: "Loading more wines",
   loadMoreFailed: "Couldn't load more wines.",
   tryAgain: "Try again",

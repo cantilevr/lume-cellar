@@ -27,7 +27,6 @@ function WineFilters({ address, seller, language, filters, catalogueHref }: Prop
         { name: "grape", label: t("grape"), values: grapes, value: filters.grape },
       ]}
       all={t("all")}
-      apply={t("apply")}
       clear={hasFilters(filters) ? { href: catalogueHref, label: t("clearFilters") } : undefined}
     />
   );

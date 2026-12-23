@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { currentEntry, keepPlace, type Place, storageKey, takePlace } from "./place";
 import { WineCard } from "./wine-card";
-import { cataloguePath, winePath } from "@/features/catalogue/model/address";
+import { winePath } from "@/features/catalogue/model/address";
 import type { Filters } from "@/features/catalogue/model/filters";
 import type { Wine, WinePage } from "@/features/catalogue/model/wine";
 import type { Language } from "@/platform/i18n/language";
@@ -27,7 +27,7 @@ type Props = {
   lang: string | undefined;
   next: string | null;
   load: LoadWines;
-  words: { moreWines: string; loadingMore: string; loadMoreFailed: string; tryAgain: string };
+  words: { loadingMore: string; loadMoreFailed: string; tryAgain: string };
 };
 
 function MoreWines({ children, address, filters, language, lang, next, load, words }: Props) {
@@ -118,11 +118,7 @@ function MoreWines({ children, address, filters, language, lang, next, load, wor
                 }
               : undefined
           }
-          more={
-            cursor
-              ? { href: cataloguePath(address, filters, lang, cursor), label: words.moreWines }
-              : undefined
-          }
+          next={cursor}
         />
       )}
     </>
