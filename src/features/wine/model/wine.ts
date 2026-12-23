@@ -22,11 +22,14 @@ type Wine = {
   offers: Offer[];
 };
 
-function titleOf(wine: Wine) {
+/** What a wine is called by. */
+type Named = Pick<Wine, "producer" | "name" | "vintage">;
+
+function titleOf(wine: Named) {
   return wine.vintage === null ? wine.name : `${wine.name} ${wine.vintage}`;
 }
 
-function fullNameOf(wine: Wine) {
+function fullNameOf(wine: Named) {
   return `${wine.producer} ${titleOf(wine)}`;
 }
 

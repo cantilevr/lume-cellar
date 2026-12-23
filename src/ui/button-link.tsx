@@ -4,7 +4,7 @@ import { buttonVariants } from "@/ui/button";
 
 type Props = {
   href: string;
-  variant?: "outline" | "ghost";
+  variant?: "default" | "outline" | "ghost";
   children: React.ReactNode;
 };
 

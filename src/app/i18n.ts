@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import type {} from "next-intl";
 import { getRequestConfig } from "next-intl/server";
+import { cartMessages } from "@/features/cart";
 import { catalogueMessages } from "@/features/catalogue";
 import { getSeller, pageLanguageOf, shopMessages } from "@/features/shop";
 import { wineMessages } from "@/features/wine";
@@ -32,6 +33,7 @@ function messagesIn(language: Language) {
     shop: shopMessages[language],
     catalogue: catalogueMessages[language],
     wine: wineMessages[language],
+    cart: cartMessages[language],
   };
 }
 

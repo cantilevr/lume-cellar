@@ -1,0 +1,9 @@
+{
+  "cartTitle": "O seu carrinho",
+  "unitPrice": "{quantity} × {price}",
+  "total": "Total {price}",
+  "totalNote": "IVA incluído. O vendedor confirma os preços e a disponibilidade.",
+  "emptyTitle": "O carrinho está vazio",
+  "emptyBody": "Adicione vinhos do catálogo.",
+  "seeWines": "Ver os vinhos"
+}

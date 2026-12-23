@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { CartPage, getCart } from "@/features/cart";
+import { getSeller, sellerPath } from "@/features/shop";
+import { languageNamed } from "@/platform/i18n/language";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[address]/cart">): Promise<Metadata> {
+  const { address } = await params;
+  const [seller, t] = await Promise.all([getSeller(address), getTranslations("shop")]);
+  if (!seller) return {};
+  return { title: `${t("cart")} · ${seller.name}`, robots: { index: false } };
+}
+
+export default async function CartRoute({ params, searchParams }: PageProps<"/[address]/cart">) {
+  const { address } = await params;
+  const seller = await getSeller(address);
+  if (!seller) notFound();
+  if (!seller.whatsapp) {
+    // No cart: the catalogue, keeping `?lang=`, which the shop's layout has already checked.
+    const { lang } = await searchParams;
+    const language = languageNamed(typeof lang === "string" ? lang : null);
+    redirect(language ? `/${address}?lang=${language}` : `/${address}`);
+  }
+  const language = await getLocale();
+  const cart = await getCart(address, language);
+  if (!cart) notFound();
+  return (
+    <CartPage
+      cart={cart}
+      catalogueHref={sellerPath(seller, language, `/${address}`)}
+      wineHref={(wineId) => sellerPath(seller, language, `/${address}/${wineId}`)}
+    />
+  );
+}

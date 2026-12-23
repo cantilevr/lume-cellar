@@ -4,7 +4,7 @@ import { formatSize } from "@/platform/i18n/format";
 import type { Language } from "@/platform/i18n/language";
 
 function offerSizeOf(
-  offer: Offer,
+  offer: Pick<Offer, "volumeMl" | "units">,
   language: Language,
   t: ReturnType<typeof useTranslations<"wine">>,
 ) {

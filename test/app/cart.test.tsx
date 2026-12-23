@@ -1,0 +1,273 @@
+// @vitest-environment jsdom
+import type { OfferResponse, PublicWineResponse } from "@cantilevr/lume-api-client";
+import { cleanup, screen, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { answer, api, apiUrl, refuse, useApi } from "../api";
+import { aSeller } from "../builders/seller";
+import { aPublicWine, aWinePage } from "../builders/wine";
+import { renderPage, request, requestFor } from "./request";
+import CartRoute, { generateMetadata } from "@/app/[address]/(shop)/cart/page";
+import { cookieValueOf, type Line } from "@/features/cart/model/cart";
+import type { Language } from "@/platform/i18n/language";
+
+vi.mock("next/headers", async () => (await import("./request")).nextHeaders);
+vi.mock("next-intl/server", async () => (await import("./request")).nextIntlServer);
+
+useApi();
+
+beforeEach(() => {
+  request.headers = new Headers();
+});
+
+afterEach(cleanup);
+
+const crastoId = "0190a4c2-0000-7000-8000-000000000001";
+const valladoId = "0190a4c2-0000-7000-8000-000000000002";
+const bottle: OfferResponse = { units: 1, volumeMl: 750, price: { cents: 1850, currency: "EUR" } };
+const magnum: OfferResponse = { units: 1, volumeMl: 1500, price: { cents: 4200, currency: "EUR" } };
+const caseOfSix: OfferResponse = {
+  units: 6,
+  volumeMl: 750,
+  price: { cents: 10500, currency: "EUR" },
+};
+
+const crasto = aPublicWine({
+  id: crastoId,
+  producer: "Quinta do Crasto",
+  name: "Crasto Superior",
+  vintage: 2020,
+  photoUrl: "https://files.lumeserve.com/accounts/1/wines/a/photo.jpg",
+  offers: [bottle, magnum, caseOfSix],
+});
+const vallado = aPublicWine({
+  id: valladoId,
+  producer: "Quinta do Vallado",
+  name: "Tinto",
+  vintage: null,
+  offers: [bottle],
+});
+
+function aLine(line: Partial<Line> = {}): Line {
+  return { wineId: crastoId, volumeMl: 750, units: 1, quantity: 1, ...line };
+}
+
+const params = Promise.resolve({ address: "quinta-x" });
+
+async function openCart(lines: Line[], language: Language = "pt", url = "/quinta-x/cart") {
+  const query = new URL(url, "http://localhost").searchParams;
+  requestFor(
+    "quinta-x",
+    language,
+    url,
+    lines.length > 0 ? `lume_cart=${cookieValueOf(lines)}` : undefined,
+  );
+  await renderPage(() =>
+    CartRoute({ params, searchParams: Promise.resolve(Object.fromEntries(query)) }),
+  );
+}
+
+/** The seller, and these wines published, answering `?ids=` in the list's order, as the API does. */
+function published(wines: PublicWineResponse[], seller = aSeller()) {
+  const asked: { ids: string[]; language: string | null }[] = [];
+  api.use(
+    answer("/cellar/sellers/quinta-x", seller),
+    http.get(`${apiUrl}/cellar/sellers/quinta-x/wines`, ({ request }) => {
+      const ids = new URL(request.url).searchParams.getAll("ids").flatMap((ids) => ids.split(","));
+      asked.push({ ids, language: request.headers.get("Accept-Language") });
+      return HttpResponse.json(aWinePage(wines.filter(({ id }) => ids.includes(id))));
+    }),
+  );
+  return asked;
+}
+
+/** Each line's text, `Intl`'s no-break spaces as spaces. */
+function lines() {
+  return within(screen.getByRole("list"))
+    .getAllByRole("listitem")
+    .map((item) => item.textContent.replaceAll(" ", " "));
+}
+
+function text(name: RegExp) {
+  return screen.getByText(name).textContent.replaceAll(" ", " ");
+}
+
+describe("the cart's lines", () => {
+  it("are in the order added, not the API's, each with its format, quantity, prices and total", async () => {
+    const asked = published([crasto, vallado]);
+
+    await openCart([
+      aLine({ wineId: valladoId, quantity: 2 }),
+      aLine({ quantity: 6 }),
+      aLine({ units: 6, quantity: 1 }),
+    ]);
+
+    expect(screen.getByRole("heading", { level: 1, name: "O seu carrinho" })).toBeDefined();
+    expect(lines()).toEqual([
+      "Quinta do Vallado Tinto750 ml · 2 × 18,50 €37,00 €",
+      "Quinta do Crasto Crasto Superior 2020750 ml · 6 × 18,50 €111,00 €",
+      "Quinta do Crasto Crasto Superior 2020Caixa de 6 x 750 ml · 1 × 105,00 €105,00 €",
+    ]);
+    expect(text(/^Total/)).toBe("Total 253,00 €");
+    expect(
+      screen.getByText("IVA incluído. O vendedor confirma os preços e a disponibilidade."),
+    ).toBeDefined();
+    expect(asked).toEqual([{ ids: [valladoId, crastoId], language: "pt" }]);
+  });
+
+  it("are at today's prices, the format as it is now", async () => {
+    published([
+      aPublicWine({ ...crasto, offers: [{ ...magnum, price: { cents: 4500, currency: "EUR" } }] }),
+    ]);
+
+    await openCart([aLine({ volumeMl: 1500, quantity: 2 })]);
+
+    expect(lines()).toEqual(["Quinta do Crasto Crasto Superior 20201,5 l · 2 × 45,00 €90,00 €"]);
+    expect(text(/^Total/)).toBe("Total 90,00 €");
+  });
+
+  it("leave out a wine no longer published and a format no longer offered", async () => {
+    published([crasto]);
+
+    await openCart([
+      aLine({ wineId: valladoId }),
+      aLine({ volumeMl: 375 }),
+      aLine({ quantity: 3 }),
+    ]);
+
+    expect(lines()).toEqual(["Quinta do Crasto Crasto Superior 2020750 ml · 3 × 18,50 €55,50 €"]);
+    expect(text(/^Total/)).toBe("Total 55,50 €");
+  });
+
+  it("link their photo and name to the wine", async () => {
+    published([crasto]);
+
+    await openCart([aLine()]);
+
+    const [photo, name] = within(screen.getByRole("listitem")).getAllByRole("link", {
+      hidden: true,
+    });
+    expect(photo.getAttribute("href")).toBe(`/quinta-x/${crastoId}`);
+    expect(photo.getAttribute("aria-hidden")).toBe("true");
+    expect(photo.querySelector("img")?.getAttribute("alt")).toBe("");
+    expect(name.getAttribute("href")).toBe(`/quinta-x/${crastoId}`);
+    expect(name.textContent).toBe("Quinta do Crasto Crasto Superior 2020");
+  });
+
+  it("are in English, the links carrying ?lang=en, for an English page", async () => {
+    published([crasto], aSeller({ languages: ["pt", "en"] }));
+
+    await openCart([aLine({ quantity: 6 })], "en", "/quinta-x/cart?lang=en");
+
+    expect(screen.getByRole("heading", { level: 1, name: "Your cart" })).toBeDefined();
+    expect(lines()).toEqual(["Quinta do Crasto Crasto Superior 2020750 ml · 6 × €18.50€111.00"]);
+    expect(text(/^Total/)).toBe("Total €111.00");
+    expect(
+      screen.getByText("VAT included. The seller confirms prices and availability."),
+    ).toBeDefined();
+    expect(screen.getByRole("link", { name: /Crasto Superior/ }).getAttribute("href")).toBe(
+      `/quinta-x/${crastoId}?lang=en`,
+    );
+  });
+
+  it("are in the seller's one language, whatever was asked", async () => {
+    published([crasto]);
+
+    await openCart([aLine()], "en");
+
+    expect(screen.getByRole("heading", { level: 1, name: "O seu carrinho" })).toBeDefined();
+  });
+});
+
+describe("an empty cart", () => {
+  it("says so, with See the wines, no total, and calls nothing but the seller", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller()));
+
+    await openCart([]);
+
+    expect(screen.getByRole("heading", { name: "O carrinho está vazio" })).toBeDefined();
+    expect(screen.getByText("Adicione vinhos do catálogo.")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Ver os vinhos" }).getAttribute("href")).toBe(
+      "/quinta-x",
+    );
+    expect(screen.queryByText(/^Total/)).toBeNull();
+  });
+
+  it("is what a cart shows once every line is gone", async () => {
+    published([]);
+
+    await openCart([aLine(), aLine({ wineId: valladoId })]);
+
+    expect(screen.getByRole("heading", { name: "O carrinho está vazio" })).toBeDefined();
+    expect(screen.queryByRole("listitem")).toBeNull();
+    expect(screen.queryByText(/^Total/)).toBeNull();
+  });
+
+  it("takes See the wines to the catalogue with ?lang=", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"] })));
+
+    await openCart([], "en", "/quinta-x/cart?lang=en");
+
+    expect(screen.getByRole("link", { name: "See the wines" }).getAttribute("href")).toBe(
+      "/quinta-x?lang=en",
+    );
+  });
+});
+
+describe("a seller without WhatsApp", () => {
+  it("has no cart: it redirects, 307, to the catalogue", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller({ whatsapp: null })));
+
+    await expect(openCart([aLine()])).rejects.toMatchObject({
+      digest: "NEXT_REDIRECT;replace;/quinta-x;307;",
+    });
+  });
+
+  it("redirects keeping ?lang=", async () => {
+    api.use(
+      answer("/cellar/sellers/quinta-x", aSeller({ whatsapp: null, languages: ["pt", "en"] })),
+    );
+
+    await expect(openCart([], "en", "/quinta-x/cart?lang=en")).rejects.toMatchObject({
+      digest: "NEXT_REDIRECT;replace;/quinta-x?lang=en;307;",
+    });
+  });
+});
+
+describe("when the API fails", () => {
+  it("the cart's wines failing is the error page", async () => {
+    api.use(
+      answer("/cellar/sellers/quinta-x", aSeller()),
+      refuse("/cellar/sellers/quinta-x/wines", 500, "server.error"),
+    );
+
+    await expect(openCart([aLine()])).rejects.toMatchObject({ status: 500 });
+  });
+
+  it("a seller gone between the calls is the catalogue's not-found", async () => {
+    api.use(
+      answer("/cellar/sellers/quinta-x", aSeller()),
+      refuse("/cellar/sellers/quinta-x/wines", 404, "cellar.seller.not_found"),
+    );
+
+    await expect(openCart([aLine()])).rejects.toMatchObject({
+      digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+    });
+  });
+});
+
+describe("the cart's metadata", () => {
+  for (const [language, title] of [
+    ["pt", "Carrinho · Casa Ferreira"],
+    ["en", "Cart · Casa Ferreira"],
+  ] as const) {
+    it(`is titled "${title}", and noindex`, async () => {
+      api.use(answer("/cellar/sellers/quinta-x", aSeller({ languages: ["pt", "en"] })));
+      requestFor("quinta-x", language);
+
+      const metadata = await generateMetadata({ params, searchParams: Promise.resolve({}) });
+
+      expect(metadata).toEqual({ title, robots: { index: false } });
+    });
+  }
+});

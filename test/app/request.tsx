@@ -11,7 +11,24 @@ import { type Language, languageHeader } from "@/platform/i18n/language";
  */
 const request = { headers: new Headers() };
 
-const nextHeaders = { headers: async () => request.headers };
+/** The request's cookies, from its `Cookie` header, as `next/headers` reads them. */
+function requestCookies() {
+  const pairs = (request.headers.get("cookie") ?? "")
+    .split(";")
+    .map((pair) => pair.trim().split("="))
+    .filter(([name]) => name);
+  return new Map(pairs.map(([name, ...value]) => [name, value.join("=")]));
+}
+
+const nextHeaders = {
+  headers: async () => request.headers,
+  cookies: async () => ({
+    get: (name: string) => {
+      const value = requestCookies().get(name);
+      return value === undefined ? undefined : { name, value };
+    },
+  }),
+};
 
 async function configOfRequest() {
   // Imported when called: i18n.ts imports the mocks this file answers.
@@ -32,11 +49,17 @@ const nextIntlServer = {
   },
 };
 
-function requestFor(address: string, language: Language = "pt", url = `/${address}`) {
+function requestFor(
+  address: string,
+  language: Language = "pt",
+  url = `/${address}`,
+  cookie?: string,
+) {
   request.headers = new Headers({
     [addressHeader]: address,
     [languageHeader]: language,
     [urlHeader]: url,
+    ...(cookie && { cookie }),
   });
 }
 
