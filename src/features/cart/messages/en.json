@@ -1,6 +1,8 @@
 {
   "cartTitle": "Your cart",
   "unitPrice": "{quantity} × {price}",
+  "quantity": "Quantity",
+  "cartFailed": "Couldn't update the cart. Try again.",
   "total": "Total {price}",
   "totalNote": "VAT included. The seller confirms prices and availability.",
   "emptyTitle": "Your cart is empty",

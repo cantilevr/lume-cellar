@@ -1,6 +1,7 @@
 import { ShoppingCart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { CartLine } from "./cart-line";
+import type { ChangeQuantity } from "./cart-quantity";
 import type { Cart } from "@/features/cart/model/cart";
 import { formatMoney } from "@/platform/i18n/format";
 import { ButtonLink } from "@/ui/button-link";
@@ -16,9 +17,10 @@ type Props = {
   catalogueHref: string;
   wineHref: (wineId: string) => string;
   sendLink: string;
+  changeQuantity: ChangeQuantity;
 };
 
-function CartPage({ cart, catalogueHref, wineHref, sendLink }: Props) {
+function CartPage({ cart, catalogueHref, wineHref, sendLink, changeQuantity }: Props) {
   const t = useTranslations("cart");
   const language = useLocale();
 
@@ -45,6 +47,7 @@ function CartPage({ cart, catalogueHref, wineHref, sendLink }: Props) {
                   key={`${line.wine.id}.${line.offer.volumeMl}.${line.offer.units}`}
                   line={line}
                   wineHref={wineHref(line.wine.id)}
+                  changeQuantity={changeQuantity}
                 />
               ))}
             </LineList>

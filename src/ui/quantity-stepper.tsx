@@ -10,6 +10,8 @@ type Props = {
   value: string;
   onChange: (value: string) => void;
   labels: { quantity: string; decrease: string; increase: string };
+  // The cart's: a line's quantity can't go below 1, so its minus is disabled there.
+  minusDisabledAtMin?: boolean;
 };
 
 function stepped(value: string, by: number) {
@@ -17,7 +19,7 @@ function stepped(value: string, by: number) {
   return String(Math.min(MAX, Math.max(MIN, (Number.isNaN(number) ? MIN : number) + by)));
 }
 
-function QuantityStepper({ value, onChange, labels }: Props) {
+function QuantityStepper({ value, onChange, labels, minusDisabledAtMin = false }: Props) {
   return (
     <div className="flex items-center rounded-lg border">
       <Button
@@ -25,6 +27,7 @@ function QuantityStepper({ value, onChange, labels }: Props) {
         variant="ghost"
         size="icon-sm"
         aria-label={labels.decrease}
+        disabled={minusDisabledAtMin && Number(value) <= MIN}
         onClick={() => onChange(stepped(value, -1))}
       >
         <Minus />

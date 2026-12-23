@@ -50,8 +50,12 @@ sequenceDiagram
     a full cart, the formats without a gone one, or the wine's not-found page once it's
     unpublished. Adding a format already in the cart adds to its quantity, up to 99, and the line
     keeps its place; to a line already at 99 it does nothing, without "Added".
-  - `changeQuantity` takes the quantity itself, 1 to 99, not one more or one less. For a line no
-    longer in the cookie, as when another tab removed it, it does nothing: the line isn't added again.
+  - `changeQuantity` takes the quantity itself, 1 to 99, not one more or one less, and sets the
+    line to it; the line keeps its place. For a line no longer in the cookie, as when another tab
+    removed it, it does nothing, calling no wines: the line isn't added again. Whenever it does
+    nothing, it renders the page again with `refresh()`, as `addToCart` does, so the cart shows the
+    cookie as it is now: a line another tab removed leaves the page, and the stepper shows the
+    line's own quantity.
   - `removeLine` of a line no longer in the cookie does nothing.
 - **When an action can't read the API,** whatever the failure, it changes nothing, and the format on
   a wine's page, or the line on the cart, says "Couldn't update the cart. Try again." (`cartFailed`),

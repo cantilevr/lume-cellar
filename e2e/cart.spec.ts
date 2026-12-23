@@ -139,3 +139,45 @@ test("Send on WhatsApp opens the seller's chat with the order, and the cart stay
   await page.reload();
   await expect(page.getByRole("listitem")).toHaveText(/6 × 18,50\s€/);
 });
+
+test("a line's quantity changes on the cart, and its price, the total and the header's count follow", async ({
+  context,
+  page,
+  seller,
+}) => {
+  const wine = await seller.publishWine(
+    await seller.addWine({
+      offers: [{ price: { cents: 1850, currency: "EUR" }, units: 1, volumeMl: 750 }],
+    }),
+  );
+  await page.goto(`/${seller.address}/${wine.id}`);
+  await page.getByRole("spinbutton", { name: "Quantidade" }).fill("2");
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(page.getByRole("status")).toHaveText("Adicionado");
+  await page.goto(`/${seller.address}/cart`);
+  // A reload would lose what's kept on the window.
+  await page.evaluate(() => Object.assign(window, { loaded: true }));
+  const header = page.getByRole("banner");
+  const line = page.getByRole("listitem");
+
+  await line.getByRole("button", { name: "Mais um" }).click();
+  await expect(line).toHaveText(/3 × 18,50\s€55,50\s€/);
+  await expect(page.getByText(/^Total/)).toHaveText(/Total 55,50\s€/);
+  await expect(header.getByRole("link", { name: "Carrinho, 3", exact: true })).toBeVisible();
+  await line.getByRole("spinbutton", { name: "Quantidade" }).fill("12");
+  await expect(header.getByRole("link", { name: "Carrinho, 12", exact: true })).toBeVisible();
+  await line.getByRole("spinbutton", { name: "Quantidade" }).fill("1");
+  await expect(header.getByRole("link", { name: "Carrinho, 1", exact: true })).toBeVisible();
+  await expect(line.getByRole("button", { name: "Menos um" })).toBeDisabled();
+  expect(await page.evaluate(() => "loaded" in window)).toBe(true);
+
+  await page.reload();
+  await expect(line).toHaveText(/1 × 18,50\s€18,50\s€/);
+
+  // As another tab emptying the cart: the change doesn't add the line again.
+  await context.clearCookies({ name: "lume_cart" });
+  await line.getByRole("button", { name: "Mais um" }).click();
+
+  await expect(page.getByRole("heading", { name: "O carrinho está vazio" })).toBeVisible();
+  expect((await context.cookies()).find(({ name }) => name === "lume_cart")).toBeUndefined();
+});
