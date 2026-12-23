@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useOptimistic, useState } from "react";
+import { useCartChanges } from "./cart-changes";
 import type { Format } from "@/features/wine";
 import { QuantityForm } from "@/ui/quantity-form";
 import { QuantityStepper, stepped } from "@/ui/quantity-stepper";
@@ -31,10 +32,12 @@ function CartQuantity({ format, quantity, changeQuantity, words }: Props) {
   const [failed, setFailed] = useState(false);
   // None while a change is sent, so each failure's status is new text, and heard.
   const [failedShown, setFailedShown] = useOptimistic(failed);
+  const { startChange } = useCartChanges();
 
   async function change(next: number) {
     setShown(next);
     setFailedShown(false);
+    startChange();
     try {
       await changeQuantity(format, next);
       setFailed(false);

@@ -136,7 +136,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `CartLayout` | The cart's lines, and their summary under them on phones, beside them from `md`, 20rem wide |
 | `CartSummary` | A bordered box with a total, a line under it, and, under a divider, its action: the cart's "Total 153,00 €", "VAT included. The seller confirms prices and availability." and "Send on WhatsApp" |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
-| `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab: an outline button, full width on phones, for a wine's "Ask on WhatsApp"; `primary`, the default button the box's width, for the cart's "Send on WhatsApp" |
+| `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab: an outline button, full width on phones, for a wine's "Ask on WhatsApp"; `primary`, the default button the box's width, for the cart's "Send on WhatsApp", `disabled` while a line's change is on its way: without its address, `role="link"` and `aria-disabled`, dimmed and taking no taps |
 | `EmptyState` | An icon, a title, and a line and an action where given |
 | `Message` | A message in place of a page's content, its title the page's heading, centred, with an icon, a line and an action where given: a wine's not-found, under the seller's header |
 | `PageMessage` | A page that's only a `Message`, filling the screen: the not-found and error pages with no header |

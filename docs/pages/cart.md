@@ -21,7 +21,8 @@ cart", and `SiteFooter`.
 - **The total** is the lines' sum, "Total 153,00 €", with "VAT included. The seller confirms prices
   and availability."
 - **"Send on WhatsApp"** opens the message (see `patterns/cart.md`). A line whose wine or format is
-  gone is left out, so the message names only what's offered.
+  gone is left out, so the message names only what's offered. It's disabled while a line's change
+  is on its way to the server, until the page renders again with it (see `patterns/cart.md`).
 - **The stepper and Remove** are the cart's Server Actions. The stepper is a number, 1 to 99, which
   minus and plus change, the minus disabled at 1. Minus and plus send the line's new quantity at
   once, one less or one more than the number typed when it's a quantity, or else the line's own; a number typed is sent on Enter or on leaving the field, not as it's typed, when it's a

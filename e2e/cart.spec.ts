@@ -185,3 +185,40 @@ test("a line's quantity changes on the cart, and its price, the total and the he
   await expect(page.getByRole("heading", { name: "O carrinho está vazio" })).toBeVisible();
   expect((await context.cookies()).find(({ name }) => name === "lume_cart")).toBeUndefined();
 });
+
+test("Send right after typing a quantity opens nothing, then the order with it", async ({
+  context,
+  page,
+  seller,
+}) => {
+  const wine = await seller.publishWine(
+    await seller.addWine({
+      producer: "Quinta do Crasto",
+      name: { pt: "Crasto Superior" },
+      vintage: 2020,
+      offers: [{ price: { cents: 1850, currency: "EUR" }, units: 1, volumeMl: 750 }],
+    }),
+  );
+  await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  await page.goto(`/${seller.address}/${wine.id}`);
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(page.getByRole("status")).toHaveText("Adicionado");
+  await page.goto(`/${seller.address}/cart`);
+  const opened: string[] = [];
+  context.on("page", (whatsApp) => opened.push(whatsApp.url()));
+  const send = page.getByRole("link", { name: "Enviar por WhatsApp" });
+
+  // Leaving the field sends 12, and Send is disabled until the page renders again with it.
+  await page.getByRole("spinbutton", { name: "Quantidade" }).fill("12");
+  await send.click();
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Carrinho, 12", exact: true }),
+  ).toBeVisible();
+  expect(opened).toEqual([]);
+
+  const [whatsApp] = await Promise.all([context.waitForEvent("page"), send.click()]);
+
+  expect(new URL(whatsApp.url()).searchParams.get("text")).toBe(
+    `Olá ${seller.name}, gostaria de encomendar:\n- 12 x Quinta do Crasto Crasto Superior 2020, 750 ml`,
+  );
+});
