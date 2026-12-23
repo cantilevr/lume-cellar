@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { Button } from "@/ui/button";
-import { ButtonLink } from "@/ui/button-link";
 import { Spinner } from "@/ui/spinner";
 
 // About a screen ahead.
@@ -12,19 +11,19 @@ type Props = {
   onNearChange: (near: boolean) => void;
   loading: string | undefined;
   failure: { message: string; retry: string; onRetry: () => void } | undefined;
-  // None once the list is whole: the end stays, so focus on it isn't lost, and watches nothing.
-  more: { href: string; label: string } | undefined;
+  // The cursor to the rest; null once the list is whole: the end stays, so focus on it isn't lost,
+  // and watches nothing.
+  next: string | null;
 };
 
-function LoadMore({ onNearChange, loading, failure, more }: Props) {
+function LoadMore({ onNearChange, loading, failure, next }: Props) {
   const place = useRef<HTMLDivElement>(null);
-  const rest = more?.href;
 
-  // Watched afresh for each rest: once more is in, the new observer's first report says where the
+  // Watched afresh for each cursor: once more is in, the new observer's first report says where the
   // end is now, so each approach loads once.
   useEffect(() => {
     const target = place.current;
-    if (!target || !rest) return;
+    if (!target || !next) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry) onNearChange(entry.isIntersecting);
@@ -33,7 +32,7 @@ function LoadMore({ onNearChange, loading, failure, more }: Props) {
     );
     observer.observe(target);
     return () => observer.disconnect();
-  }, [onNearChange, rest]);
+  }, [onNearChange, next]);
 
   return (
     <div
@@ -66,11 +65,6 @@ function LoadMore({ onNearChange, loading, failure, more }: Props) {
             {failure.retry}
           </Button>
         </>
-      )}
-      {more && (
-        <noscript>
-          <ButtonLink href={more.href}>{more.label}</ButtonLink>
-        </noscript>
       )}
     </div>
   );

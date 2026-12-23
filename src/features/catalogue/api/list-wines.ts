@@ -6,6 +6,18 @@ import type { Language } from "@/platform/i18n/language";
 
 const PAGE_SIZE = 24;
 
+// Without a cursor, none is refused: the first page.
+function listWines(
+  address: string,
+  language: Language,
+  filters: Filters,
+): Promise<WinePage | undefined>;
+function listWines(
+  address: string,
+  language: Language,
+  filters: Filters,
+  after: string,
+): Promise<WinePage | "cursor refused" | undefined>;
 async function listWines(
   address: string,
   language: Language,

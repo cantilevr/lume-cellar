@@ -68,7 +68,6 @@ function Catalogue({ address, seller, contactLink, filters, page, moreWines }: P
           next={page.next}
           load={moreWines}
           words={{
-            moreWines: t("moreWines"),
             loadingMore: t("loadingMore"),
             loadMoreFailed: t("loadMoreFailed"),
             tryAgain: t("tryAgain"),

@@ -2,7 +2,6 @@
 
 import Form from "next/form";
 import { useState } from "react";
-import { Button } from "@/ui/button";
 import { ButtonLink } from "@/ui/button-link";
 import { NativeSelect, NativeSelectOption } from "@/ui/native-select";
 
@@ -18,11 +17,10 @@ type Props = {
   hidden: Record<string, string>;
   filters: Filter[];
   all: string;
-  apply: string;
   clear: { href: string; label: string } | undefined;
 };
 
-function FilterBar({ action, hidden, filters, all, apply, clear }: Props) {
+function FilterBar({ action, hidden, filters, all, clear }: Props) {
   return (
     <Form
       action={action}
@@ -41,16 +39,13 @@ function FilterBar({ action, hidden, filters, all, apply, clear }: Props) {
           <FilterSelect filter={filter} all={all} />
         </label>
       ))}
-      <div className="col-span-2 flex gap-2 md:col-span-1">
-        <noscript>
-          <Button type="submit">{apply}</Button>
-        </noscript>
-        {clear && (
+      {clear && (
+        <div className="col-span-2 flex md:col-span-1">
           <ButtonLink href={clear.href} variant="ghost">
             {clear.label}
           </ButtonLink>
-        )}
-      </div>
+        </div>
+      )}
     </Form>
   );
 }

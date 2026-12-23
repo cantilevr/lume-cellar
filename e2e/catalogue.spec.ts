@@ -55,7 +55,6 @@ test("a filter applies as soon as it changes, and Clear filters takes it off", a
   await page.goto(`/${seller.address}`);
   const wines = page.getByRole("main").getByRole("listitem");
   await expect(wines).toHaveCount(2);
-  await expect(page.getByRole("button", { name: "Aplicar" })).toHaveCount(0);
 
   const producer = page.getByRole("combobox", { name: "Produtor" });
   await producer.focus();
@@ -90,7 +89,6 @@ test("more wines load as the buyer scrolls to the grid's end", async ({ page, se
   await page.goto(`/${seller.address}`);
   const wines = page.getByRole("main").getByRole("listitem");
   await expect(wines).toHaveCount(24);
-  await expect(page.getByRole("link", { name: "Mais vinhos" })).toHaveCount(0);
 
   await wines.last().scrollIntoViewIfNeeded();
 
@@ -126,52 +124,12 @@ test("back from a wine shows the wines loaded before, where the buyer was; any o
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test("a cursor the API refuses redirects to the first page, keeping the filters", async ({
-  page,
-  seller,
-}) => {
-  await seller.publishWine(await seller.addWine({ producer: "Niepoort" }));
+test("?after= is ignored, showing the first 24", async ({ page, seller }) => {
+  await publishAPageAndOne(seller);
 
-  await page.goto(`/${seller.address}?producer=Niepoort&after=damaged`);
+  await page.goto(`/${seller.address}?after=damaged`);
 
-  await expect(page).toHaveURL(`/${seller.address}?producer=Niepoort`);
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
-});
-
-test.describe("without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
-
-  test("a filter applies with Apply", async ({ page, seller }) => {
-    await seller.publishWine(await seller.addWine({ producer: "Niepoort", region: "Douro" }));
-    await seller.publishWine(await seller.addWine({ producer: "Quinta do Crasto", region: "Dão" }));
-    await page.goto(`/${seller.address}`);
-
-    await page.getByRole("combobox", { name: "Região" }).selectOption("Dão");
-    await page.getByRole("button", { name: "Aplicar" }).click();
-
-    await expect(page).toHaveURL(/[?&]region=D%C3%A3o(&|$)/);
-    const wines = page.getByRole("main").getByRole("listitem");
-    await expect(wines).toHaveCount(1);
-    await expect(wines).toContainText("Quinta do Crasto");
-    await expect(page.getByRole("combobox", { name: "Região" })).toHaveValue("Dão");
-  });
-
-  test("More wines opens the next 24 on a page of their own, noindex, follow", async ({
-    page,
-    seller,
-  }) => {
-    await publishAPageAndOne(seller);
-    await page.goto(`/${seller.address}`);
-    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(24);
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
-
-    await page.getByRole("link", { name: "Mais vinhos" }).click();
-
-    await expect(page).toHaveURL(/[?&]after=/);
-    const wines = page.getByRole("main").getByRole("listitem");
-    await expect(wines).toHaveCount(1);
-    await expect(wines).toContainText("Produtor 25");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
-    await expect(page.getByRole("link", { name: "Mais vinhos" })).toHaveCount(0);
-  });
+  await expect(page).toHaveURL(`/${seller.address}?after=damaged`);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(24);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
