@@ -9,13 +9,14 @@ export default async function ShopLayout({ params, children }: LayoutProps<"/[ad
   const { address } = await params;
   const seller = await getSeller(address);
   if (!seller) notFound();
-  const { language: asked, without } = languageInUrl((await headers()).get(urlHeader) ?? "");
+  const url = (await headers()).get(urlHeader) ?? "";
+  const { language: asked, without } = languageInUrl(url);
   if (asked && !seller.languages.includes(asked)) redirect(without);
   const language = await getLocale();
   const cart = seller.whatsapp
     ? {
         href: sellerPath(seller, language, `/${address}/cart`),
-        count: await getCartCount(address, language),
+        count: await getCartCount(address, language, url.split("?")[0] === `/${address}/cart`),
       }
     : undefined;
   return (

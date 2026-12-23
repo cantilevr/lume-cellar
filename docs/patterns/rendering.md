@@ -51,15 +51,15 @@ sequenceDiagram
   | 404 `cellar.wine.not_found`, on a wine | 404, "This wine is no longer in the catalogue", with a link to the catalogue, which the browser draws (see `pages/not-found.md`) |
   | No answer, a 5xx, a 429 | 500, the error page, with "Try again", and the error in Sentry |
 
-  A filter's value the seller's wines don't have isn't refused: it matches nothing, and the page shows
-  "No wines match these filters." The cart's wines, read on the catalogue and a wine's page for the
-  header's count alone, are the exception: any failure there, a refusal, a 5xx, a 429 or no answer,
-  shows the page without a count, logged and in Sentry (see `cart.md`). The error page is `error.tsx`, a Client Component, which can't set
-  its status: Next.js answers 500. Its words come with it, through
-  `NextIntlClientProvider`, in the root layout. When the root layout itself fails, `global-error.tsx`
-  shows the same. Next.js answers a failure with a bare 500 document, and the browser draws the
-  error page, so it needs JavaScript; so do the catalogue's and the wine's not-found pages (see
-  `pages/not-found.md`).
+  A filter's value the seller's wines don't have isn't refused: it matches nothing, and the page
+  shows "No wines match these filters." The cart's wines, read on the catalogue and a wine's page
+  for the header's count alone, are the exception: any failure there, a refusal, a 5xx, a 429 or no
+  answer, shows the page without a count, logged and in Sentry (see `cart.md`). The error page is
+  `error.tsx`, a Client Component, which can't set its status: Next.js answers 500. Its words come
+  with it, through `NextIntlClientProvider`, in the root layout. When the root layout itself fails,
+  `global-error.tsx` shows the same. Next.js answers a failure with a bare 500 document, and the
+  browser draws the error page, so it needs JavaScript; so do the catalogue's and the wine's
+  not-found pages (see `pages/not-found.md`).
 
 - **The API's timeout,** for the server's calls, is 10 seconds: a buyer waiting longer has gone.
 - **Photos** go through Next.js's image optimiser, `next/image`, since a seller's photo can be 5 MB

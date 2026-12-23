@@ -43,15 +43,18 @@ function CartLink({ href, label, name, count }: Cart) {
       aria-label={name}
       className={cn(buttonVariants({ variant: "outline" }), "relative min-w-(--control-height)")}
     >
-      <ShoppingCart aria-hidden />
+      <ShoppingCart aria-hidden data-icon="inline-start" />
       <span className="hidden md:inline">{label}</span>
       {count !== undefined && count > 0 && (
-        <span
-          aria-hidden
-          className="absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground tabular-nums"
-        >
-          {count > 99 ? "99+" : count}
-        </span>
+        <>
+          {/* A word of its own, not "Cart6", so the visible text is in the name: "Cart, 6". */}{" "}
+          <span
+            aria-hidden
+            className="absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground tabular-nums"
+          >
+            {count > 99 ? "99+" : count}
+          </span>
+        </>
       )}
     </Link>
   );

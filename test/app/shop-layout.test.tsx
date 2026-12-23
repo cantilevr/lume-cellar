@@ -172,7 +172,7 @@ function cartLink(name: string | RegExp) {
 
 /** What the badge shows, the link's text after "Carrinho" or "Cart", which only `md` shows. */
 function badgeOf(link: HTMLElement) {
-  return link.textContent.replace(/^(Carrinho|Cart)/, "");
+  return link.textContent.replace(/^(Carrinho|Cart)/, "").trim();
 }
 
 describe("the header's cart", () => {
@@ -242,7 +242,7 @@ describe("the header's cart", () => {
 
     const link = cartLink("Cart, 6");
     expect(link.getAttribute("href")).toBe("/quinta-x/cart?lang=en");
-    expect(link.textContent).toBe("Cart6");
+    expect(link.textContent).toBe("Cart 6");
     expect(asked).toEqual([{ ids: [crastoId], language: "en" }]);
   });
 
@@ -273,6 +273,24 @@ describe("the header's cart", () => {
       expect(line).toMatchObject({ level: "error", address: "quinta-x" });
     });
   }
+
+  it("leaves the failure to the cart's own page, which throws it, so it's reported once", async () => {
+    api.use(
+      answer("/cellar/sellers/quinta-x", aSeller()),
+      refuse("/cellar/sellers/quinta-x/wines", 500, "server.error"),
+    );
+
+    await openSellerPage(
+      "quinta-x",
+      "pt",
+      "/quinta-x/cart?lang=pt",
+      cartCookie([aLine({ quantity: 6 })]),
+    );
+
+    expect(badgeOf(cartLink("Carrinho"))).toBe("");
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+    expect(stdout).not.toHaveBeenCalled();
+  });
 
   it("logs the failure with the request's id, its event tagged with it", async () => {
     const setTag = vi.spyOn(Sentry.Scope.prototype, "setTag");

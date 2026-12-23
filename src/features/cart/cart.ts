@@ -26,15 +26,20 @@ async function getCart(address: string, language: Language): Promise<Cart | unde
 }
 
 /**
- * The header's count, for the catalogue and a wine's page: undefined when the cart's wines can't be
- * read, whatever the failure, which is logged and sent to Sentry, so the page shows without it.
+ * The header's count: undefined when the cart's wines can't be read, whatever the failure, so the
+ * page shows without it. The failure is logged and sent to Sentry, but on the cart's own page, which
+ * shares the call and throws it, so `onRequestError` reports it, once.
  */
-async function getCartCount(address: string, language: Language): Promise<number | undefined> {
+async function getCartCount(
+  address: string,
+  language: Language,
+  onCartPage: boolean,
+): Promise<number | undefined> {
   try {
     const cart = await getCart(address, language);
     return cart && countOf(cart);
   } catch (error) {
-    await reportFailure(error, "cart", { address });
+    if (!onCartPage) await reportFailure(error, "cart", { address });
     return undefined;
   }
 }

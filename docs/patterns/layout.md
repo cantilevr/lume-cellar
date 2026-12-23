@@ -79,9 +79,10 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   `useSearchParams`, which the server renders too, so it works without JavaScript.
 - **The header's count** is read by the shop's layout, through `cart`'s `index.ts` (`getCartCount`,
   none when the cart's wines can't be read), and passed to `shop`'s `SellerFrame` and `SellerHeader`
-  as a prop, `cart`, its address and `count`, so `shop` never imports `cart`, which imports `shop`. The cart's lines are read through React's `cache`, keyed by the address, the wine
-  ids and the language, so the cart's page shares the layout's call. For a seller without WhatsApp
-  the layout reads nothing, and the header has no cart.
+  as a prop, `cart`, its address and `count`, so `shop` never imports `cart`, which imports `shop`.
+  The cart's lines are read through React's `cache`, keyed by the address, the wine ids and the
+  language, so the cart's page shares the layout's call. For a seller without WhatsApp the layout
+  reads nothing, and the header has no cart.
 - A page, and a feature's component, are made of components, `ui/`'s, their feature's own and other
   features' exported ones, with no HTML elements and no `className` or `style`, as in Console (see
   `conventions.md`, Rules lint enforces). `ui/` takes every value from `lume-tokens`: its variables,

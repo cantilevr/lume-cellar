@@ -181,7 +181,10 @@ environment is read on the server when it starts, never built in.
   to infer the IP. The project keeps no IP address either (`lume-infra`).
 - **Who sends a failure:** a failure on the server is sent by `instrumentation.ts`'s `onRequestError`,
   with `captureException` and the tag `request_id`, not `@sentry/nextjs`'s `captureRequestError`,
-  which sends every header of the request. The error page sends only an error thrown in the
+  which sends every header of the request. A failure a page shows without, rather than failing, is
+  sent by `platform/observability/`'s `reportFailure`, the same way, with what it was doing as its
+  context: a link preview's image that can't be read, and the header's count on the catalogue and a
+  wine's page (see `patterns/cart.md`). The error page sends only an error thrown in the
   browser, one without a `digest`, so each failure is sent once. A Client Component that fails both
   while rendered on the server and again in the browser is two failures, and sends two events.
 - **The health path,** `/_health` (the folder `src/app/%5Fhealth/`, as Next.js writes a leading
@@ -194,7 +197,8 @@ environment is read on the server when it starts, never built in.
   failure adds a line, `{ time, level: "error", id, method, path, error }`, with the same id and the
   error's message, from `instrumentation.ts`'s `onRequestError`; Next.js also writes its own, not
   JSON, on standard error. A link preview's image that can't be read adds its own error line (see
-  `patterns/search.md`). The health path and Next.js's own files
+  `patterns/search.md`), and so does the header's count when the cart's wines can't be read,
+  `{ time, level: "error", id, error, address }`, from `reportFailure`. The health path and Next.js's own files
   (`/_next/static`, `/_next/image`) log nothing. The status isn't logged: Next.js's proxy runs before
   the page, and a failure has its own line.
 - **No metrics:** the API's metrics already show each call lume-cellar makes.
