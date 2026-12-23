@@ -9,7 +9,14 @@ const MAX = 99;
 type Props = {
   value: string;
   onChange: (value: string) => void;
+  // Minus and plus, where they do more than a change typed: the cart's send at once. Else onChange.
+  onStep?: (value: string) => void;
+  // What minus and plus step from, and are disabled by: the cart's, its line's own quantity when
+  // what's typed isn't one. Else the value.
+  stepFrom?: string;
   labels: { quantity: string; decrease: string; increase: string };
+  // The cart's: a line's quantity can't go below 1, so its minus is disabled there.
+  minusDisabledAtMin?: boolean;
 };
 
 function stepped(value: string, by: number) {
@@ -17,7 +24,14 @@ function stepped(value: string, by: number) {
   return String(Math.min(MAX, Math.max(MIN, (Number.isNaN(number) ? MIN : number) + by)));
 }
 
-function QuantityStepper({ value, onChange, labels }: Props) {
+function QuantityStepper({
+  value,
+  onChange,
+  onStep = onChange,
+  stepFrom = value,
+  labels,
+  minusDisabledAtMin = false,
+}: Props) {
   return (
     <div className="flex items-center rounded-lg border">
       <Button
@@ -25,7 +39,8 @@ function QuantityStepper({ value, onChange, labels }: Props) {
         variant="ghost"
         size="icon-sm"
         aria-label={labels.decrease}
-        onClick={() => onChange(stepped(value, -1))}
+        disabled={minusDisabledAtMin && Number(stepFrom) <= MIN}
+        onClick={() => onStep(stepped(stepFrom, -1))}
       >
         <Minus />
       </Button>
@@ -47,8 +62,8 @@ function QuantityStepper({ value, onChange, labels }: Props) {
         variant="ghost"
         size="icon-sm"
         aria-label={labels.increase}
-        disabled={Number(value) >= MAX}
-        onClick={() => onChange(stepped(value, 1))}
+        disabled={Number(stepFrom) >= MAX}
+        onClick={() => onStep(stepped(stepFrom, 1))}
       >
         <Plus />
       </Button>

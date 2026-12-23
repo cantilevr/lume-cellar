@@ -1,6 +1,8 @@
 {
   "cartTitle": "O seu carrinho",
   "unitPrice": "{quantity} × {price}",
+  "quantity": "Quantidade",
+  "cartFailed": "Não foi possível atualizar o carrinho. Tente novamente.",
   "total": "Total {price}",
   "totalNote": "IVA incluído. O vendedor confirma os preços e a disponibilidade.",
   "emptyTitle": "O carrinho está vazio",

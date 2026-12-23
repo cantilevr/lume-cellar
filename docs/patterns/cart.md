@@ -50,8 +50,12 @@ sequenceDiagram
     a full cart, the formats without a gone one, or the wine's not-found page once it's
     unpublished. Adding a format already in the cart adds to its quantity, up to 99, and the line
     keeps its place; to a line already at 99 it does nothing, without "Added".
-  - `changeQuantity` takes the quantity itself, 1 to 99, not one more or one less. For a line no
-    longer in the cookie, as when another tab removed it, it does nothing: the line isn't added again.
+  - `changeQuantity` takes the quantity itself, 1 to 99, not one more or one less, and sets the
+    line to it; the line keeps its place. For a line no longer in the cookie, as when another tab
+    removed it, it does nothing, calling no wines: the line isn't added again. Whenever it does
+    nothing, it renders the page again with `refresh()`, as `addToCart` does, so the cart shows the
+    cookie as it is now: a line another tab removed leaves the page, and the stepper shows the
+    line's own quantity.
   - `removeLine` of a line no longer in the cookie does nothing.
 - **When an action can't read the API,** whatever the failure, it changes nothing, and the format on
   a wine's page, or the line on the cart, says "Couldn't update the cart. Try again." (`cartFailed`),
@@ -108,6 +112,12 @@ sequenceDiagram
   the seller's language. It's sent as
   `https://wa.me/{the seller's number, digits only}?text={the message, URL-encoded}`, opened in a new
   tab, or WhatsApp's app on a phone.
+- **Send waits for a change to the cart:** its link is the message for the cart as last rendered,
+  so from when a line's change starts, its `changeQuantity` called on lume-cellar's server, until
+  the page renders again with the cart it leaves, Send is disabled (`cart`'s `CartChanges`, an
+  optimistic state every change holds). A tap on Send right after typing a quantity leaves the
+  field, which sends the change, so it opens nothing; once the page renders again, Send opens the
+  message with the new quantity.
 - **After sending,** the cart stays, since lume can't know the message was sent; "Empty the cart"
   clears it.
 - **A seller with no WhatsApp contact** has no cart and no contact buttons: their catalogue is for

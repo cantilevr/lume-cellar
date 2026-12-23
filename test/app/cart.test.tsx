@@ -140,6 +140,26 @@ describe("the cart's lines", () => {
     expect(text(/^Total/)).toBe("Total 55,50 €");
   });
 
+  for (const [language, quantity, decrease, increase] of [
+    ["pt", "Quantidade", "Menos um", "Mais um"],
+    ["en", "Quantity", "One less", "One more"],
+  ] as const) {
+    it(`each have a stepper of its quantity, its minus disabled at 1, in ${language}`, async () => {
+      published([crasto, vallado], aSeller({ languages: ["pt", "en"] }));
+
+      await openCart([aLine({ quantity: 6 }), aLine({ wineId: VALLADO_ID })], language);
+
+      const [crastoLine, valladoLine] = within(screen.getByRole("list")).getAllByRole("listitem");
+      const stepper = (line: HTMLElement) => ({
+        quantity: within(line).getByRole<HTMLInputElement>("spinbutton", { name: quantity }).value,
+        minus: within(line).getByRole<HTMLButtonElement>("button", { name: decrease }).disabled,
+        plus: within(line).getByRole<HTMLButtonElement>("button", { name: increase }).disabled,
+      });
+      expect(stepper(crastoLine)).toEqual({ quantity: "6", minus: false, plus: false });
+      expect(stepper(valladoLine)).toEqual({ quantity: "1", minus: true, plus: false });
+    });
+  }
+
   it("link their photo and name to the wine", async () => {
     published([crasto]);
 

@@ -89,6 +89,12 @@ function added(lines: Line[], line: Line): Line[] | "at most" | "full" {
   return [...lines, line];
 }
 
+// A line no longer in the cart isn't added again.
+function changed(lines: Line[], line: Line): Line[] | undefined {
+  if (!lines.some((each) => sameFormat(each, line))) return undefined;
+  return lines.map((each) => (sameFormat(each, line) ? line : each));
+}
+
 function compactId(id: string) {
   return Buffer.from(id.replaceAll("-", ""), "hex").toString("base64url");
 }
@@ -160,6 +166,7 @@ export {
   type CartLine,
   cartOf,
   type CartWine,
+  changed,
   cookieValueOf,
   countOf,
   isFull,

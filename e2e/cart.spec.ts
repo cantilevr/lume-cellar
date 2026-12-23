@@ -139,3 +139,86 @@ test("Send on WhatsApp opens the seller's chat with the order, and the cart stay
   await page.reload();
   await expect(page.getByRole("listitem")).toHaveText(/6 × 18,50\s€/);
 });
+
+test("a line's quantity changes on the cart, and its price, the total and the header's count follow", async ({
+  context,
+  page,
+  seller,
+}) => {
+  const wine = await seller.publishWine(
+    await seller.addWine({
+      offers: [{ price: { cents: 1850, currency: "EUR" }, units: 1, volumeMl: 750 }],
+    }),
+  );
+  await page.goto(`/${seller.address}/${wine.id}`);
+  await page.getByRole("spinbutton", { name: "Quantidade" }).fill("2");
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(page.getByRole("status")).toHaveText("Adicionado");
+  await page.goto(`/${seller.address}/cart`);
+  // A reload would lose what's kept on the window.
+  await page.evaluate(() => Object.assign(window, { loaded: true }));
+  const header = page.getByRole("banner");
+  const line = page.getByRole("listitem");
+
+  await line.getByRole("button", { name: "Mais um" }).click();
+  await expect(line).toHaveText(/3 × 18,50\s€55,50\s€/);
+  await expect(page.getByText(/^Total/)).toHaveText(/Total 55,50\s€/);
+  await expect(header.getByRole("link", { name: "Carrinho, 3", exact: true })).toBeVisible();
+  const quantity = line.getByRole("spinbutton", { name: "Quantidade" });
+  // Typed, it's sent on Enter or on leaving the field, not as it's typed.
+  await quantity.fill("12");
+  await quantity.press("Enter");
+  await expect(header.getByRole("link", { name: "Carrinho, 12", exact: true })).toBeVisible();
+  await quantity.fill("1");
+  await quantity.blur();
+  await expect(header.getByRole("link", { name: "Carrinho, 1", exact: true })).toBeVisible();
+  await expect(line.getByRole("button", { name: "Menos um" })).toBeDisabled();
+  expect(await page.evaluate(() => "loaded" in window)).toBe(true);
+
+  await page.reload();
+  await expect(line).toHaveText(/1 × 18,50\s€18,50\s€/);
+
+  // As another tab emptying the cart: the change doesn't add the line again.
+  await context.clearCookies({ name: "lume_cart" });
+  await line.getByRole("button", { name: "Mais um" }).click();
+
+  await expect(page.getByRole("heading", { name: "O carrinho está vazio" })).toBeVisible();
+  expect((await context.cookies()).find(({ name }) => name === "lume_cart")).toBeUndefined();
+});
+
+test("Send right after typing a quantity opens nothing, then the order with it", async ({
+  context,
+  page,
+  seller,
+}) => {
+  const wine = await seller.publishWine(
+    await seller.addWine({
+      producer: "Quinta do Crasto",
+      name: { pt: "Crasto Superior" },
+      vintage: 2020,
+      offers: [{ price: { cents: 1850, currency: "EUR" }, units: 1, volumeMl: 750 }],
+    }),
+  );
+  await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  await page.goto(`/${seller.address}/${wine.id}`);
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(page.getByRole("status")).toHaveText("Adicionado");
+  await page.goto(`/${seller.address}/cart`);
+  const opened: string[] = [];
+  context.on("page", (whatsApp) => opened.push(whatsApp.url()));
+  const send = page.getByRole("link", { name: "Enviar por WhatsApp" });
+
+  // Leaving the field sends 12, and Send is disabled until the page renders again with it.
+  await page.getByRole("spinbutton", { name: "Quantidade" }).fill("12");
+  await send.click();
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Carrinho, 12", exact: true }),
+  ).toBeVisible();
+  expect(opened).toEqual([]);
+
+  const [whatsApp] = await Promise.all([context.waitForEvent("page"), send.click()]);
+
+  expect(new URL(whatsApp.url()).searchParams.get("text")).toBe(
+    `Olá ${seller.name}, gostaria de encomendar:\n- 12 x Quinta do Crasto Crasto Superior 2020, 750 ml`,
+  );
+});
