@@ -164,9 +164,13 @@ test("a line's quantity changes on the cart, and its price, the total and the he
   await expect(line).toHaveText(/3 × 18,50\s€55,50\s€/);
   await expect(page.getByText(/^Total/)).toHaveText(/Total 55,50\s€/);
   await expect(header.getByRole("link", { name: "Carrinho, 3", exact: true })).toBeVisible();
-  await line.getByRole("spinbutton", { name: "Quantidade" }).fill("12");
+  const quantity = line.getByRole("spinbutton", { name: "Quantidade" });
+  // Typed, it's sent on Enter or on leaving the field, not as it's typed.
+  await quantity.fill("12");
+  await quantity.press("Enter");
   await expect(header.getByRole("link", { name: "Carrinho, 12", exact: true })).toBeVisible();
-  await line.getByRole("spinbutton", { name: "Quantidade" }).fill("1");
+  await quantity.fill("1");
+  await quantity.blur();
   await expect(header.getByRole("link", { name: "Carrinho, 1", exact: true })).toBeVisible();
   await expect(line.getByRole("button", { name: "Menos um" })).toBeDisabled();
   expect(await page.evaluate(() => "loaded" in window)).toBe(true);

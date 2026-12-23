@@ -64,6 +64,18 @@ async function type(value: string) {
   });
 }
 
+async function leave() {
+  await act(async () => {
+    fireEvent.blur(field());
+  });
+}
+
+async function enter() {
+  await act(async () => {
+    fireEvent.submit(field().form as HTMLFormElement);
+  });
+}
+
 describe("a line's quantity", () => {
   it("is the line's, a number from 1 to 99 named quantity", () => {
     renderQuantity(6, async () => {});
@@ -84,13 +96,42 @@ describe("a line's quantity", () => {
     ]);
   });
 
-  it("sends a quantity typed", async () => {
+  for (const [how, send] of [
+    ["leaving the field", leave],
+    ["Enter", enter],
+  ] as const) {
+    it(`sends a quantity typed on ${how}, not as it's typed`, async () => {
+      const changeQuantity = vi.fn<ChangeQuantity>(async () => {});
+      renderQuantity(6, changeQuantity);
+
+      await type("1");
+      await type("12");
+      expect(changeQuantity).not.toHaveBeenCalled();
+      await send();
+
+      expect(changeQuantity.mock.calls).toEqual([[format, 12]]);
+    });
+  }
+
+  it("sends a quantity typed before a plus, then the plus from it", async () => {
+    const change = vi.fn((next: number) => next);
+    render(<Line start={6} change={change} />);
+
+    await type("12");
+    await press("One more");
+
+    expect(change.mock.calls).toEqual([[13]]);
+    expect(field().value).toBe("13");
+  });
+
+  it("sends nothing for the line's own quantity typed again", async () => {
     const changeQuantity = vi.fn<ChangeQuantity>(async () => {});
     renderQuantity(6, changeQuantity);
 
-    await type("12");
+    await type("6");
+    await leave();
 
-    expect(changeQuantity).toHaveBeenCalledWith(format, 12);
+    expect(changeQuantity).not.toHaveBeenCalled();
   });
 
   it("shows the new quantity while it's sent", async () => {
@@ -108,6 +149,7 @@ describe("a line's quantity", () => {
 
     await press("One more");
     await type("40");
+    await leave();
 
     expect(field().value).toBe("40");
   });
@@ -127,18 +169,18 @@ describe("a line's quantity", () => {
     expect(button("One less").disabled).toBe(true);
 
     await type("99");
+    await leave();
     expect(button("One more").disabled).toBe(true);
     expect(button("One less").disabled).toBe(false);
   });
 
-  it("sends nothing again on Enter, typing having sent it", async () => {
+  it("sends nothing again on leaving the field after Enter", async () => {
     const change = vi.fn((next: number) => next);
     render(<Line start={6} change={change} />);
 
     await type("12");
-    await act(async () => {
-      fireEvent.submit(field().form as HTMLFormElement);
-    });
+    await enter();
+    await leave();
 
     expect(change.mock.calls).toEqual([[12]]);
   });
@@ -149,10 +191,10 @@ describe("a line's quantity", () => {
       renderQuantity(6, changeQuantity);
 
       await type(typed);
-      expect(changeQuantity).not.toHaveBeenCalled();
       expect(field().value).toBe(typed);
+      await leave();
 
-      fireEvent.blur(field());
+      expect(changeQuantity).not.toHaveBeenCalled();
       expect(field().value).toBe("6");
     });
   }

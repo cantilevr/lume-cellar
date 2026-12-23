@@ -26,7 +26,7 @@ function CartQuantity({ format, quantity, changeQuantity, words }: Props) {
   // The quantity sent, until the page renders again with the cart's own: the new one, or the
   // one before for a change that failed or changed nothing.
   const [shown, setShown] = useOptimistic(quantity);
-  // What's typed that isn't a quantity, as an emptied field: shown, never sent.
+  // What's typed, sent on leaving the field or on Enter.
   const [typed, setTyped] = useState<string>();
   const [failed, setFailed] = useState(false);
   // None while a change is sent, so each failure's status is new text, and heard.
@@ -44,23 +44,27 @@ function CartQuantity({ format, quantity, changeQuantity, words }: Props) {
     }
   }
 
+  // A quantity typed, or one from minus and plus, sent unless it's the line's already; what isn't
+  // a quantity, as an emptied field, isn't sent, and the line's own shows again.
+  function send(text: string) {
+    setTyped(undefined);
+    if (QUANTITY.test(text) && Number(text) !== shown) {
+      startTransition(() => change(Number(text)));
+    }
+  }
+
   return (
     <QuantityForm
-      action={(data) => {
-        // Enter submits what typing it already sent; a submit from before hydration still goes.
-        const next = Number(data.get("quantity"));
-        if (next !== shown) return change(next);
+      // Enter, or a submit from before hydration.
+      action={(data) => send(String(data.get("quantity")))}
+      onBlur={() => {
+        if (typed !== undefined) send(typed);
       }}
-      // Leaving the field with no quantity in it shows the line's own again.
-      onBlur={() => setTyped(undefined)}
       quantity={
         <QuantityStepper
           value={typed ?? String(shown)}
-          onChange={(text) => {
-            if (!QUANTITY.test(text)) return setTyped(text);
-            setTyped(undefined);
-            startTransition(() => change(Number(text)));
-          }}
+          onChange={setTyped}
+          onStep={send}
           labels={words}
           minusDisabledAtMin
         />
