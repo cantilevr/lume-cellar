@@ -43,13 +43,13 @@ export default async function WineRoute({ params }: PageProps<"/[address]/[wineI
       ? pagesWine
       : getWine(address, wineId, sellersLanguage),
   ]);
-  if (!wine) notFound();
+  if (!wine || !sellersWine) notFound();
 
   return (
     <WinePage
       wine={wine}
       catalogueHref={sellerPath(seller, language, `/${address}`)}
-      askLink={sellersWine && askLink(seller, sellersWine)}
+      askLink={askLink(seller, sellersWine)}
       addToCart={seller.whatsapp ? addToCart.bind(null, address) : undefined}
       fullCart={seller.whatsapp ? await getFullCart(address, language) : undefined}
     />

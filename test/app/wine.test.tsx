@@ -362,6 +362,7 @@ describe("Ask on WhatsApp", () => {
     expect(screen.getByRole("heading", { level: 1 })).toBeDefined();
     expect(screen.queryByRole("link", { name: /WhatsApp/ })).toBeNull();
   });
+
   it("doesn't read the wine again for a seller without WhatsApp", async () => {
     const asked: (string | null)[] = [];
     api.use(
