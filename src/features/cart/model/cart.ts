@@ -6,10 +6,34 @@ type Line = {
   quantity: number;
 };
 
-/** A wine as the cart reads it: which formats it still offers. */
+/** A wine's format as it is now, its price VAT included. */
+type CartOffer = {
+  volumeMl: number;
+  units: number;
+  price: { cents: number; currency: string };
+};
+
+/** A published wine as the cart reads it: what a line shows, and which formats it still offers. */
 type CartWine = {
   id: string;
-  offers: { volumeMl: number; units: number }[];
+  producer: string;
+  name: string;
+  vintage: number | null;
+  photoUrl: string | null;
+  offers: CartOffer[];
+};
+
+/** A line still offered, with its wine and its format as they are now. */
+type CartLine = {
+  wine: Omit<CartWine, "offers">;
+  offer: CartOffer;
+  quantity: number;
+};
+
+/** The lines still offered, in the order they were added, and their sum. */
+type Cart = {
+  lines: CartLine[];
+  total: { cents: number; currency: string };
 };
 
 const maxQuantity = 99;
@@ -19,17 +43,35 @@ function sameFormat(a: Omit<Line, "quantity">, b: Omit<Line, "quantity">) {
   return a.wineId === b.wineId && a.volumeMl === b.volumeMl && a.units === b.units;
 }
 
-function isOffered(line: Omit<Line, "quantity">, wines: CartWine[]) {
-  return wines.some(
-    (wine) =>
-      wine.id === line.wineId &&
-      wine.offers.some((offer) => offer.volumeMl === line.volumeMl && offer.units === line.units),
+function offerOf(line: Omit<Line, "quantity">, wine: CartWine) {
+  return wine.offers.find(
+    (offer) => offer.volumeMl === line.volumeMl && offer.units === line.units,
   );
+}
+
+function isOffered(line: Omit<Line, "quantity">, wines: CartWine[]) {
+  return wines.some((wine) => wine.id === line.wineId && offerOf(line, wine) !== undefined);
 }
 
 /** The lines still offered: a wine the API answered, in a format it still has. */
 function withoutGone(lines: Line[], wines: CartWine[]) {
   return lines.filter((line) => isOffered(line, wines));
+}
+
+/**
+ * The cart as it is now: each line still offered, in the cookie's order, with its wine and format
+ * at today's prices. The API answers the wines in the list's order, not the cookie's.
+ */
+function cartOf(lines: Line[], wines: CartWine[]): Cart {
+  const offered = lines.flatMap(({ wineId, volumeMl, units, quantity }) => {
+    const wine = wines.find(({ id }) => id === wineId);
+    const offer = wine && offerOf({ wineId, volumeMl, units }, wine);
+    if (!wine || !offer) return [];
+    const { id, producer, name, vintage, photoUrl } = wine;
+    return [{ wine: { id, producer, name, vintage, photoUrl }, offer, quantity }];
+  });
+  const cents = offered.reduce((sum, { offer, quantity }) => sum + quantity * offer.price.cents, 0);
+  return { lines: offered, total: { cents, currency: "EUR" } };
 }
 
 /** The lines with this one's quantity added to its format's, up to 99. */
@@ -127,6 +169,9 @@ function linesOf(value: string | undefined): Line[] {
 
 export {
   added,
+  type Cart,
+  type CartLine,
+  cartOf,
   type CartWine,
   cookieValueOf,
   isOffered,

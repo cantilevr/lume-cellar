@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   added,
+  cartOf,
   type CartWine,
   cookieValueOf,
   type Line,
@@ -13,6 +14,20 @@ const vallado = "0190a4c2-0000-7000-8000-000000000002";
 
 function aLine(line: Partial<Line> = {}): Line {
   return { wineId: crasto, volumeMl: 750, units: 1, quantity: 1, ...line };
+}
+
+const euros = (cents: number) => ({ cents, currency: "EUR" });
+
+function aCartWine(wine: Partial<CartWine> = {}): CartWine {
+  return {
+    id: crasto,
+    producer: "Quinta do Crasto",
+    name: "Crasto Superior",
+    vintage: 2020,
+    photoUrl: null,
+    offers: [{ volumeMl: 750, units: 1, price: euros(1850) }],
+    ...wine,
+  };
 }
 
 describe("the cookie's value", () => {
@@ -166,7 +181,7 @@ describe("adding a line", () => {
 });
 
 describe("the lines still offered", () => {
-  const wines: CartWine[] = [{ id: crasto, offers: [{ volumeMl: 750, units: 1 }] }];
+  const wines = [aCartWine()];
 
   it("leave out a wine the API didn't answer, no longer published", () => {
     expect(withoutGone([aLine(), aLine({ wineId: vallado })], wines)).toEqual([aLine()]);
@@ -176,5 +191,55 @@ describe("the lines still offered", () => {
     const lines = [aLine({ volumeMl: 1500 }), aLine(), aLine({ units: 6 })];
 
     expect(withoutGone(lines, wines)).toEqual([aLine()]);
+  });
+});
+
+describe("the cart as it is now", () => {
+  const bottle = { volumeMl: 750, units: 1, price: euros(1850) };
+  const magnum = { volumeMl: 1500, units: 1, price: euros(4200) };
+  const crastoWine = aCartWine({ offers: [bottle, magnum] });
+  const valladoWine = aCartWine({
+    id: vallado,
+    producer: "Vallado",
+    name: "Tinto",
+    offers: [bottle],
+  });
+  const named = ({ id, producer, name, vintage, photoUrl }: CartWine) => ({
+    id,
+    producer,
+    name,
+    vintage,
+    photoUrl,
+  });
+
+  it("is the lines in the cookie's order, not the API's, each with its wine and format now", () => {
+    const lines = [aLine({ wineId: vallado, quantity: 2 }), aLine({ volumeMl: 1500, quantity: 6 })];
+
+    expect(cartOf(lines, [crastoWine, valladoWine]).lines).toEqual([
+      { wine: named(valladoWine), offer: bottle, quantity: 2 },
+      { wine: named(crastoWine), offer: magnum, quantity: 6 },
+    ]);
+  });
+
+  it("totals each line's quantity times its format's price today", () => {
+    const lines = [aLine({ quantity: 6 }), aLine({ volumeMl: 1500, quantity: 1 })];
+
+    expect(cartOf(lines, [crastoWine]).total).toEqual(euros(6 * 1850 + 4200));
+  });
+
+  it("leaves out a wine no longer published and a format no longer offered, from the total too", () => {
+    const lines = [aLine({ wineId: vallado }), aLine({ units: 6 }), aLine({ quantity: 2 })];
+
+    expect(cartOf(lines, [crastoWine])).toEqual({
+      lines: [{ wine: named(crastoWine), offer: bottle, quantity: 2 }],
+      total: euros(3700),
+    });
+  });
+
+  it("is empty, with a total of nothing, when every line is gone", () => {
+    expect(cartOf([aLine({ wineId: vallado })], [crastoWine])).toEqual({
+      lines: [],
+      total: euros(0),
+    });
   });
 });

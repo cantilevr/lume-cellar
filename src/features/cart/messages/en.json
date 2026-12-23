@@ -1,0 +1,9 @@
+{
+  "cartTitle": "Your cart",
+  "unitPrice": "{quantity} × {price}",
+  "total": "Total {price}",
+  "totalNote": "VAT included. The seller confirms prices and availability.",
+  "emptyTitle": "Your cart is empty",
+  "emptyBody": "Add wines from the catalogue.",
+  "seeWines": "See the wines"
+}

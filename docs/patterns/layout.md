@@ -32,7 +32,7 @@ src/
     shop/                     the seller: loading it, the header (logo, name, the cart's link and count, the language switch when the seller has two languages), the footer; the `wa.me` link, `whatsAppLink`, for the catalogue, a wine and the cart
     catalogue/                the catalogue, its filters, more wines as the buyer scrolls, the sitemaps; "Contact on WhatsApp"'s link, in contact.ts; the Server Action moreWines, in more-wines.ts; the place kept for a back, in components/place.ts
     wine/                     a wine's page and its not-found; a format's Add, AddToCart, given cart's addToCart by the route; "Ask on WhatsApp"'s link, in ask.ts; its link preview's description, in preview.ts
-    cart/                     the cart's cookie, its lines read once per request, its Server Actions and the WhatsApp message (see cart.md)
+    cart/                     the cart's cookie, its lines read once per request (getCart, in cart.ts), its Server Actions and the WhatsApp message (see cart.md)
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes but the sitemap index's, which keeps its own for an hour
     i18n/                     the language's choice, the address's header, the formats (money, sizes, alcohol), platform's own messages
@@ -130,6 +130,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `DocumentLink` | A link to a document, with a file's icon, opening in a new tab: the technical sheet |
 | `QuantityStepper` | A native number input, `name="quantity"`, 1 to 99, required, with minus and plus, buttons that change the number, never below 1 or above 99, the plus disabled at 99, inside a form. On the cart, a change to the quantity sends `changeQuantity`, the minus disabled at 1 |
 | `AddForm` | A form of a quantity's stepper and a button that adds it, full width on phones, disabled while the form is sent, and what the last submit did beside it, in a polite `status` region that's always there, empty while the form is sent, so each submit's status is new text, and heard: a format's Add on a wine's page |
+| `LineList`, `LineItem` | A list of lines in one bordered box: each a 64px photo fitted whole on a muted background, or lucide's `BottleWine` without one, and a title, both links to the same page, the photo's hidden from screen readers and out of the tab order, as the title says the same; a detail under the title, and the line's price beside it. The cart's `CartLine` is made of `LineItem` |
+| `CartLayout` | The cart's lines, and their summary under them on phones, beside them from `md`, 20rem wide |
+| `CartSummary` | A bordered box with a total and a line under it: the cart's "Total 153,00 €" and "VAT included. The seller confirms prices and availability." |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
 | `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab |
 | `EmptyState` | An icon, a title, and a line and an action where given |
@@ -139,7 +142,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `StructuredData` | A page's schema.org data as JSON-LD, `<` escaped: a wine's `Product` (see `search.md`) |
 | `Button` | shadcn's button, `--control-height` high |
 | `NativeSelect` | shadcn's native select, `--control-height` high, native on phones, where Radix's `Select` isn't |
-| `ButtonLink` | A link within the site, styled as an outline button, "See the catalogue", or a ghost one, the filters' "Clear filters" |
+| `ButtonLink` | A link within the site, styled as an outline button, "See the catalogue", a ghost one, the filters' "Clear filters", or a primary one, the empty cart's "See the wines" |
 | `Document` | `<html>` and `<body>`, with the tokens' and Tailwind's CSS, for the root layout |
 
 ## Text on every page
