@@ -136,6 +136,20 @@ describe("a line's quantity", () => {
     });
   }
 
+  it("keeps its minus after an emptied field, and its plus after 100, stepping from the line's own", async () => {
+    const change = vi.fn((next: number) => next);
+    render(<Line start={6} change={change} />);
+
+    await type("");
+    expect(button("One less").disabled).toBe(false);
+    await press("One less");
+    await type("100");
+    expect(button("One more").disabled).toBe(false);
+    await press("One more");
+
+    expect(change.mock.calls).toEqual([[5], [6]]);
+  });
+
   it("sends nothing for the line's own quantity typed again", async () => {
     const changeQuantity = vi.fn<ChangeQuantity>(async () => {});
     renderQuantity(6, changeQuantity);

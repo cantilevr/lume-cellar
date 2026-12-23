@@ -25,8 +25,9 @@ cart", and `SiteFooter`.
   is on its way to the server, until the page renders again with it (see `patterns/cart.md`).
 - **The stepper and Remove** are the cart's Server Actions. The stepper is a number, 1 to 99, which
   minus and plus change, the minus disabled at 1. Minus and plus send the line's new quantity at
-  once, one less or one more than the number typed when it's a quantity, or else the line's own; a number typed is sent on Enter or on leaving the field, not as it's typed, when it's a
-  quantity, 1 to 99, other than the line's. The number shows at once, and the line's price, the
+  once, one less or one more than the number typed when it's a quantity, or else than the line's
+  own, and are disabled by that same number; a number typed is sent on Enter or on leaving the
+  field, not as it's typed, when it's a quantity, 1 to 99, other than the line's. The number shows at once, and the line's price, the
   total and the header's count follow when the page renders again; a change that fails or changes
   nothing shows the line's own quantity again. Something typed that isn't a quantity, as an emptied
   field, isn't sent, and leaving the field shows the line's own quantity again. When the API can't
