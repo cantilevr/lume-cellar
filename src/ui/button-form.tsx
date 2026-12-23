@@ -16,12 +16,17 @@ type Props = {
 
 function ButtonForm({ action, icon, label, wide = false, status }: Props) {
   return (
-    <form action={action} className={cn("flex flex-col gap-1", wide ? "w-full" : "items-start")}>
+    // A small one's parts are its row's, as `QuantityForm`'s, so its status never moves the row's
+    // controls.
+    <form action={action} className={wide ? "flex w-full flex-col gap-1" : "contents"}>
       <SubmitButton wide={wide}>
         {icon}
         {label}
       </SubmitButton>
-      <span role="status" className="text-sm text-muted-foreground empty:sr-only">
+      <span
+        role="status"
+        className="order-last basis-full text-sm text-muted-foreground empty:sr-only"
+      >
         {status}
       </span>
     </form>
