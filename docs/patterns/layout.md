@@ -95,8 +95,8 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   for what needs the browser: the error page, `SentryInit`, `QuantityStepper`, the cart's and a
   format's, `AddForm` and `wine`'s `AddToCart`, `ButtonForm`, `cart`'s `CartQuantity`, which
   renders `QuantityForm`, `cart`'s `CartRemove` and `CartEmpty`, `FilterBar`, `MoreWines`, `shop`'s
-  `LanguageChoice`, the switch's links, and `WineCard`, which `MoreWines` renders too, with the messages it needs
-  passed by `NextIntlClientProvider`.
+  `LanguageChoice`, the switch's links, and `WineCard`, which `MoreWines` renders too, with the
+  messages it needs passed by `NextIntlClientProvider`.
 - Pages need JavaScript for the filters, loading more and the cart; links, the language switch and
   reading work without it, as pages are rendered on the server. The error page and the not-found
   pages a page's `notFound()` leads to, the catalogue's and the wine's, need it to be read: Next.js

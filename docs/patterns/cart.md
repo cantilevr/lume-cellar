@@ -122,9 +122,9 @@ sequenceDiagram
 - **Send waits for a change to the cart:** its link is the message for the cart as last rendered,
   so from when a change starts, a line's `changeQuantity` or `removeLine`, or `emptyCart`, called
   on lume-cellar's server, until the page renders again with the cart it leaves, Send is disabled
-  (`cart`'s `CartChanges`, an optimistic state every change holds). A tap on Send right after typing a quantity leaves the
-  field, which sends the change, so it opens nothing; once the page renders again, Send opens the
-  message with the new quantity.
+  (`cart`'s `CartChanges`, an optimistic state every change holds). A tap on Send right after
+  typing a quantity leaves the field, which sends the change, so it opens nothing; once the page
+  renders again, Send opens the message with the new quantity.
 - **After sending,** the cart stays, since lume can't know the message was sent; "Empty the cart"
   clears it.
 - **A seller with no WhatsApp contact** has no cart and no contact buttons: their catalogue is for
