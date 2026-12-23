@@ -212,6 +212,25 @@ describe("a wine", () => {
     }
   });
 
+  it("is a 404 when the wine is unpublished before its read in the seller's language", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
+      http.get(`${API_URL}${WINE_PATH}`, ({ request }) =>
+        request.headers.get("Accept-Language") === "en"
+          ? HttpResponse.json(crasto)
+          : HttpResponse.json(
+              { type: "about:blank", status: 404, code: "cellar.wine.not_found", errors: [] },
+              { status: 404, headers: { "Content-Type": "application/problem+json" } },
+            ),
+      ),
+    );
+    requestFor("casa-ferreira", "en");
+
+    await expect(
+      WineRoute({ params: params("casa-ferreira"), searchParams: Promise.resolve({}) }),
+    ).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+  });
+
   it("throws the API's failure, for the error page", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),

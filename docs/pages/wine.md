@@ -35,7 +35,8 @@ WhatsApp", and `SiteFooter`.
 - **"Ask on WhatsApp"** opens `wa.me` with "Olá {seller}, gostaria de perguntar sobre o {wine}.", in
   the seller's language, as the cart's message is, names included; `{wine}` is the producer, the name
   and the vintage when there is one, as the title has them, from the wine read in the seller's main
-  language; a wine that read doesn't find, unpublished in between, is a 404, as the cart's is. It's
+  language; a wine that read doesn't find, unpublished in between, is a 404, as the page's own read
+  would be (No longer published). It's
   built in `wine`'s `ask.ts` (see `layout.md`).
 - **"All wines"** and the not-found page's "See the catalogue" carry `?lang=` when the page isn't in
   the seller's main language (see `language.md`).
