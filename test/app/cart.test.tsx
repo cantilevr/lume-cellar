@@ -234,7 +234,7 @@ describe("a seller without WhatsApp", () => {
     });
   });
 
-  it("redirects dropping a ?lang= the seller hasn't, in one hop", async () => {
+  it("redirects dropping a ?lang= the seller hasn't, as the layout would", async () => {
     api.use(answer("/cellar/sellers/quinta-x", aSeller({ whatsapp: null, languages: ["pt"] })));
 
     await expect(openCart([], "en", "/quinta-x/cart?lang=en")).rejects.toMatchObject({
