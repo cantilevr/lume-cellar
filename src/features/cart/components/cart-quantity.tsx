@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useOptimistic, useState } from "react";
-import { useCartChanges } from "./cart-changes";
+import { useCartChange } from "./cart-changes";
 import type { Format } from "@/features/wine";
 import { QuantityForm } from "@/ui/quantity-form";
 import { QuantityStepper } from "@/ui/quantity-stepper";
@@ -29,22 +29,11 @@ function CartQuantity({ format, quantity, changeQuantity, words }: Props) {
   const [shown, setShown] = useOptimistic(quantity);
   // What's typed, sent on leaving the field or on Enter.
   const [typed, setTyped] = useState<string>();
-  const [failed, setFailed] = useState(false);
-  // None while a change is sent, so each failure's status is new text, and heard.
-  const [failedShown, setFailedShown] = useOptimistic(failed);
-  const { startChange } = useCartChanges();
+  const { failed, change: changeCart } = useCartChange();
 
   async function change(next: number) {
     setShown(next);
-    setFailedShown(false);
-    startChange();
-    try {
-      await changeQuantity(format, next);
-      setFailed(false);
-    } catch {
-      // Whatever the failure, the action changed nothing.
-      setFailed(true);
-    }
+    await changeCart(() => changeQuantity(format, next));
   }
 
   // A quantity typed, or one from minus and plus, sent unless it's the line's already; what isn't
@@ -74,7 +63,7 @@ function CartQuantity({ format, quantity, changeQuantity, words }: Props) {
           minusDisabledAtMin
         />
       }
-      status={failedShown ? words.failed : undefined}
+      status={failed ? words.failed : undefined}
     />
   );
 }

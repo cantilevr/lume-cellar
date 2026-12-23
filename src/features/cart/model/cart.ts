@@ -95,6 +95,12 @@ function changed(lines: Line[], line: Line): Line[] | undefined {
   return lines.map((each) => (sameFormat(each, line) ? line : each));
 }
 
+// A line no longer in the cart is already gone.
+function removed(lines: Line[], format: Omit<Line, "quantity">): Line[] | undefined {
+  if (!lines.some((each) => sameFormat(each, format))) return undefined;
+  return lines.filter((each) => !sameFormat(each, format));
+}
+
 function compactId(id: string) {
   return Buffer.from(id.replaceAll("-", ""), "hex").toString("base64url");
 }
@@ -174,5 +180,6 @@ export {
   type Line,
   linesOf,
   MAX_QUANTITY,
+  removed,
   withoutGone,
 };

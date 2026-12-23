@@ -16,7 +16,7 @@ type ItemProps = {
   title: string;
   detail: string;
   price: string;
-  // Under the title and the price: the cart's stepper.
+  // Under the title and the price: the cart's stepper and Remove.
   actions?: React.ReactNode;
 };
 
@@ -46,7 +46,7 @@ function LineItem({ href, photoUrl, title, detail, price, actions }: ItemProps) 
           </div>
           <span className="text-sm font-medium tabular-nums">{price}</span>
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-start gap-2">{actions}</div>}
       </div>
     </li>
   );

@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { CartQuantity, type ChangeQuantity } from "./cart-quantity";
+import { CartRemove, type RemoveLine } from "./cart-remove";
 import type { CartLine as Line } from "@/features/cart/model/cart";
 import { fullNameOf, offerSizeOf } from "@/features/wine";
 import { formatMoney } from "@/platform/i18n/format";
@@ -9,9 +10,15 @@ type Props = {
   line: Line;
   wineHref: string;
   changeQuantity: ChangeQuantity;
+  removeLine: RemoveLine;
 };
 
-function CartLine({ line: { wine, offer, quantity }, wineHref, changeQuantity }: Props) {
+function CartLine({
+  line: { wine, offer, quantity },
+  wineHref,
+  changeQuantity,
+  removeLine,
+}: Props) {
   const t = useTranslations("cart");
   const wineWords = useTranslations("wine");
   const shop = useTranslations("shop");
@@ -19,6 +26,7 @@ function CartLine({ line: { wine, offer, quantity }, wineHref, changeQuantity }:
 
   const money = (cents: number) => formatMoney(cents, offer.price.currency, language);
   const unitPrice = t("unitPrice", { quantity, price: money(offer.price.cents) });
+  const format = { wineId: wine.id, volumeMl: offer.volumeMl, units: offer.units };
 
   return (
     <LineItem
@@ -28,17 +36,24 @@ function CartLine({ line: { wine, offer, quantity }, wineHref, changeQuantity }:
       detail={`${offerSizeOf(offer, language, wineWords)} · ${unitPrice}`}
       price={money(quantity * offer.price.cents)}
       actions={
-        <CartQuantity
-          format={{ wineId: wine.id, volumeMl: offer.volumeMl, units: offer.units }}
-          quantity={quantity}
-          changeQuantity={changeQuantity}
-          words={{
-            quantity: t("quantity"),
-            decrease: shop("decrease"),
-            increase: shop("increase"),
-            failed: t("cartFailed"),
-          }}
-        />
+        <>
+          <CartQuantity
+            format={format}
+            quantity={quantity}
+            changeQuantity={changeQuantity}
+            words={{
+              quantity: t("quantity"),
+              decrease: shop("decrease"),
+              increase: shop("increase"),
+              failed: t("cartFailed"),
+            }}
+          />
+          <CartRemove
+            format={format}
+            removeLine={removeLine}
+            words={{ remove: t("remove"), failed: t("cartFailed") }}
+          />
+        </>
       }
     />
   );

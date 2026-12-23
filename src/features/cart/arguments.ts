@@ -15,14 +15,21 @@ function isAddress(address: unknown): address is string {
   return typeof parsed === "object" && parsed.normal === address;
 }
 
-function lineAsked(format: Format, quantity: number): Line | undefined {
-  // The arguments come from the browser, whatever their types say.
+// The arguments come from the browser, whatever their types say.
+function formatAsked(format: Format): Format | undefined {
   if (typeof format !== "object" || format === null) return undefined;
   const { wineId, volumeMl, units } = format;
   if (typeof wineId !== "string" || !UUID.test(wineId)) return undefined;
-  if (!isCount(volumeMl) || !isCount(units) || !isCount(quantity, MAX_QUANTITY)) return undefined;
+  if (!isCount(volumeMl) || !isCount(units)) return undefined;
 
-  return { wineId: wineId.toLowerCase(), volumeMl, units, quantity };
+  return { wineId: wineId.toLowerCase(), volumeMl, units };
 }
 
-export { isAddress, lineAsked };
+function lineAsked(format: Format, quantity: number): Line | undefined {
+  const asked = formatAsked(format);
+  if (!asked || !isCount(quantity, MAX_QUANTITY)) return undefined;
+
+  return { ...asked, quantity };
+}
+
+export { formatAsked, isAddress, lineAsked };

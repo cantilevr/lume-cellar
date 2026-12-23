@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, use, useOptimistic } from "react";
+import { createContext, use, useOptimistic, useState } from "react";
 import { WhatsAppButton } from "@/ui/whatsapp-button";
 
 type Changes = { changing: boolean; startChange: () => void };
@@ -22,6 +22,28 @@ function useCartChanges() {
   return use(CartChangesContext);
 }
 
+// A change to the cart, from inside a transition: Send waits for it, and its failure is said until
+// the next try, which empties it while it's sent, so each failure's status is new text, and heard.
+function useCartChange() {
+  const [failed, setFailed] = useState(false);
+  const [failedShown, setFailedShown] = useOptimistic(failed);
+  const { startChange } = useCartChanges();
+
+  async function change(action: () => Promise<void>) {
+    setFailedShown(false);
+    startChange();
+    try {
+      await action();
+      setFailed(false);
+    } catch {
+      // Whatever the failure, the action changed nothing.
+      setFailed(true);
+    }
+  }
+
+  return { failed: failedShown, change };
+}
+
 type SendProps = {
   href: string;
   children: React.ReactNode;
@@ -37,4 +59,4 @@ function SendButton({ href, children }: SendProps) {
   );
 }
 
-export { CartChanges, SendButton, useCartChanges };
+export { CartChanges, SendButton, useCartChange };

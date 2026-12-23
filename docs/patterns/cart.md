@@ -43,7 +43,8 @@ sequenceDiagram
 - **Each action but `emptyCart` reads the cart's wines first,** with the same `?ids=` call, and
   writes the cookie without the gone lines. Each loads the seller again too: for one the API no longer
   answers, as when its Cellar is off, or one with no WhatsApp contact, it changes nothing. `emptyCart`
-  calls nothing: it only clears that seller's own cookie. An action's arguments come from the browser, so each is read as the cookie is:
+  calls nothing: it only deletes that seller's own cookie, on its path, which renders the page
+  again. An action's arguments come from the browser, so each is read as the cookie is:
   - `addToCart` reads the new wine's id with the cart's, so 21 at most, and adds only a published
     wine's format, one of its own; otherwise it does nothing, and renders the page again, with
     `next/cache`'s `refresh()`, so it shows the wine as it is now, without "Added": "Cart full" for
@@ -56,12 +57,18 @@ sequenceDiagram
     nothing, it renders the page again with `refresh()`, as `addToCart` does, so the cart shows the
     cookie as it is now: a line another tab removed leaves the page, and the stepper shows the
     line's own quantity.
-  - `removeLine` of a line no longer in the cookie does nothing.
+  - `removeLine` takes the line away; the others keep their places. A line no longer offered is
+    taken away with the gone ones. For a line no longer in the cookie, as when another tab removed
+    it, it does nothing, calling no wines. Whenever it does nothing, it renders the page again with
+    `refresh()`, as `changeQuantity` does, so a line another tab removed leaves the page. While it's
+    sent, the line stays, its Remove disabled, until the page renders again without it.
 - **When an action can't read the API,** whatever the failure, it changes nothing, and the format on
-  a wine's page, or the line on the cart, says "Couldn't update the cart. Try again." (`cartFailed`),
-  until the next try. The action throws, so `onRequestError` logs it and Sentry has it, as
-  `moreWines`'s; the form catches any failure of its action, one the server never answered too.
-  `emptyCart` calls nothing, so it doesn't fail this way.
+  a wine's page, or the control on the cart that sent it, a line's stepper or its Remove, each under
+  itself, says "Couldn't update the cart. Try again." (`cartFailed`), until the next try. The action
+  throws, so `onRequestError` logs it and Sentry has it, as `moreWines`'s; the form catches any
+  failure of its action, one the server never answered too. `emptyCart` calls nothing, so it
+  doesn't fail this way; when the server never answers, "Empty the cart" says `cartFailed` under
+  itself, as Remove does.
 - **Limits:** a quantity is 1 to 99; a cart holds 20 lines at most, counting only the lines still
   offered. A line is a wine in one format, so "20 different wines" in the buyer's words. The total
   quantity has no limit: the message's link grows with the lines and their names, not the quantities.
@@ -113,8 +120,8 @@ sequenceDiagram
   `https://wa.me/{the seller's number, digits only}?text={the message, URL-encoded}`, opened in a new
   tab, or WhatsApp's app on a phone.
 - **Send waits for a change to the cart:** its link is the message for the cart as last rendered,
-  so from when a line's change starts, its `changeQuantity` called on lume-cellar's server, until
-  the page renders again with the cart it leaves, Send is disabled (`cart`'s `CartChanges`, an
+  so from when a change starts, a line's `changeQuantity` or `removeLine`, or `emptyCart`, called
+  on lume-cellar's server, until the page renders again with the cart it leaves, Send is disabled (`cart`'s `CartChanges`, an
   optimistic state every change holds). A tap on Send right after typing a quantity leaves the
   field, which sends the change, so it opens nothing; once the page renders again, Send opens the
   message with the new quantity.
