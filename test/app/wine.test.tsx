@@ -212,6 +212,25 @@ describe("a wine", () => {
     }
   });
 
+  it("is a 404 when the wine is unpublished before its read in the seller's language", async () => {
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
+      http.get(`${API_URL}${WINE_PATH}`, ({ request }) =>
+        request.headers.get("Accept-Language") === "en"
+          ? HttpResponse.json(crasto)
+          : HttpResponse.json(
+              { type: "about:blank", status: 404, code: "cellar.wine.not_found", errors: [] },
+              { status: 404, headers: { "Content-Type": "application/problem+json" } },
+            ),
+      ),
+    );
+    requestFor("casa-ferreira", "en");
+
+    await expect(
+      WineRoute({ params: params("casa-ferreira"), searchParams: Promise.resolve({}) }),
+    ).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+  });
+
   it("throws the API's failure, for the error page", async () => {
     api.use(
       answer("/cellar/sellers/casa-ferreira", aSeller()),
@@ -300,18 +319,55 @@ describe("Ask on WhatsApp", () => {
     expect(ask.getAttribute("target")).toBe("_blank");
   });
 
-  it("writes the message in the seller's main language, English, on a Portuguese page", async () => {
+  for (const [languages, page, other, message] of [
+    [
+      ["pt", "en"],
+      "en",
+      "pt",
+      "Olá Casa Ferreira, gostaria de perguntar sobre o Quinta do Crasto Crasto Superior Tinto.",
+    ],
+    [
+      ["en", "pt"],
+      "pt",
+      "en",
+      "Hello Casa Ferreira, I'd like to ask about Quinta do Crasto Crasto Superior Red.",
+    ],
+  ] as const) {
+    it(`names the wine in the seller's language, ${other}, on a page in ${page}, read in it once more`, async () => {
+      const asked: (string | null)[] = [];
+      api.use(
+        answer("/cellar/sellers/casa-ferreira", aSeller({ languages: [...languages] })),
+        http.get(`${API_URL}${WINE_PATH}`, ({ request }) => {
+          const language = request.headers.get("Accept-Language");
+          asked.push(language);
+          const name = language === "en" ? "Crasto Superior Red" : "Crasto Superior Tinto";
+          return HttpResponse.json({ ...crasto, name, vintage: null });
+        }),
+      );
+
+      await openWine("casa-ferreira", page);
+
+      const ask = screen.getByRole("link", { name: /^(Perguntar por|Ask on) WhatsApp$/ });
+      expect(ask.textContent).toBe(page === "en" ? "Ask on WhatsApp" : "Perguntar por WhatsApp");
+      expect(new URL(ask.getAttribute("href") ?? "").searchParams.get("text")).toBe(message);
+      expect(asked.toSorted()).toEqual(["en", "pt"]);
+    });
+  }
+
+  it("shares the page's read of the wine when the page is in the seller's language", async () => {
+    const asked: (string | null)[] = [];
     api.use(
-      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["en", "pt"] })),
-      answer(WINE_PATH, { ...crasto, vintage: null }),
+      answer("/cellar/sellers/casa-ferreira", aSeller({ languages: ["pt", "en"] })),
+      http.get(`${API_URL}${WINE_PATH}`, ({ request }) => {
+        asked.push(request.headers.get("Accept-Language"));
+        return HttpResponse.json(crasto);
+      }),
     );
 
     await openWine();
 
-    const ask = screen.getByRole("link", { name: "Perguntar por WhatsApp" });
-    expect(new URL(ask.getAttribute("href") ?? "").searchParams.get("text")).toBe(
-      "Hello Casa Ferreira, I'd like to ask about Quinta do Crasto Crasto Superior.",
-    );
+    expect(screen.getByRole("link", { name: "Perguntar por WhatsApp" })).toBeDefined();
+    expect(asked).toEqual(["pt"]);
   });
 
   it("isn't there for a seller without WhatsApp", async () => {
@@ -324,6 +380,21 @@ describe("Ask on WhatsApp", () => {
 
     expect(screen.getByRole("heading", { level: 1 })).toBeDefined();
     expect(screen.queryByRole("link", { name: /WhatsApp/ })).toBeNull();
+  });
+
+  it("doesn't read the wine again for a seller without WhatsApp", async () => {
+    const asked: (string | null)[] = [];
+    api.use(
+      answer("/cellar/sellers/casa-ferreira", aSeller({ whatsapp: null, languages: ["pt", "en"] })),
+      http.get(`${API_URL}${WINE_PATH}`, ({ request }) => {
+        asked.push(request.headers.get("Accept-Language"));
+        return HttpResponse.json(crasto);
+      }),
+    );
+
+    await openWine("casa-ferreira", "en");
+
+    expect(asked).toEqual(["en"]);
   });
 });
 
