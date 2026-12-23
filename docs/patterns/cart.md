@@ -95,10 +95,11 @@ sequenceDiagram
   when the API does: it shares the layout's call and throws its failure, so there the layout reports
   nothing, and `onRequestError` reports it once.
 - **Gone lines leave the cookie at the next change:** a page can't write a cookie while it renders,
-  so the cookie keeps them until any of the cart's Server Actions, which writes it without them. Until
-  then, the cart shows "Some wines are no longer available and were removed from your cart." above
-  the lines; after that change, the note goes. When every line is gone, the cart shows its empty state,
-  the note above it, with no total and no Send.
+  so the cookie keeps them until a change to the cart, any of its Server Actions that changes it,
+  which writes it without them; one that changes nothing, as an Add to a line at 99, leaves them,
+  and the note stays. Until then, the cart shows "Some wines are no longer available and were
+  removed from your cart." above the lines; after that change, the note goes. When every line is
+  gone, the cart shows its empty state, the note above it, with no total and no Send.
 - **The cart shows prices and a total,** marked as including VAT and confirmed by the seller; the
   message doesn't carry them: the seller answers with theirs.
 - **The message is wholly in the seller's language,** the first of `SellerResponse.languages`,

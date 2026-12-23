@@ -349,7 +349,7 @@ describe("wines no longer offered", () => {
     );
   });
 
-  it("aren't said once a change has written the cart without them", async () => {
+  it("aren't said once the cookie holds only what's offered", async () => {
     published([crasto]);
 
     await openCart([aLine({ quantity: 3 })]);

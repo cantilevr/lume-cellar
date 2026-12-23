@@ -30,7 +30,7 @@ function EmptyState({ icon, title, description, action, notice }: Props) {
   );
   if (!notice) return empty;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-1 flex-col gap-3">
       {notice}
       {empty}
     </div>
