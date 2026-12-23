@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { OfferRow } from "./offer-row";
-import type { AddFormat } from "@/features/wine/model/add";
+import type { AddFormat, Format } from "@/features/wine/model/add";
 import { productOf } from "@/features/wine/model/structured-data";
 import { titleOf, type Wine } from "@/features/wine/model/wine";
 import { formatAlcohol } from "@/platform/i18n/format";
@@ -21,9 +21,11 @@ type Props = {
   askLink: string | undefined;
   /** None for a seller without WhatsApp. */
   addToCart: AddFormat | undefined;
+  /** A full cart's formats, the only ones Add can still add to; none for a cart with room. */
+  fullCart: Format[] | undefined;
 };
 
-function WinePage({ wine, catalogueHref, askLink, addToCart }: Props) {
+function WinePage({ wine, catalogueHref, askLink, addToCart, fullCart }: Props) {
   const t = useTranslations("wine");
   const language = useLocale();
   const facts = [
@@ -43,13 +45,18 @@ function WinePage({ wine, catalogueHref, askLink, addToCart }: Props) {
         <ProductTitle overline={wine.producer} title={titleOf(wine)} />
         <FactList facts={facts} />
         {wine.notes && <TextSection title={t("notes")} text={wine.notes} />}
-        <OfferList title={t("formats")} footnote={t("vatIncluded")}>
+        <OfferList
+          title={t("formats")}
+          footnote={t("vatIncluded")}
+          note={fullCart && t("cartFull")}
+        >
           {wine.offers.map((offer) => (
             <OfferRow
               key={`${offer.volumeMl}.${offer.units}`}
               wineId={wine.id}
               offer={offer}
               addToCart={addToCart}
+              fullCart={fullCart}
             />
           ))}
         </OfferList>

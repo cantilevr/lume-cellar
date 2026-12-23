@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { listWinesByIds } from "./api/list-wines-by-ids";
 import { cookieName } from "./cookie";
-import { type Cart, cartOf, countOf, linesOf } from "./model/cart";
+import { type Cart, cartOf, countOf, isFull, linesOf } from "./model/cart";
+import type { Format } from "@/features/wine";
 import type { Language } from "@/platform/i18n/language";
 import { reportFailure } from "@/platform/observability/failure";
 
@@ -44,4 +45,22 @@ async function getCartCount(
   }
 }
 
-export { getCart, getCartCount };
+/**
+ * A full cart's formats, the only ones a wine's page can still add; undefined for a cart with room,
+ * or when its wines can't be read, so Add is as usual. The layout reports that failure, once.
+ */
+async function getFullCart(address: string, language: Language): Promise<Format[] | undefined> {
+  try {
+    const cart = await getCart(address, language);
+    if (!cart || !isFull(cart.lines)) return undefined;
+    return cart.lines.map(({ wine, offer }) => ({
+      wineId: wine.id,
+      volumeMl: offer.volumeMl,
+      units: offer.units,
+    }));
+  } catch {
+    return undefined;
+  }
+}
+
+export { getCart, getCartCount, getFullCart };

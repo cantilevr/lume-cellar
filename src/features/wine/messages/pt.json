@@ -10,6 +10,7 @@
   "quantity": "Quantidade",
   "add": "Adicionar ao carrinho",
   "added": "Adicionado",
+  "cartFull": "O carrinho está cheio: até 20 vinhos diferentes.",
   "cartFailed": "Não foi possível atualizar o carrinho. Tente novamente.",
   "vatIncluded": "Preços com IVA incluído.",
   "sheet": "Ficha técnica (PDF)",

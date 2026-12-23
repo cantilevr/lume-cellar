@@ -13,7 +13,7 @@ WhatsApp", and `SiteFooter`.
 | `GET /cellar/sellers/{address}`, `getSeller` | Every request |
 | `GET /cellar/sellers/{address}/wines/{wineId}`, `getWine` | Every request; once more in the seller's main language when the page's differs, for "Ask on WhatsApp" |
 | The cart's Server Action, `addToCart` | Add, on a format; it loads the seller again with `getSeller`, and reads the cart's wines and this one with `listWinesByIds` (see `patterns/cart.md`) |
-| `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds` | When the cart holds something and the seller has WhatsApp: the header's count of what's still offered, from the shop's layout. A failure shows no count |
+| `GET /cellar/sellers/{address}/wines?ids=`, `listWinesByIds` | When the cart holds something and the seller has WhatsApp: the header's count of what's still offered, from the shop's layout, and whether the cart is full, from the page, in the same call. A failure shows no count, and Add as for a cart with room |
 
 - **The facts:** region, grapes and vintage, each only when set, and the alcohol, which every
   published wine has, as "13,5%" (see `language.md`); "NV" isn't shown, the vintage is left out.
@@ -22,7 +22,10 @@ WhatsApp", and `SiteFooter`.
   by their size and units, and Add names its format by the wine, the size and the units. The stepper
   is a number, 1 to 99, which minus and plus change, the plus disabled at 99. Add is disabled while it
   adds, so one press adds once. Add shows "Added", in a polite status, for 3 seconds, and the header's
-  count goes up by the quantity, a line's quantity going up to 99 at most. The page doesn't reload,
+  count goes up by the quantity, a line's quantity going up to 99 at most. With 20 lines still
+  offered, Add is disabled on the formats not in the cart, and "Your cart is full: up to 20 different
+  wines." shows once, under "Prices include VAT."; a format in the cart still adds. The route gives
+  the page the full cart's formats, from `cart`'s `getFullCart`, or none for a cart with room. The page doesn't reload,
   and the stepper keeps the quantity it had. An Add that changes nothing, as one to a line already
   at 99, shows no "Added" (see `patterns/cart.md`). For a seller without WhatsApp, a format is its
   size and price alone. Under the formats, once: "Prices include VAT." Add is `wine`'s `AddToCart`,

@@ -11,6 +11,8 @@ const addedFor = 3000;
 type Props = {
   format: Format;
   addToCart: AddFormat;
+  /** For a format a full cart doesn't hold. */
+  disabled: boolean;
   /** A Client Component's words come from the page, which has the messages. */
   words: {
     quantity: string;
@@ -22,7 +24,7 @@ type Props = {
   };
 };
 
-function AddToCart({ format, addToCart, words }: Props) {
+function AddToCart({ format, addToCart, disabled, words }: Props) {
   const [quantity, setQuantity] = useState("1");
   const [addedAt, setAddedAt] = useState<number>();
   const [failed, setFailed] = useState(false);
@@ -47,6 +49,7 @@ function AddToCart({ format, addToCart, words }: Props) {
       }}
       quantity={<QuantityStepper value={quantity} onChange={setQuantity} labels={words} />}
       submit={words.add}
+      disabled={disabled}
       status={failed ? words.failed : addedAt === undefined ? undefined : words.added}
     />
   );

@@ -21,7 +21,7 @@ const words = {
 };
 
 function renderAdd(addToCart: AddFormat) {
-  render(<AddToCart format={format} addToCart={addToCart} words={words} />);
+  render(<AddToCart format={format} addToCart={addToCart} disabled={false} words={words} />);
 }
 
 function quantity() {
