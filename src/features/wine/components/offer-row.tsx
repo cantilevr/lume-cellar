@@ -20,11 +20,13 @@ function OfferRow({ wineId, offer, addToCart, fullCart }: Props) {
   const shop = useTranslations("shop");
   const language = useLocale();
   const format = { wineId, volumeMl: offer.volumeMl, units: offer.units };
-  const full =
+  const notInFullCart =
     fullCart !== undefined &&
     !fullCart.some(
       (each) =>
-        each.wineId === wineId && each.volumeMl === offer.volumeMl && each.units === offer.units,
+        each.wineId === format.wineId &&
+        each.volumeMl === format.volumeMl &&
+        each.units === format.units,
     );
   return (
     <OfferItem
@@ -35,7 +37,7 @@ function OfferRow({ wineId, offer, addToCart, fullCart }: Props) {
           <AddToCart
             format={format}
             addToCart={addToCart}
-            disabled={full}
+            disabled={notInFullCart}
             words={{
               quantity: t("quantity"),
               decrease: shop("decrease"),

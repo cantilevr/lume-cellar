@@ -8,8 +8,8 @@ import type { Language } from "@/platform/i18n/language";
 import { reportFailure } from "@/platform/observability/failure";
 
 /**
- * The cart's wines, read once per request: the shop's layout, for the header's count, and the
- * cart's page share the call. React's `cache` keys by value, so the ids are one string.
+ * The cart's wines, read once per request: the shop's layout, for the header's count, a wine's
+ * page, for a full cart, and the cart's page share the call. React's `cache` keys by value, so the ids are one string.
  */
 const winesOf = cache((address: string, ids: string, language: Language) =>
   listWinesByIds(address, ids.split(","), language),
