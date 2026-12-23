@@ -318,6 +318,71 @@ describe("Send on WhatsApp", () => {
   }
 });
 
+describe("wines no longer offered", () => {
+  const dropped = "Alguns vinhos já não estão disponíveis e foram retirados do carrinho.";
+
+  for (const [gone, line] of [
+    ["a wine no longer published", aLine({ wineId: VALLADO_ID })],
+    ["a format no longer offered", aLine({ volumeMl: 375 })],
+  ] as const) {
+    it(`are said above the lines, for ${gone}`, async () => {
+      published([crasto]);
+
+      await openCart([line, aLine({ quantity: 3 })]);
+
+      const notice = screen.getByRole("alert");
+      expect(notice.textContent).toBe(dropped);
+      expect(
+        notice.compareDocumentPosition(screen.getByRole("list")) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(lines()).toHaveLength(1);
+    });
+  }
+
+  it("are said in English", async () => {
+    published([crasto], aSeller({ languages: ["pt", "en"] }));
+
+    await openCart([aLine({ wineId: VALLADO_ID }), aLine()], "en");
+
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Some wines are no longer available and were removed from your cart.",
+    );
+  });
+
+  it("aren't said once the cookie holds only what's offered", async () => {
+    published([crasto]);
+
+    await openCart([aLine({ quantity: 3 })]);
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByText(dropped)).toBeNull();
+  });
+
+  it("are said above the empty state when every line is gone, with no total and no Send", async () => {
+    published([]);
+
+    await openCart([aLine(), aLine({ wineId: VALLADO_ID })]);
+
+    const notice = screen.getByRole("alert");
+    expect(notice.textContent).toBe(dropped);
+    expect(
+      notice.compareDocumentPosition(
+        screen.getByRole("heading", { name: "O carrinho está vazio" }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.queryByText(/^Total/)).toBeNull();
+    expect(screen.queryByRole("link", { name: "Enviar por WhatsApp" })).toBeNull();
+  });
+
+  it("aren't said for an empty cart", async () => {
+    api.use(answer("/cellar/sellers/quinta-x", aSeller()));
+
+    await openCart([]);
+
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
 describe("an empty cart", () => {
   it("says so, with See the wines, no total, and calls nothing but the seller", async () => {
     api.use(answer("/cellar/sellers/quinta-x", aSeller()));

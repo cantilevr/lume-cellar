@@ -12,6 +12,7 @@ import { CartLayout } from "@/ui/cart-layout";
 import { CartSummary } from "@/ui/cart-summary";
 import { EmptyState } from "@/ui/empty-state";
 import { LineList } from "@/ui/line-list";
+import { Notice } from "@/ui/notice";
 import { PageIntro } from "@/ui/page-intro";
 
 type Props = {
@@ -35,12 +36,14 @@ function CartPage({
 }: Props) {
   const t = useTranslations("cart");
   const language = useLocale();
+  const notice = cart.dropped && <Notice>{t("dropped")}</Notice>;
 
   return (
     <>
       <PageIntro title={t("cartTitle")} />
       {cart.lines.length === 0 ? (
         <EmptyState
+          notice={notice}
           icon={<ShoppingCart />}
           title={t("emptyTitle")}
           description={t("emptyBody")}
@@ -54,17 +57,20 @@ function CartPage({
         <CartChanges>
           <CartLayout
             lines={
-              <LineList>
-                {cart.lines.map((line) => (
-                  <CartLine
-                    key={`${line.wine.id}.${line.offer.volumeMl}.${line.offer.units}`}
-                    line={line}
-                    wineHref={wineHref(line.wine.id)}
-                    changeQuantity={changeQuantity}
-                    removeLine={removeLine}
-                  />
-                ))}
-              </LineList>
+              <>
+                {notice}
+                <LineList>
+                  {cart.lines.map((line) => (
+                    <CartLine
+                      key={`${line.wine.id}.${line.offer.volumeMl}.${line.offer.units}`}
+                      line={line}
+                      wineHref={wineHref(line.wine.id)}
+                      changeQuantity={changeQuantity}
+                      removeLine={removeLine}
+                    />
+                  ))}
+                </LineList>
+              </>
             }
             summary={
               <CartSummary

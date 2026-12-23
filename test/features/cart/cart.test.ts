@@ -229,19 +229,26 @@ describe("the cart as it is now", () => {
     expect(cartOf(lines, [crastoWine]).total).toEqual(euros(6 * 1850 + 4200));
   });
 
-  it("leaves out a wine no longer published and a format no longer offered, from the total too", () => {
+  it("leaves out a wine no longer published and a format no longer offered, from the total too, saying so", () => {
     const lines = [aLine({ wineId: VALLADO }), aLine({ units: 6 }), aLine({ quantity: 2 })];
 
     expect(cartOf(lines, [crastoWine])).toEqual({
       lines: [{ wine: named(crastoWine), offer: bottle, quantity: 2 }],
       total: euros(3700),
+      dropped: true,
     });
   });
 
-  it("is empty, with a total of nothing, when every line is gone", () => {
+  it("is empty, with a total of nothing, when every line is gone, saying so", () => {
     expect(cartOf([aLine({ wineId: VALLADO })], [crastoWine])).toEqual({
       lines: [],
       total: euros(0),
+      dropped: true,
     });
+  });
+
+  it("says nothing was dropped when every line is offered, or there are none", () => {
+    expect(cartOf([aLine()], [crastoWine]).dropped).toBe(false);
+    expect(cartOf([], []).dropped).toBe(false);
   });
 });

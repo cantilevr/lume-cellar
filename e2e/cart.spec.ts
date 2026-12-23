@@ -2,6 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 import { test } from "./support/seed";
 
+const DROPPED = "Alguns vinhos já não estão disponíveis e foram retirados do carrinho.";
+
 test("a wine added from its page is the cart's line, which has no axe violations", async ({
   page,
   seller,
@@ -297,4 +299,61 @@ test('"Empty the cart" empties it without asking, and Remove of a line another t
 
   await expect(page.getByRole("heading", { name: "O carrinho está vazio" })).toBeVisible();
   expect(await cookie()).toBeUndefined();
+});
+
+test("a wine unpublished since it was added is said to be removed, until the next change", async ({
+  page,
+  seller,
+}) => {
+  const bottle = { price: { cents: 1850, currency: "EUR" }, units: 1, volumeMl: 750 } as const;
+  const crasto = await seller.publishWine(
+    await seller.addWine({ producer: "Quinta do Crasto", offers: [bottle] }),
+  );
+  const vallado = await seller.publishWine(
+    await seller.addWine({ producer: "Quinta do Vallado", offers: [bottle] }),
+  );
+  for (const wine of [crasto, vallado]) {
+    await page.goto(`/${seller.address}/${wine.id}`);
+    await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+    await expect(page.getByRole("status")).toHaveText("Adicionado");
+  }
+  await seller.unpublishWine(vallado);
+  await page.goto(`/${seller.address}/cart`);
+  // Not by its role: Next.js's route announcer is an alert too.
+  const notice = page.getByText(DROPPED);
+  const lines = page.getByRole("listitem");
+
+  await expect(notice).toBeVisible();
+  await expect(lines).toHaveCount(1);
+  await expect(lines).toHaveText(/Quinta do Crasto/);
+
+  await page.getByRole("button", { name: "Mais um" }).click();
+
+  await expect(page.getByText(/^Total/)).toHaveText(/Total 37,00\s€/);
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(lines).toHaveCount(1);
+  await expect(notice).toHaveCount(0);
+});
+
+test("a cart whose every wine was unpublished says so above the empty cart", async ({
+  page,
+  seller,
+}) => {
+  const wine = await seller.publishWine(
+    await seller.addWine({
+      offers: [{ price: { cents: 1850, currency: "EUR" }, units: 1, volumeMl: 750 }],
+    }),
+  );
+  await page.goto(`/${seller.address}/${wine.id}`);
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(page.getByRole("status")).toHaveText("Adicionado");
+  await seller.unpublishWine(wine);
+
+  await page.goto(`/${seller.address}/cart`);
+
+  await expect(page.getByText(DROPPED)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "O carrinho está vazio" })).toBeVisible();
+  await expect(page.getByText(/^Total/)).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Enviar por WhatsApp" })).toHaveCount(0);
 });

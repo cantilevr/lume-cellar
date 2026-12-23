@@ -3,8 +3,8 @@
 `/{address}/cart`: what the buyer has picked from this seller, and sending it on WhatsApp. How the
 cart works is in `patterns/cart.md`. It isn't indexed.
 
-Made of `SiteHeader`, the title, a `CartLine` per line, the total, "Send on WhatsApp", "Empty the
-cart", and `SiteFooter`.
+Made of `SiteHeader`, the title, a `Notice` when lines are no longer offered, a `CartLine` per line,
+the total, "Send on WhatsApp", "Empty the cart", and `SiteFooter`.
 
 ## Calls
 
