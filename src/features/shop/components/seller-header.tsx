@@ -3,11 +3,19 @@ import { LanguageChoice } from "./language-choice";
 import type { Seller } from "@/features/shop/model/seller";
 import { SiteHeader } from "@/ui/site-header";
 
-type Props = {
-  seller: Seller;
+/** The header's cart: its address, and the count of what's still offered, none when unread. */
+type HeaderCart = {
+  href: string;
+  count: number | undefined;
 };
 
-function SellerHeader({ seller }: Props) {
+type Props = {
+  seller: Seller;
+  /** None for a seller without WhatsApp. */
+  cart: HeaderCart | undefined;
+};
+
+function SellerHeader({ seller, cart }: Props) {
   const t = useTranslations("shop");
   const language = useLocale();
   return (
@@ -17,8 +25,15 @@ function SellerHeader({ seller }: Props) {
       language={
         seller.languages.length > 1 && <LanguageChoice label={t("language")} language={language} />
       }
+      cart={
+        cart && {
+          ...cart,
+          label: t("cart"),
+          name: cart.count ? t("cartLink", { count: cart.count }) : t("cart"),
+        }
+      }
     />
   );
 }
 
-export { SellerHeader };
+export { type HeaderCart, SellerHeader };

@@ -36,7 +36,7 @@ src/
   platform/                   what every feature uses
     api/                      the API client, configured with LUME_API_URL and its 10-second timeout, and the options every call takes but the sitemap index's, which keeps its own for an hour
     i18n/                     the language's choice, the address's header, the formats (money, sizes, alcohol), platform's own messages
-    observability/            the log lines, the request's id, Sentry's settings, SentryInit and the browser's Sentry, loaded by it
+    observability/            the log lines, the request's id, a failure a page shows without (reportFailure: its line and its event in Sentry), Sentry's settings, SentryInit and the browser's Sentry, loaded by it
     preview/                  a link preview's image: a photo or a logo fetched and drawn with sharp on the muted background, as a PNG (see search.md)
     security/                 the Content Security Policy and its nonce, for the proxy (see conventions.md)
   ui/                         shadcn's components and lume-cellar's own on them; the only place with HTML and classes
@@ -77,9 +77,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   keeps the layout as the buyer moves between a seller's pages, so the request it was drawn for may
   be another page's; `LanguageChoice` reads the browser's address, with `usePathname` and
   `useSearchParams`, which the server renders too, so it works without JavaScript.
-- **The header's count** is read by the shop's layout, through `cart`'s `index.ts`, and passed to
-  `shop`'s `SellerFrame` and `SiteHeader` as a prop, `count`, so `shop` never imports `cart`, which
-  imports `shop`. The cart's lines are read through React's `cache`, keyed by the address, the wine
+- **The header's count** is read by the shop's layout, through `cart`'s `index.ts` (`getCartCount`,
+  none when the cart's wines can't be read), and passed to `shop`'s `SellerFrame` and `SellerHeader`
+  as a prop, `cart`, its address and `count`, so `shop` never imports `cart`, which imports `shop`. The cart's lines are read through React's `cache`, keyed by the address, the wine
   ids and the language, so the cart's page shares the layout's call. For a seller without WhatsApp
   the layout reads nothing, and the header has no cart.
 - A page, and a feature's component, are made of components, `ui/`'s, their feature's own and other
@@ -111,7 +111,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 
 | In `ui/` | For |
 |---|---|
-| `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors. The cart is a link to `/{address}/cart`, keeping `?lang=`, with a badge of the count, "99+" above 99, and none at 0; its name says the count, "Cart, 6", or "Cart" alone at 0. There's none for a seller without WhatsApp |
+| `SiteHeader`, `SiteFooter` | The bar on every page: the seller's identity on the left, the cart and, when the seller has two languages, the language on the right; the footer with "Made with lume", "Privacy" and the notice on minors. The cart is a link to `/{address}/cart`, keeping `?lang=`, styled as an outline button, lucide's `ShoppingCart` alone on phones and "Cart" beside it from `md`, with a badge of the count, hidden from screen readers, "99+" above 99, and none at 0 or when it can't be read; its name says the count, "Cart, 6", or "Cart" alone without one. There's none for a seller without WhatsApp |
 | `LanguageSwitch` | The page's languages as plain links in a `<nav>`, `rel="nofollow"`, the page's own marked with `aria-current`, `--control-height` high: the header's `PT` and `EN` (see `language.md`) |
 | `ShopPage` | A seller's page: the header, the page's own content in the column, Tailwind's own `max-w-6xl` as the design has it, not a lume-tokens value, and the footer at the bottom |
 | `SellerMark` | The seller's logo, through `next/image`, or their initials without one, as Console's `initialsOf` makes them; drawn on the server, so it shows without JavaScript, which shadcn's `Avatar` needs |

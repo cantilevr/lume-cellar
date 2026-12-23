@@ -49,3 +49,29 @@ test("an empty cart has no axe violations", async ({ page, seller }) => {
 
   expect(violations.map(({ id, help }) => `${id}: ${help}`)).toEqual([]);
 });
+
+test("a wine goes into the cart, and the header's link names it without a reload", async ({
+  page,
+  seller,
+}) => {
+  const wine = await seller.publishWine(await seller.addWine());
+  await page.goto(`/${seller.address}`);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Carrinho", exact: true })).toBeVisible();
+  await page.goto(`/${seller.address}/${wine.id}`);
+  // A reload would lose what's kept on the window.
+  await page.evaluate(() => Object.assign(window, { loaded: true }));
+
+  await page.getByRole("spinbutton", { name: "Quantidade" }).fill("6");
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(header.getByRole("link", { name: "Carrinho, 6" })).toHaveText(/6$/);
+  await page.getByRole("spinbutton", { name: "Quantidade" }).fill("3");
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+  await expect(header.getByRole("link", { name: "Carrinho, 9" })).toHaveText(/9$/);
+  expect(await page.evaluate(() => "loaded" in window)).toBe(true);
+
+  await header.getByRole("link", { name: "Carrinho, 9" }).click();
+
+  await expect(page).toHaveURL(`/${seller.address}/cart`);
+  await expect(page.getByRole("listitem")).toHaveText(/9 ×/);
+});

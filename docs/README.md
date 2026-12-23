@@ -36,7 +36,7 @@ The Shared catalogue milestone builds everything here but the cart, which the Ca
 `patterns/cart.md` and `pages/cart.md` whole; on a wine's page, the stepper, Add, "Added" and "Cart
 full", and "Ask on WhatsApp" naming the wine in the seller's language; in the header, the cart's link
 and count; `listWinesByIds` and the API's `?ids=`; the `lume_cart` cookie. Until then "Ask on
-WhatsApp" names the wine in the page's language, and the header has no cart. The Cart milestone also
+WhatsApp" names the wine in the page's language. The Cart milestone also
 removes the catalogue's support for browsers without JavaScript: the filters' Apply, the "More wines"
 link and the later pages at `?after=`. Until then they're there.
 

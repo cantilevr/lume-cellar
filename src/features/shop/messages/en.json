@@ -1,5 +1,6 @@
 {
   "cart": "Cart",
+  "cartLink": "Cart, {count}",
   "language": "Language",
   "madeWith": "Made with lume",
   "privacy": "Privacy",

@@ -73,8 +73,10 @@ sequenceDiagram
   longer offered (the wine no longer has that size and units), is left out everywhere: the count, the
   lines, the total and the message.
 - **On the catalogue and a wine's page, that call is for the count alone:** when it fails, whatever
-  the failure, the page shows without a count. Only the cart's own page fails, as `rendering.md` says,
-  when the API does.
+  the failure, the page shows without a count, and the failure is logged, with the request's id, and
+  sent to Sentry, as a preview's photo that can't be fetched is (`platform/observability/`'s
+  `reportFailure`). Only the cart's own page fails, as `rendering.md` says, when the API does: it
+  shares the layout's call, so its failure is the page's too.
 - **Gone lines leave the cookie at the next change:** a page can't write a cookie while it renders,
   so the cookie keeps them until any of the cart's Server Actions, which writes it without them. Until
   then, the cart shows "Some wines are no longer available and were removed from your cart." above

@@ -54,7 +54,7 @@ sequenceDiagram
   A filter's value the seller's wines don't have isn't refused: it matches nothing, and the page shows
   "No wines match these filters." The cart's wines, read on the catalogue and a wine's page for the
   header's count alone, are the exception: any failure there, a refusal, a 5xx, a 429 or no answer,
-  shows the page without a count (see `cart.md`). The error page is `error.tsx`, a Client Component, which can't set
+  shows the page without a count, logged and in Sentry (see `cart.md`). The error page is `error.tsx`, a Client Component, which can't set
   its status: Next.js answers 500. Its words come with it, through
   `NextIntlClientProvider`, in the root layout. When the root layout itself fails, `global-error.tsx`
   shows the same. Next.js answers a failure with a bare 500 document, and the browser draws the

@@ -1,5 +1,6 @@
 {
   "cart": "Carrinho",
+  "cartLink": "Carrinho, {count}",
   "language": "Idioma",
   "madeWith": "Feito com lume",
   "privacy": "Privacidade",
