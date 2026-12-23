@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CartPage, getCart } from "@/features/cart";
-import { getSeller, sellerPath } from "@/features/shop";
+import { CartPage, getCart, orderMessageOf } from "@/features/cart";
+import { getSeller, mainLanguageOf, sellerPath, whatsAppLink } from "@/features/shop";
 import { languageNamed } from "@/platform/i18n/language";
 
 export async function generateMetadata({
@@ -30,14 +30,21 @@ export default async function CartRoute({ params, searchParams }: PageProps<"/[a
   }
 
   const language = await getLocale();
-  const cart = await getCart(address, language);
-  if (!cart) notFound();
+  const sellersLanguage = mainLanguageOf(seller);
+  // The message is in the seller's language, so their wines' names are read in it.
+  const pagesCart = getCart(address, language);
+  const [cart, sellersCart] = await Promise.all([
+    pagesCart,
+    language === sellersLanguage ? pagesCart : getCart(address, sellersLanguage),
+  ]);
+  if (!cart || !sellersCart) notFound();
 
   return (
     <CartPage
       cart={cart}
       catalogueHref={sellerPath(seller, language, `/${address}`)}
       wineHref={(wineId) => sellerPath(seller, language, `/${address}/${wineId}`)}
+      sendLink={whatsAppLink(seller.whatsapp, orderMessageOf(seller, sellersCart))}
     />
   );
 }

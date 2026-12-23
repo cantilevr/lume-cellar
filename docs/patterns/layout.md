@@ -56,7 +56,7 @@ A feature holds what it needs, each part in a folder of its own when it has one:
   seller on WhatsApp, are built at the feature's root, outside `components/`, from its `messages/`
   through next-intl's `createTranslator`: a component reads only the page's language, and imports no
   `messages/`. The page passes what's built to the component: `catalogue`'s `contact.ts`, `wine`'s
-  `ask.ts`.
+  `ask.ts`, `cart`'s `message.ts`, the order, from `wine`'s `messages/` too, through its `index.ts`.
 
 - **Where a 404 lands:** App Router catches a `notFound()` in the nearest `not-found.tsx` above the
   segment that threw it, and a layout's own segment is not above it. So the seller is loaded in
@@ -133,9 +133,9 @@ A feature holds what it needs, each part in a folder of its own when it has one:
 | `AddForm` | A form of a quantity's stepper and a button that adds it, full width on phones, disabled while the form is sent, and when it's told to, as a format a full cart doesn't hold, and what the last submit did beside it, in a polite `status` region that's always there, empty while the form is sent, so each submit's status is new text, and heard: a format's Add on a wine's page |
 | `LineList`, `LineItem` | A list of lines in one bordered box: each a 64px photo fitted whole on a muted background, or lucide's `BottleWine` without one, and a title, both links to the same page, the photo's hidden from screen readers and out of the tab order, as the title says the same; a detail under the title, and the line's price beside it. The cart's `CartLine` is made of `LineItem` |
 | `CartLayout` | The cart's lines, and their summary under them on phones, beside them from `md`, 20rem wide |
-| `CartSummary` | A bordered box with a total and a line under it: the cart's "Total 153,00 €" and "VAT included. The seller confirms prices and availability." |
+| `CartSummary` | A bordered box with a total, a line under it, and, under a divider, its action: the cart's "Total 153,00 €", "VAT included. The seller confirms prices and availability." and "Send on WhatsApp" |
 | `PriceTag` | A price in euros, with "VAT included" under it where asked |
-| `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab |
+| `WhatsAppButton` | A link styled as a button, with lucide's `MessageCircle`, opening `wa.me` in a new tab: an outline button, full width on phones, for a wine's "Ask on WhatsApp"; `primary`, the default button the box's width, for the cart's "Send on WhatsApp" |
 | `EmptyState` | An icon, a title, and a line and an action where given |
 | `Message` | A message in place of a page's content, its title the page's heading, centred, with an icon, a line and an action where given: a wine's not-found, under the seller's header |
 | `PageMessage` | A page that's only a `Message`, filling the screen: the not-found and error pages with no header |
