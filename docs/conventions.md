@@ -178,7 +178,7 @@ environment is read on the server when it starts, never built in.
 | `SITE_URL` | The address pages are served at, `https://cellar.lumeserve.com`, for canonical addresses, sitemaps and `og:image` |
 | `SENTRY_DSN` | lume-cellar's Sentry project's DSN; without one, Sentry doesn't start. With one that isn't a DSN (an address with the project's key and, last in its path, its id), Sentry doesn't start either, and `instrumentation.ts` writes an error line saying so |
 | `SENTRY_ENVIRONMENT` | `production` |
-| `LUME_TEST_FAILURES` | `1` in the end-to-end tests alone, which turns on `/_fail` (see `patterns/testing.md`); unset everywhere else |
+| `LUME_TEST_FAILURES` | `1` in the end-to-end tests alone, which turns on `/fail` (see `patterns/testing.md`); unset everywhere else |
 
 - **Sentry's release** is the image's version, prefixed `lume-cellar@` (`lume-cellar@0.1.0`), built in
   as `SENTRY_RELEASE`, since it's known when the image is built. Sentry's releases are shared by the
@@ -202,9 +202,9 @@ environment is read on the server when it starts, never built in.
   wine's page (see `patterns/cart.md`). The error page sends only an error thrown in the
   browser, one without a `digest`, so each failure is sent once. A Client Component that fails both
   while rendered on the server and again in the browser is two failures, and sends two events.
-- **The health path,** `/_health` (the folder `src/app/%5Fhealth/`, as Next.js writes a leading
-  underscore), answers 200 with no body and calls nothing; an underscore can't be in a seller's
-  address, so it's never a catalogue. The chart's probes read it.
+- **The health path,** `/health`, answers 200 with no body and calls nothing. The chart's probes read
+  it. `health` and `fail` are reserved addresses in the API (`lume-api`'s `PublicAddress`), which no
+  seller can claim: Next.js routes both before `[address]`, so they'd hide a catalogue there.
 - **One log line per page request,** JSON, on standard output, which Alloy sends to Grafana: written
   by the proxy, `{ time, level, id, method, path, language }`, the path without its query, the
   language asked (see `patterns/language.md`), and no cookie, IP or header. The id is Cloudflare's

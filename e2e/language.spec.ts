@@ -146,7 +146,7 @@ test.describe("pages without a seller", () => {
   });
 
   test('are in the language ?lang= asks for: "Something went wrong"', async ({ page }) => {
-    await page.goto("/_fail?lang=en");
+    await page.goto("/fail?lang=en");
 
     await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");

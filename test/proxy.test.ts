@@ -59,7 +59,7 @@ describe("proxy's log line", () => {
   });
 
   it("is written for no health check", () => {
-    proxy(new NextRequest("http://localhost/_health"));
+    proxy(new NextRequest("http://localhost/health"));
 
     expect(stdout).not.toHaveBeenCalled();
   });
@@ -94,7 +94,7 @@ describe("proxy's address", () => {
 });
 
 describe("proxy's address, for paths that can't be a seller's", () => {
-  for (const path of ["/_fail", "/favicon.ico", "/..%2Fadmin"]) {
+  for (const path of ["/_next", "/favicon.ico", "/..%2Fadmin"]) {
     it(`passes none for ${path}`, () => {
       const response = proxy(new NextRequest(`http://localhost${path}`));
 
@@ -121,7 +121,7 @@ describe("proxy's address in another case", () => {
     expect(lines()).toEqual([expect.objectContaining({ path: "/QUINTA-X" })]);
   });
 
-  for (const path of ["/quinta-x", "/_Fail", "/Favicon.ico"]) {
+  for (const path of ["/quinta-x", "/_Next", "/Favicon.ico"]) {
     it(`doesn't redirect ${path}`, () => {
       const response = proxy(new NextRequest(`http://localhost${path}`));
 
@@ -150,7 +150,7 @@ describe("proxy's address, percent-encoded", () => {
     });
   }
 
-  for (const path of ["/%5Ffail", "/%E2%84%AAasa-x"]) {
+  for (const path of ["/%5Fnext", "/%E2%84%AAasa-x"]) {
     it(`doesn't redirect ${path}, which decoded isn't shaped as an address`, () => {
       const response = proxy(new NextRequest(`http://localhost${path}`));
 

@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import Fail from "@/app/%5Ffail/page";
+import Fail from "@/app/fail/page";
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("/_fail", () => {
+describe("/fail", () => {
   it("is not found unless the tests turn it on", async () => {
     vi.stubEnv("LUME_TEST_FAILURES", undefined);
 

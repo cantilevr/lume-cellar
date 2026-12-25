@@ -9,8 +9,8 @@ src/
   app/                        the routes, each thin: it reads the address and renders a feature's component
     layout.tsx                the root: <html lang>, metadataBase from SITE_URL (see search.md), the fonts, the tokens, Sentry's settings for SentryInit, the error page's words through NextIntlClientProvider
     i18n.ts                   next-intl's request config: the page's language, and every feature's messages gathered (see language.md)
-    %5Fhealth/route.ts        /_health, for the probes (see conventions.md, Running)
-    %5Ffail/page.tsx          /_fail, a failure on purpose for the end-to-end tests, a 404 unless LUME_TEST_FAILURES is 1 (see testing.md)
+    health/route.ts           /health, for the probes (see conventions.md, Running)
+    fail/page.tsx             /fail, a failure on purpose for the end-to-end tests, a 404 unless LUME_TEST_FAILURES is 1 (see testing.md)
     sitemap.xml/route.ts      the sitemap index, one entry per seller (see search.md)
     robots.ts                 allows everything, names the sitemap index
     [address]/

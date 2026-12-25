@@ -6,7 +6,7 @@ const staticHeaders = {
   "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
 };
 
-for (const path of ["/", "/quinta-x", "/_health"]) {
+for (const path of ["/", "/quinta-x", "/health"]) {
   test(`${path} carries the security headers`, async ({ request }) => {
     const headers = (await request.get(path)).headers();
 
