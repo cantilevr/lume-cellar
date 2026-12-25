@@ -101,6 +101,11 @@ check of the ruleset once it exists; a patch on every merge into the integration
   with `pnpm e2e:up` (see `patterns/testing.md`), and prints its containers' logs when a step fails.
   Both jobs install the `@cantilevr` packages from GitHub Packages with `PACKAGES_READ_TOKEN`, a
   repository secret holding a `read:packages` token, which also pulls the API's image.
+- `.githooks/pre-commit` runs the `check` job's format check, lint, type check and Vitest before every
+  commit, on the whole repo as the commit would hold it: the staged content, copied to a temporary
+  folder. It refuses the commit when one fails or when the installed dependencies are out of date, and
+  never changes or stages a file. The build and the end-to-end tests stay in CI, and so does refusing a
+  `package.json` committed without its `pnpm-lock.yaml`, which CI's install does.
 - `commitlint.yml` checks every commit and the pull request's title.
 - Every job that runs Node takes it with `actions/setup-node`, from `package.json`'s `engines`, so CI
   runs Node 26, as the image does.
