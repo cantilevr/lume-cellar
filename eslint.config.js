@@ -41,7 +41,7 @@ const noParentImports = {
 };
 
 const noParentImportExpression = {
-  selector: "ImportExpression[source.value=/^\\.\\.(\\/|$)/]",
+  selector: ":matches(ImportExpression, TSImportType)[source.value=/^\\.\\.(\\/|$)/]",
   message: noParentImports.message,
 };
 
