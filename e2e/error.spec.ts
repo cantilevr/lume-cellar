@@ -21,7 +21,7 @@ for (const { locale, lang, title, body, tryAgain } of [
     test.use({ locale });
 
     test(`a failure answers 500 "${title}", with "${tryAgain}", noindex`, async ({ page }) => {
-      const response = await page.goto("/_fail");
+      const response = await page.goto("/fail");
 
       expect(response?.status()).toBe(500);
       await expect(page.getByRole("heading", { name: title })).toBeVisible();
@@ -35,13 +35,13 @@ for (const { locale, lang, title, body, tryAgain } of [
 }
 
 test('"Try again" asks the server for the page again, without reloading it', async ({ page }) => {
-  await page.goto("/_fail");
+  await page.goto("/fail");
   const button = page.getByRole("button");
   await expect(button).toBeVisible();
 
   let reloaded = false;
   page.on("load", () => (reloaded = true));
-  const again = page.waitForRequest((request) => new URL(request.url()).pathname === "/_fail");
+  const again = page.waitForRequest((request) => new URL(request.url()).pathname === "/fail");
   await button.click();
 
   expect((await again).headers()["rsc"]).toBe("1");
@@ -50,7 +50,7 @@ test('"Try again" asks the server for the page again, without reloading it', asy
 });
 
 test("the error page has no axe violations", async ({ page }) => {
-  await page.goto("/_fail");
+  await page.goto("/fail");
   await expect(page.getByRole("button")).toBeVisible();
 
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -59,7 +59,7 @@ test("the error page has no axe violations", async ({ page }) => {
 });
 
 test('"Try again" is 36px high with a mouse', async ({ page }) => {
-  await page.goto("/_fail");
+  await page.goto("/fail");
 
   await expect(page.getByRole("button")).toHaveCSS("height", "36px");
 });
@@ -68,7 +68,7 @@ test.describe("on touch", () => {
   test.use({ hasTouch: true, isMobile: true });
 
   test('"Try again" is 44px high', async ({ page }) => {
-    await page.goto("/_fail");
+    await page.goto("/fail");
 
     await expect(page.getByRole("button")).toHaveCSS("height", "44px");
   });

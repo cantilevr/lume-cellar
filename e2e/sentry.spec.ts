@@ -39,7 +39,7 @@ test("a failure on the server reaches Sentry with the request's id, and nothing 
   request,
 }) => {
   const serverRay = rayId();
-  await request.get("/_fail", {
+  await request.get("/fail", {
     headers: { "cf-ray": serverRay, cookie: "lume_lang=a-buyers-cookie" },
   });
 
@@ -63,7 +63,7 @@ test("a failure in the browser reaches Sentry with the request's id, and nothing
     { name: "lume_lang", value: "a-buyers-cookie", url: "http://localhost:3100" },
   ]);
   await page.setExtraHTTPHeaders({ "cf-ray": browserRay });
-  await page.goto("/_fail?in=browser");
+  await page.goto("/fail?in=browser");
   await expect(page.getByRole("button")).toBeVisible();
 
   const event = await eventFor(request, browserRay);
@@ -79,7 +79,7 @@ test("a failure in the browser reaches Sentry with the request's id, and nothing
 test("a failure on the server isn't sent again by the browser", async ({ page, request }) => {
   const onceRay = rayId();
   await page.setExtraHTTPHeaders({ "cf-ray": onceRay });
-  await page.goto("/_fail");
+  await page.goto("/fail");
   await expect(page.getByRole("button")).toBeVisible();
   const server = await eventFor(request, onceRay);
   await page.waitForLoadState("networkidle");
@@ -94,9 +94,9 @@ test("nothing sent to Sentry, from the server or the browser, carries or asks fo
   page,
   request,
 }) => {
-  await page.goto("/_fail?in=browser");
+  await page.goto("/fail?in=browser");
   await expect(page.getByRole("button")).toBeVisible();
-  await page.goto("/_fail");
+  await page.goto("/fail");
   await expect(page.getByRole("button")).toBeVisible();
   await page.waitForLoadState("networkidle");
 

@@ -28,7 +28,7 @@ export default defineConfig({
         SENTRY_ENVIRONMENT: "test",
         SENTRY_RELEASE: "lume-cellar@test",
       },
-      url: `http://localhost:${PORT}/_health`,
+      url: `http://localhost:${PORT}/health`,
       reuseExistingServer: !process.env.CI,
     },
   ],

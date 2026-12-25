@@ -3,7 +3,7 @@ import type { Language } from "@/platform/i18n/language";
 
 const REQUEST_ID_HEADER = "x-request-id";
 
-const unlogged = new Set(["/_health"]);
+const unlogged = new Set(["/health"]);
 
 function requestIdOf(headers: Headers) {
   return headers.get("cf-ray") ?? crypto.randomUUID();
