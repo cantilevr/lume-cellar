@@ -1,7 +1,7 @@
+import { api, API_URL, useApi } from "@test/api";
+import { aSeller } from "@test/builders/seller";
 import { http, HttpResponse } from "msw";
 import { expect, it } from "vitest";
-import { api, API_URL, useApi } from "../../api";
-import { aSeller } from "../../builders/seller";
 import { getSeller } from "@/features/shop";
 
 useApi();

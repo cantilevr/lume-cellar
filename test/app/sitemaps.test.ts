@@ -1,8 +1,8 @@
+import { answer, api, API_URL, refuse, useApi } from "@test/api";
+import { aSeller } from "@test/builders/seller";
+import { aPublicWine, aWinePage } from "@test/builders/wine";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answer, api, API_URL, refuse, useApi } from "../api";
-import { aSeller } from "../builders/seller";
-import { aPublicWine, aWinePage } from "../builders/wine";
 import { GET as sellerSitemap } from "@/app/[address]/sitemap.xml/route";
 import robots from "@/app/robots";
 import { GET as sitemapIndex } from "@/app/sitemap.xml/route";

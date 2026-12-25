@@ -1,5 +1,5 @@
+import { useApi } from "@test/api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useApi } from "../../api";
 import { emptyCart } from "@/features/cart";
 
 type Deleted = { name: string } & Record<string, unknown>;

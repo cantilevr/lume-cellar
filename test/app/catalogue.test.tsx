@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { breakpoint } from "@cantilevr/lume-tokens";
+import { answer, api, API_URL, refuse, useApi } from "@test/api";
+import { aSeller, noFilters } from "@test/builders/seller";
+import { aPublicWine, aWinePage } from "@test/builders/wine";
+import { nearScreen, watchIntersections } from "@test/intersection";
 import { act, cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answer, api, API_URL, refuse, useApi } from "../api";
-import { aSeller, noFilters } from "../builders/seller";
-import { aPublicWine, aWinePage } from "../builders/wine";
-import { nearScreen, watchIntersections } from "../intersection";
 import { renderPage, request, requestFor } from "./request";
 import CataloguePage, { generateMetadata } from "@/app/[address]/(shop)/page";
 import type { Language } from "@/platform/i18n/language";
