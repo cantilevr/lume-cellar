@@ -37,7 +37,12 @@ const noHtmlElements = [
 
 const noParentImports = {
   group: ["..", "../*"],
-  message: "Import across folders with @/.",
+  message: "Import across folders with @/ or @test/.",
+};
+
+const noParentImportExpression = {
+  selector: "ImportExpression[source.value=/^\\.\\.(\\/|$)/]",
+  message: noParentImports.message,
 };
 
 const noClient = {
@@ -96,6 +101,12 @@ export default tseslint.config(
   tseslint.configs.recommended,
   nextPlugin.configs["core-web-vitals"],
   {
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [noParentImports] }],
+      "no-restricted-syntax": ["error", noParentImportExpression],
+    },
+  },
+  {
     files: ["**/*.{ts,tsx}"],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
@@ -124,7 +135,7 @@ export default tseslint.config(
       ],
       "simple-import-sort/imports": ["error", { groups: [["^\\u0000", "^node:", "^@?\\w", "^"]] }],
       "simple-import-sort/exports": "error",
-      "no-restricted-syntax": ["error", noEnum],
+      "no-restricted-syntax": ["error", noEnum, noParentImportExpression],
     },
   },
   {
@@ -220,7 +231,7 @@ export default tseslint.config(
       "boundaries/no-unknown-files": "error",
       "lume/no-alias-within-folder": "error",
       "no-restricted-imports": ["error", { patterns: [noParentImports, noClient] }],
-      "no-restricted-syntax": ["error", noEnum, noClientImportExpression],
+      "no-restricted-syntax": ["error", noEnum, noParentImportExpression, noClientImportExpression],
     },
   },
   {
@@ -231,13 +242,19 @@ export default tseslint.config(
     files: clientUsers,
     rules: {
       "no-restricted-imports": ["error", { patterns: [noParentImports] }],
-      "no-restricted-syntax": ["error", noEnum],
+      "no-restricted-syntax": ["error", noEnum, noParentImportExpression],
     },
   },
   {
     files: views,
     rules: {
-      "no-restricted-syntax": ["error", noEnum, noClientImportExpression, ...noHtmlElements],
+      "no-restricted-syntax": [
+        "error",
+        noEnum,
+        noParentImportExpression,
+        noClientImportExpression,
+        ...noHtmlElements,
+      ],
       "react/forbid-component-props": ["error", { forbid: ["className", "style"] }],
     },
   },

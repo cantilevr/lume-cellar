@@ -1,5 +1,5 @@
+import { aSeller } from "@test/builders/seller";
 import { describe, expect, it } from "vitest";
-import { aSeller } from "../../builders/seller";
 import { orderMessageOf } from "@/features/cart/message";
 import { type Cart, cartOf, type CartWine, type Line } from "@/features/cart/model/cart";
 import { whatsAppLink } from "@/features/shop";

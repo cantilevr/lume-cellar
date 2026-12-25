@@ -53,8 +53,10 @@ what lume-cellar's layout changes (see `patterns/layout.md`):
 - **Named exports only,** except where Next.js or a tool needs a default: `app/`'s `page`, `layout`,
   `not-found`, `error`, `global-error` and `opengraph-image`, and `app/robots.ts`; next-intl's
   `app/i18n.ts`; the `*.config.ts` files (`import-x/no-default-export`).
-- **Imports:** one sorted block; `@/` across folders, `./` within one, except in `ui/`
-  (`simple-import-sort`, `no-restricted-imports` on `..`, `lume/no-alias-within-folder`).
+- **Imports:** one sorted block (`simple-import-sort`). Across folders by alias, `@/` for `src/` and
+  `@test/` for `test/`, never `..`, in tests and config files too (`no-restricted-imports`, and
+  `no-restricted-syntax` for `import()`). Within one folder `./`, which lint requires in `src/`,
+  except in `ui/` (`lume/no-alias-within-folder`).
 - **TypeScript:** `type`, never `interface`, except to augment a library's types, as
   `app/i18n.ts` does next-intl's `AppConfig`; no `enum`; no `any`; no `!`; exhaustive
   `switch`es; nothing a library marks deprecated (typescript-eslint).

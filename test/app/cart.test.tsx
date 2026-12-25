@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import type { OfferResponse, PublicWineResponse } from "@cantilevr/lume-api-client";
+import { answer, api, API_URL, refuse, useApi } from "@test/api";
+import { aSeller } from "@test/builders/seller";
+import { aPublicWine, aWinePage } from "@test/builders/wine";
 import { cleanup, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answer, api, API_URL, refuse, useApi } from "../api";
-import { aSeller } from "../builders/seller";
-import { aPublicWine, aWinePage } from "../builders/wine";
 import { renderPage, request, requestFor } from "./request";
 import CartRoute, { generateMetadata } from "@/app/[address]/(shop)/cart/page";
 import { cookieValueOf, type Line } from "@/features/cart/model/cart";

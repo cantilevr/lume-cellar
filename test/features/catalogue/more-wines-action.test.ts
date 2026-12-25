@@ -1,7 +1,7 @@
+import { api, API_URL, refuse, useApi } from "@test/api";
+import { aPublicWine, aWinePage } from "@test/builders/wine";
 import { http, HttpResponse } from "msw";
 import { expect, it } from "vitest";
-import { api, API_URL, refuse, useApi } from "../../api";
-import { aPublicWine, aWinePage } from "../../builders/wine";
 import { moreWines } from "@/features/catalogue";
 import type { Language } from "@/platform/i18n/language";
 

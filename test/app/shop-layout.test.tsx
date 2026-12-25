@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { configure, type OfferResponse, type PublicWineResponse } from "@cantilevr/lume-api-client";
 import * as Sentry from "@sentry/nextjs";
+import { answer, api, API_URL, refuse, useApi } from "@test/api";
+import { aSeller } from "@test/builders/seller";
+import { aPublicWine, aWinePage } from "@test/builders/wine";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
-import { answer, api, API_URL, refuse, useApi } from "../api";
-import { aSeller } from "../builders/seller";
-import { aPublicWine, aWinePage } from "../builders/wine";
 import { request, requestFor } from "./request";
 import ShopLayout from "@/app/[address]/(shop)/layout";
 import CatalogueNotFound from "@/app/[address]/not-found";

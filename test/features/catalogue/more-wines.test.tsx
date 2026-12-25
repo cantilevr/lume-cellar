@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
+import { nearScreen, observers, watchIntersections } from "@test/intersection";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { nearScreen, observers, watchIntersections } from "../../intersection";
 import { MoreWines } from "@/features/catalogue/components/more-wines";
 import { WineCard } from "@/features/catalogue/components/wine-card";
 import type { Filters } from "@/features/catalogue/model/filters";

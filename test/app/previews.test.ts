@@ -1,10 +1,10 @@
 import * as Sentry from "@sentry/nextjs";
+import { answer, api, refuse, useApi } from "@test/api";
+import { aSeller } from "@test/builders/seller";
+import { aPublicWine } from "@test/builders/wine";
 import { http, HttpResponse } from "msw";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
-import { answer, api, refuse, useApi } from "../api";
-import { aSeller } from "../builders/seller";
-import { aPublicWine } from "../builders/wine";
 import { request } from "./request";
 import WinePreview from "@/app/[address]/(shop)/[wineId]/opengraph-image";
 import CataloguePreview from "@/app/[address]/(shop)/opengraph-image";
